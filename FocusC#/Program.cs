@@ -1,6 +1,5 @@
 ﻿using Microsoft.Playwright;
 using System.Diagnostics;
-using System.Threading.Channels;
 
 using var playwright = await Playwright.CreateAsync();
 static async Task<IBrowser> LaunchAnyBrowserAsync(IPlaywright playwright)
