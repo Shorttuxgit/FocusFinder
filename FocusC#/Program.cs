@@ -29,7 +29,6 @@ await using var browser = await LaunchAnyBrowserAsync(playwright);
 var page = await browser.NewPageAsync();
 await page.GotoAsync("https://focus.barton.ac.uk/saml/login");
 await page.WaitForURLAsync("**focus.barton.ac.uk/student-focus/**", new() {Timeout = 0});
-await page.ScreenshotAsync(new PageScreenshotOptions { Path = "screenshot.png" });
 
 
 page.Response += async (_, response) =>
