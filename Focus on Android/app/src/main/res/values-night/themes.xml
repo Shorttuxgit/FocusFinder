@@ -12,5 +12,29 @@
         <!-- Status bar color. -->
         <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
         <!-- Customize your theme here. -->
+        <item name="p_material_primary_70">@color/material_dynamic_primary70</item>
+        <item name="p_material_neutral_60">@color/material_dynamic_neutral60</item>
+        <item name="p_material_neutral_v40">@color/material_dynamic_neutral_variant40</item>
+        <item name="p_material_primary_10">@color/material_dynamic_primary10</item>
+        <item name="p_material_tertiary_10">@color/material_dynamic_tertiary10</item>
+    </style>
+
+    <style name="Theme.FocusFinder.NoMaterial" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/purple_200</item>
+        <item name="colorPrimaryVariant">@color/purple_700</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/teal_200</item>
+        <item name="colorSecondaryVariant">@color/teal_200</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <!-- Status bar color. -->
+        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+        <!-- Customize your theme here. -->
+        <item name="p_material_primary_70">@color/mprimary_70</item>
+        <item name="p_material_neutral_60">@color/mneutral_60</item>
+        <item name="p_material_neutral_v40">@color/mneutral_v40</item>
+        <item name="p_material_primary_10">@color/mprimary_10</item>
+        <item name="p_material_tertiary_10">@color/mtertiary_10</item>
     </style>
 </resources>

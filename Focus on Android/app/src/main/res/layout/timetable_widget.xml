@@ -1,0 +1,517 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.FocusFinder.AppWidget.Container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:theme="@style/Theme.FocusFinder.AppWidgetContainer">
+
+    <LinearLayout
+        android:id="@+id/widget_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/invalid_data"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:autoSizeMaxTextSize="120dp"
+            android:autoSizeMinTextSize="1dp"
+            android:autoSizeStepGranularity="1dp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center"
+            android:maxLines="2"
+            android:text="No timetable data, please reopen the FocusFinder app"
+            android:textColor="@color/separator"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/no_data"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:autoSizeMaxTextSize="120dp"
+            android:autoSizeMinTextSize="1dp"
+            android:autoSizeStepGranularity="1dp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center"
+            android:maxLines="2"
+            android:text="No more timetable data for the rest of the week"
+            android:textColor="@color/separator"
+            android:visibility="gone" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/separator"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/ll_info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            tools:visibility="gone">
+
+            <TextView
+                android:id="@+id/vlast2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="14dp"
+                android:autoSizeMinTextSize="1dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="07/09/26 10:45"
+                android:textColor="@color/separator"
+                android:textSize="16dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/vdate2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="14dp"
+                android:autoSizeMinTextSize="1dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="07/09/26"
+                android:textColor="@color/separator"
+                android:textSize="16dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_ev0"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginRight="5dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/vdate"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="24dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:fontFamily="sans-serif"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingLeft="0dp"
+                    android:text="01/12/26"
+                    android:textColor="@color/separator"
+                    android:textSize="24dp" />
+
+                <TextView
+                    android:id="@+id/vtime"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="24dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:fontFamily="sans-serif"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingLeft="0dp"
+                    android:text="08:45 - 10:15"
+                    android:textColor="@color/separator"
+                    android:textSize="24dp" />
+
+                <TextView
+                    android:id="@+id/vroom"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="14dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingLeft="0dp"
+                    android:text="R00"
+                    android:textColor="@color/separator"
+                    android:textSize="18dp" />
+
+                <TextView
+                    android:id="@+id/vstaff"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="14dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingLeft="0dp"
+                    android:text="Professor Bingus"
+                    android:textColor="@color/separator"
+                    android:textSize="16dp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/vtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginLeft="5dp"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="24dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:breakStrategy="balanced"
+                    android:gravity="center"
+                    android:paddingRight="0dp"
+                    android:text="Bingus Science"
+                    android:textAlignment="center"
+                    android:textColor="@color/separator"
+                    android:textSize="24dp" />
+
+                <TextView
+                    android:id="@+id/vlast"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.6"
+                    android:autoSizeMaxTextSize="14dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="07/09/26 10:45"
+                    android:textColor="@color/separator"
+                    android:textSize="16dp" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_ev1"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginRight="5dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/vstime"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="24dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:fontFamily="sans-serif"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingLeft="0dp"
+                    android:text="08:45 - 10:15"
+                    android:textColor="@color/separator"
+                    android:textSize="24dp" />
+
+                <TextView
+                    android:id="@+id/vsroom"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="14dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingLeft="0dp"
+                    android:text="R00"
+                    android:textColor="@color/separator"
+                    android:textSize="18dp" />
+
+                <TextView
+                    android:id="@+id/vsstaff"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="14dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingLeft="0dp"
+                    android:text="Professor Bingus"
+                    android:textColor="@color/separator"
+                    android:textSize="16dp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/vstitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginLeft="5dp"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="24dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:breakStrategy="balanced"
+                    android:gravity="center"
+                    android:paddingRight="0dp"
+                    android:text="Bingus Science"
+                    android:textAlignment="center"
+                    android:textColor="@color/separator"
+                    android:textSize="24dp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_ev2"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginRight="5dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/vttime"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="24dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:fontFamily="sans-serif"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingLeft="0dp"
+                    android:text="08:45 - 10:15"
+                    android:textColor="@color/separator"
+                    android:textSize="24dp" />
+
+                <TextView
+                    android:id="@+id/vtroom"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="14dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingLeft="0dp"
+                    android:text="R00"
+                    android:textColor="@color/separator"
+                    android:textSize="18dp" />
+
+                <TextView
+                    android:id="@+id/vtstaff"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="14dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingLeft="0dp"
+                    android:text="Professor Bingus"
+                    android:textColor="@color/separator"
+                    android:textSize="16dp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/vttitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginLeft="5dp"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="24dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:breakStrategy="balanced"
+                    android:gravity="center"
+                    android:paddingRight="0dp"
+                    android:text="Bingus Science"
+                    android:textAlignment="center"
+                    android:textColor="@color/separator"
+                    android:textSize="24dp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_ev3"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginRight="5dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/vftime"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="24dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:fontFamily="sans-serif"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingLeft="0dp"
+                    android:text="08:45 - 10:15"
+                    android:textColor="@color/separator"
+                    android:textSize="24dp" />
+
+                <TextView
+                    android:id="@+id/vfroom"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="14dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingLeft="0dp"
+                    android:text="R00"
+                    android:textColor="@color/separator"
+                    android:textSize="18dp" />
+
+                <TextView
+                    android:id="@+id/vfstaff"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="14dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingLeft="0dp"
+                    android:text="Professor Bingus"
+                    android:textColor="@color/separator"
+                    android:textSize="16dp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/vftitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginLeft="5dp"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.2"
+                    android:autoSizeMaxTextSize="24dp"
+                    android:autoSizeMinTextSize="1dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:breakStrategy="balanced"
+                    android:gravity="center"
+                    android:paddingRight="0dp"
+                    android:text="Bingus Science"
+                    android:textAlignment="center"
+                    android:textColor="@color/separator"
+                    android:textSize="24dp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</RelativeLayout>

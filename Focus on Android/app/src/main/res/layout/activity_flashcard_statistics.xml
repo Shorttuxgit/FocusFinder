@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".flashcard_stats">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/textView37"
+            android:layout_width="match_parent"
+            android:layout_height="25dp"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="Flashcard statistics for last 7 days with flashcards done"
+            app:autoSizeMaxTextSize="24dp"
+            app:autoSizeMinTextSize="1dp"
+            app:autoSizeStepGranularity="1dp"
+            app:autoSizeTextType="uniform" />
+
+        <SurfaceView
+            android:id="@+id/surfaceView2"
+            android:layout_width="match_parent"
+            android:layout_height="400dp" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="5dp" />
+
+        <View
+            android:id="@+id/view90"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/separator" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="75dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textView32"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:gravity="center"
+                    android:text="Flashcards done today"
+                    app:autoSizeMaxTextSize="24dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+
+                <TextView
+                    android:id="@+id/textView34"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:gravity="center"
+                    android:text="0"
+                    app:autoSizeMaxTextSize="24dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/view89"
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="@color/separator" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textView35"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:gravity="center"
+                    android:text="Flashcards due today"
+                    app:autoSizeMaxTextSize="24dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+
+                <TextView
+                    android:id="@+id/textView36"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:gravity="center"
+                    android:text="0"
+                    app:autoSizeMaxTextSize="24dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <View
+            android:id="@+id/view91"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/separator" />
+
+        <TextView
+            android:id="@+id/textView38"
+            android:layout_width="match_parent"
+            android:layout_height="30dp"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="Todays flashcard rating proportions"
+            app:autoSizeMaxTextSize="24dp"
+            app:autoSizeMinTextSize="1dp"
+            app:autoSizeStepGranularity="1dp"
+            app:autoSizeTextType="uniform" />
+
+        <View
+            android:id="@+id/view92"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/separator" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textView39"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="12"
+                    android:gravity="center"
+                    android:text="1"
+                    android:textColor="@color/colour_1"
+                    app:autoSizeMaxTextSize="24dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+
+            </LinearLayout>
+
+            <View
+                android:id="@+id/view94"
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="@color/separator" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textView41"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="12"
+                    android:gravity="center"
+                    android:text="2"
+                    android:textColor="@color/colour_2"
+                    app:autoSizeMaxTextSize="24dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/view95"
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="@color/separator" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textView42"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="12"
+                    android:gravity="center"
+                    android:text="3"
+                    android:textColor="@color/colour_3"
+                    app:autoSizeMaxTextSize="24dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/view96"
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="@color/separator" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textView43"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="12"
+                    android:gravity="center"
+                    android:text="4"
+                    android:textColor="@color/colour_4"
+                    app:autoSizeMaxTextSize="24dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/view97"
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="@color/separator" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textView44"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="12"
+                    android:gravity="center"
+                    android:text="5"
+                    android:textColor="@color/colour_5"
+                    app:autoSizeMaxTextSize="24dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View
+            android:id="@+id/view93"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/separator" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/back_button"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/spinner_button"
+            android:backgroundTint="?attr/p_material_neutral_60"
+            android:insetLeft="5dp"
+            android:insetRight="5dp"
+            android:maxLines="1"
+            android:text="Done"
+            android:textAllCaps="false"
+            android:textAppearance="@style/TextAppearance.AppCompat.Small"
+            android:textColor="@color/white"
+            app:autoSizeMaxTextSize="24dp"
+            app:autoSizeMinTextSize="1dp"
+            app:autoSizeStepGranularity="1dp"
+            app:autoSizeTextType="uniform" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

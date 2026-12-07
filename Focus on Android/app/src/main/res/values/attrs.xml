@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="p_material_primary_70" format="color" />
+    <attr name="p_material_neutral_60" format="color" />
+    <attr name="p_material_neutral_v40" format="color" />
+    <attr name="p_material_primary_10" format="color" />
+    <attr name="p_material_tertiary_10" format="color" />
+    <declare-styleable name="AppWidgetAttrs">
+        <attr name="appWidgetPadding" format="dimension" />
+        <attr name="appWidgetInnerRadius" format="dimension" />
+        <attr name="appWidgetRadius" format="dimension" />
+    </declare-styleable>
+</resources>

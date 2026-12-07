@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".flashcard_test">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/textView30"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:maxLines="1"
+            android:text="TextView"
+            app:autoSizeMaxTextSize="30dp"
+            app:autoSizeMinTextSize="1dp"
+            app:autoSizeStepGranularity="1dp"
+            app:autoSizeTextType="uniform" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_weight="0.5">
+
+            <View
+                android:id="@+id/view88"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="0.7"
+                android:background="?android:colorBackground"
+                android:elevation="0dp" />
+
+            <View
+                android:id="@+id/view78"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="0.7"
+                android:background="@drawable/flashcard_draw"
+                android:backgroundTint="#11FFFFFF"
+                android:backgroundTintMode="add"
+                android:elevation="5dp" />
+
+            <ScrollView
+                android:id="@+id/scv_flashcard"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="29dp"
+                android:layout_marginTop="29dp"
+                android:layout_marginRight="29dp"
+                android:layout_marginBottom="29dp"
+                android:elevation="51dp"
+                android:fillViewport="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/textView29"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="top|left"
+                        android:text="*A set of parallel wires connecting independent components of a computer system\n*It is used to pass signals between the components.\n*These signals can represent data, address, or control information."
+                        android:textSize="25dp" />
+
+                </LinearLayout>
+            </ScrollView>
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_weight="0.9">
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:id="@+id/ll_rate"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textView31"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="How well did you know the answer?"
+                    android:textSize="32dp"
+                    app:autoSizeMaxTextSize="24dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/button8"
+                        android:layout_width="70dp"
+                        android:layout_height="70dp"
+                        android:backgroundTint="@color/colour_1"
+                        android:insetLeft="5dp"
+                        android:insetRight="5dp"
+                        android:text="1"
+                        android:textColor="@color/white"
+                        app:autoSizeMaxTextSize="30dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform" />
+
+                    <Button
+                        android:id="@+id/button9"
+                        android:layout_width="70dp"
+                        android:layout_height="70dp"
+                        android:backgroundTint="@color/colour_2"
+                        android:insetLeft="5dp"
+                        android:insetRight="5dp"
+                        android:text="2"
+                        android:textColor="@color/white"
+                        app:autoSizeMaxTextSize="30dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform" />
+
+                    <Button
+                        android:id="@+id/button10"
+                        android:layout_width="70dp"
+                        android:layout_height="70dp"
+                        android:backgroundTint="@color/colour_3"
+                        android:insetLeft="5dp"
+                        android:insetRight="5dp"
+                        android:text="3"
+                        android:textColor="@color/white"
+                        app:autoSizeMaxTextSize="30dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform" />
+
+                    <Button
+                        android:id="@+id/button11"
+                        android:layout_width="70dp"
+                        android:layout_height="70dp"
+                        android:backgroundTint="@color/colour_4"
+                        android:insetLeft="5dp"
+                        android:insetRight="5dp"
+                        android:text="4"
+                        android:textColor="@color/white"
+                        app:autoSizeMaxTextSize="30dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform" />
+
+                    <Button
+                        android:id="@+id/button12"
+                        android:layout_width="70dp"
+                        android:layout_height="70dp"
+                        android:backgroundTint="@android:color/holo_green_dark"
+                        android:insetLeft="5dp"
+                        android:insetRight="5dp"
+                        android:text="5"
+                        android:textColor="@color/white"
+                        app:autoSizeMaxTextSize="30dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/textView28"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:gravity="center"
+            android:text="1/10 - Tap flashcard to reveal answer"
+            app:autoSizeMaxTextSize="24dp"
+            app:autoSizeMinTextSize="1dp"
+            app:autoSizeStepGranularity="1dp"
+            app:autoSizeTextType="uniform" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_gravity="center"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/imageView7"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:paddingLeft="10dp"
+                android:paddingTop="10dp"
+                android:paddingRight="10dp"
+                android:paddingBottom="10dp"
+                android:tintMode="src_in"
+                app:srcCompat="@android:drawable/ic_notification_overlay"
+                app:tint="@color/mprimary_70" />
+
+            <ImageView
+                android:id="@+id/imageView8"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:paddingLeft="10dp"
+                android:paddingTop="10dp"
+                android:paddingRight="10dp"
+                android:paddingBottom="10dp"
+                android:tintMode="src_in"
+                app:srcCompat="@android:drawable/ic_notification_overlay"
+                app:tint="@color/mneutral_v40" />
+
+            <ImageView
+                android:id="@+id/imageView9"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:paddingLeft="10dp"
+                android:paddingTop="10dp"
+                android:paddingRight="10dp"
+                android:paddingBottom="10dp"
+                android:tintMode="src_in"
+                app:srcCompat="@android:drawable/ic_notification_overlay"
+                app:tint="@color/mneutral_v40" />
+
+            <ImageView
+                android:id="@+id/imageView10"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:paddingLeft="10dp"
+                android:paddingTop="10dp"
+                android:paddingRight="10dp"
+                android:paddingBottom="10dp"
+                android:tintMode="src_in"
+                app:srcCompat="@android:drawable/ic_notification_overlay"
+                app:tint="@color/mneutral_v40" />
+
+            <ImageView
+                android:id="@+id/imageView11"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:paddingLeft="10dp"
+                android:paddingTop="10dp"
+                android:paddingRight="10dp"
+                android:paddingBottom="10dp"
+                android:tintMode="src_in"
+                app:srcCompat="@android:drawable/ic_notification_overlay"
+                app:tint="@color/mneutral_v40" />
+
+            <ImageView
+                android:id="@+id/imageView12"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:paddingLeft="10dp"
+                android:paddingTop="10dp"
+                android:paddingRight="10dp"
+                android:paddingBottom="10dp"
+                android:tintMode="src_in"
+                app:srcCompat="@android:drawable/ic_notification_overlay"
+                app:tint="@color/mneutral_v40" />
+
+            <ImageView
+                android:id="@+id/imageView13"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:paddingLeft="10dp"
+                android:paddingTop="10dp"
+                android:paddingRight="10dp"
+                android:paddingBottom="10dp"
+                android:tintMode="src_in"
+                app:srcCompat="@android:drawable/ic_notification_overlay"
+                app:tint="@color/mneutral_v40" />
+
+            <ImageView
+                android:id="@+id/imageView14"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:paddingLeft="10dp"
+                android:paddingTop="10dp"
+                android:paddingRight="10dp"
+                android:paddingBottom="10dp"
+                android:tintMode="src_in"
+                app:srcCompat="@android:drawable/ic_notification_overlay"
+                app:tint="@color/mneutral_v40" />
+
+            <ImageView
+                android:id="@+id/imageView15"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:paddingLeft="10dp"
+                android:paddingTop="10dp"
+                android:paddingRight="10dp"
+                android:paddingBottom="10dp"
+                android:tintMode="src_in"
+                app:srcCompat="@android:drawable/ic_notification_overlay"
+                app:tint="@color/mneutral_v40" />
+
+            <ImageView
+                android:id="@+id/imageView16"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:paddingLeft="10dp"
+                android:paddingTop="10dp"
+                android:paddingRight="10dp"
+                android:paddingBottom="10dp"
+                android:tintMode="src_in"
+                app:srcCompat="@android:drawable/ic_notification_overlay"
+                app:tint="@color/mneutral_v40" />
+        </LinearLayout>
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/back_button"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/spinner_button"
+            android:backgroundTint="?attr/p_material_neutral_60"
+            android:insetLeft="5dp"
+            android:insetRight="5dp"
+            android:maxLines="1"
+            android:text="Back"
+            android:textAllCaps="false"
+            android:textAppearance="@style/TextAppearance.AppCompat.Small"
+            android:textColor="@color/white"
+            app:autoSizeMaxTextSize="24dp"
+            app:autoSizeMinTextSize="1dp"
+            app:autoSizeStepGranularity="1dp"
+            app:autoSizeTextType="uniform" />
+
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

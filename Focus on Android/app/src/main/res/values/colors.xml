@@ -9,4 +9,21 @@
     <color name="white">#FFFFFFFF</color>
     <color name="separator">#FF000000</color>
     <color name="highlight">#FF6B6B29</color>
+    <color name="mprimary_70">#FF98AADC</color>
+    <color name="mneutral_60">#FF909095</color>
+    <color name="mneutral_v40">#FF5C5E67</color>
+    <color name="mprimary_10">#FF021943</color>
+    <color name="mtertiary_10">#FF241338</color>
+    <color name="mtertiary_70">#FFB9A2D0</color>
+    <color name="light_blue_50">#FFE1F5FE</color>
+    <color name="light_blue_200">#FF81D4FA</color>
+    <color name="light_blue_600">#FF039BE5</color>
+    <color name="light_blue_900">#FF01579B</color>
+    <color name="table_top">#22000000</color>
+
+    <color name="colour_1">#FFFF0020</color>
+    <color name="colour_2">#FFFF6028</color>
+    <color name="colour_3">#FFFFC12F</color>
+    <color name="colour_4">#FF99CC00</color>
+    <color name="colour_5">#FF669900</color>
 </resources>

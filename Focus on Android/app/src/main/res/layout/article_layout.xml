@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical">
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="25dp" />
+
+    <View
+        android:id="@+id/view47"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/separator" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/art_name"
+            android:layout_width="match_parent"
+            android:layout_height="74dp"
+            android:layout_gravity="center"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Anthropic shares fall after blockbuster opening as wider tech sell-off continues"
+            android:textSize="20dp"
+            android:textStyle="bold"
+            app:autoSizeMaxTextSize="120dp"
+            app:autoSizeMinTextSize="1dp"
+            app:autoSizeStepGranularity="1dp"
+            app:autoSizeTextType="uniform" />
+
+        <View
+            android:id="@+id/view45"
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/separator" />
+
+        <LinearLayout
+            android:layout_width="48dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical">
+
+            <Button
+                android:id="@+id/link_url"
+                android:layout_width="48dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:layout_marginLeft="0dp"
+                android:layout_marginRight="0dp"
+                android:backgroundTint="?attr/p_material_neutral_60"
+                android:gravity="center"
+                android:insetTop="1dp"
+                android:insetBottom="1dp"
+                android:paddingLeft="0dp"
+                android:paddingRight="0dp"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="24dp"
+                app:icon="@android:drawable/ic_menu_view"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconTint="@color/ic_launcher_background"
+                app:iconTintMode="multiply" />
+
+            <TextView
+                android:id="@+id/textView11"
+                android:layout_width="match_parent"
+                android:layout_height="24dp"
+                android:gravity="center"
+                android:maxLines="2"
+                android:text="Go to Article"
+                app:autoSizeMaxTextSize="16dp"
+                app:autoSizeMinTextSize="1dp"
+                app:autoSizeStepGranularity="1dp"
+                app:autoSizeTextType="uniform" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <View
+        android:id="@+id/view43"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/separator" />
+
+    <TextView
+        android:id="@+id/art_date"
+        android:layout_width="match_parent"
+        android:layout_height="16dp"
+        android:text="Published on Thu, 19 Nov 2026 23:33:51 GMT"
+        app:autoSizeMaxTextSize="16dp"
+        app:autoSizeMinTextSize="1dp"
+        app:autoSizeStepGranularity="1dp"
+        app:autoSizeTextType="uniform" />
+
+    <View
+        android:id="@+id/view46"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/separator" />
+
+    <TextView
+        android:id="@+id/art_sum"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:text="Anthropic's shares have dropped back towards their initial price after a soaring first day on the stock market, as a wider tech sell-off deepens."
+        app:autoSizeMaxTextSize="16dp"
+        app:autoSizeMinTextSize="1dp"
+        app:autoSizeStepGranularity="1dp"
+        app:autoSizeTextType="uniform" />
+
+    <View
+        android:id="@+id/view44"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/separator" />
+
+    <LinearLayout
+        android:id="@+id/art_expand"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button4"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:background="@drawable/spinner_button"
+            android:backgroundTint="#66000000"
+            android:backgroundTintMode="src_in"
+            android:drawableBottom="@android:drawable/arrow_down_float"
+            android:paddingBottom="10dp" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/view48"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/separator"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/art_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:autoLink="web"
+        android:linksClickable="true"
+        android:text="Anthropic's shares have dropped back towards their initial price after a soaring first day on the stock market, as a wider tech sell-off deepens."
+        android:textColor="@color/mprimary_70"
+        android:textColorLink="@color/separator"
+        android:textSize="14dp"
+        android:visibility="gone"
+        android:textIsSelectable="true"
+        app:autoSizeMaxTextSize="16dp"
+        app:autoSizeMinTextSize="1dp"
+        app:autoSizeStepGranularity="1dp"
+        app:autoSizeTextType="uniform" />
+
+    <View
+        android:id="@+id/view49"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/separator" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="25dp" />
+</LinearLayout>

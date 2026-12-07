@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".flashcards">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" >
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="30dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/fcnt"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="0 Flashcards remaining today"
+                        android:textAlignment="center"
+                        android:textColor="?attr/p_material_primary_70"
+                        android:textSize="28dp"
+                        android:textStyle="bold"
+                        app:autoSizeMaxTextSize="120dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform" />
+
+                </LinearLayout>
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="30dp" />
+
+                <Button
+                    android:id="@+id/button5"
+                    android:layout_width="match_parent"
+                    android:layout_height="150dp"
+                    android:backgroundTint="?attr/p_material_neutral_60"
+                    android:gravity="bottom|center"
+                    android:insetLeft="32dp"
+                    android:insetRight="32dp"
+                    android:maxLines="1"
+                    android:text="Do todays flashcards"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    app:autoSizeMaxTextSize="120dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform"
+                    app:icon="@android:drawable/ic_menu_slideshow"
+                    app:iconGravity="textTop"
+                    app:iconSize="84dp"
+                    app:iconTint="@color/white"
+                    app:iconTintMode="multiply" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="30dp" />
+
+                <View
+                    android:id="@+id/view70"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/separator" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="75dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/textView22"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="Daily Flashcards"
+                            android:textSize="14dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                        <TextView
+                            android:id="@+id/textView23"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="0"
+                            android:textSize="14dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/view73"
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/separator" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/textView24"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="Even day Flashcards"
+                            android:textSize="14dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                        <TextView
+                            android:id="@+id/textView25"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="0"
+                            android:textSize="14dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/view74"
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/separator" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/textView26"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="Weekly Flashcards"
+                            android:textSize="14dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                        <TextView
+                            android:id="@+id/textView27"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="0"
+                            android:textSize="14dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <View
+                    android:id="@+id/view75"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/separator" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="30dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="100dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/button6"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:backgroundTint="?attr/p_material_neutral_60"
+                        android:gravity="bottom|center"
+                        android:insetLeft="32dp"
+                        android:insetRight="32dp"
+                        android:maxLines="1"
+                        android:text="Statistics"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        app:autoSizeMaxTextSize="120dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform"
+                        app:icon="@android:drawable/ic_menu_sort_by_size"
+                        app:iconGravity="textTop"
+                        app:iconPadding="0dp"
+                        app:iconSize="48dp"
+                        app:iconTint="@color/white"
+                        app:iconTintMode="multiply" />
+
+                    <Button
+                        android:id="@+id/button7"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:backgroundTint="?attr/p_material_neutral_60"
+                        android:gravity="bottom|center"
+                        android:insetLeft="32dp"
+                        android:insetRight="32dp"
+                        android:maxLines="1"
+                        android:text="View decks"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        app:autoSizeMaxTextSize="120dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform"
+                        app:icon="@android:drawable/ic_dialog_dialer"
+                        app:iconGravity="textTop"
+                        app:iconPadding="0dp"
+                        app:iconSize="48dp"
+                        app:iconTint="@color/white"
+                        app:iconTintMode="multiply" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="100dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/sbutton6"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:backgroundTint="?attr/p_material_neutral_60"
+                        android:gravity="bottom|center"
+                        android:insetLeft="32dp"
+                        android:insetRight="32dp"
+                        android:maxLines="1"
+                        android:text="Import deck"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        app:autoSizeMaxTextSize="120dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform"
+                        app:icon="@android:drawable/stat_sys_download"
+                        app:iconGravity="textTop"
+                        app:iconPadding="0dp"
+                        app:iconSize="48dp"
+                        app:iconTint="@color/white"
+                        app:iconTintMode="multiply" />
+
+                    <Button
+                        android:id="@+id/sbutton7"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:backgroundTint="?attr/p_material_neutral_60"
+                        android:gravity="bottom|center"
+                        android:insetLeft="32dp"
+                        android:insetRight="32dp"
+                        android:maxLines="1"
+                        android:text="Create deck"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        app:autoSizeMaxTextSize="120dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform"
+                        app:icon="@android:drawable/ic_menu_add"
+                        app:iconGravity="textTop"
+                        app:iconPadding="0dp"
+                        app:iconSize="48dp"
+                        app:iconTint="@color/white"
+                        app:iconTintMode="multiply" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="100dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/sbutton8"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:backgroundTint="?attr/p_material_neutral_60"
+                        android:gravity="bottom|center"
+                        android:insetLeft="32dp"
+                        android:insetRight="32dp"
+                        android:maxLines="1"
+                        android:text="Export deck"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        app:autoSizeMaxTextSize="120dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform"
+                        app:icon="@android:drawable/ic_menu_set_as"
+                        app:iconGravity="textTop"
+                        app:iconPadding="0dp"
+                        app:iconSize="48dp"
+                        app:iconTint="@color/white"
+                        app:iconTintMode="multiply" />
+
+                    <Button
+                        android:id="@+id/sbutton9"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:backgroundTint="?attr/p_material_neutral_60"
+                        android:gravity="bottom|center"
+                        android:insetLeft="32dp"
+                        android:insetRight="32dp"
+                        android:maxLines="1"
+                        android:text="Test deck"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        app:autoSizeMaxTextSize="120dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform"
+                        app:icon="@android:drawable/ic_menu_edit"
+                        app:iconGravity="textTop"
+                        app:iconPadding="0dp"
+                        app:iconSize="48dp"
+                        app:iconTint="@color/white"
+                        app:iconTintMode="multiply" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatSpinner
+                android:id="@+id/fmspinner"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/spinner_button"
+                android:popupBackground="@drawable/spinner_popup"
+                android:spinnerMode="dropdown" />
+
+        </LinearLayout>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

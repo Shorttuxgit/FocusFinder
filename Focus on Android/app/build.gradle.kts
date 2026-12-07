@@ -11,7 +11,7 @@ android {
 
     defaultConfig {
         applicationId = "com.glorboflorbo.focusfinder"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -31,10 +31,14 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    buildFeatures {
+        viewBinding = true
+    }
 }
 
 dependencies {
     implementation(libs.androidx.recyclerview)
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.gson);
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
@@ -50,4 +54,8 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     implementation(libs.androidsvg.aar)
+    implementation(libs.zxing.android.embedded)
+    implementation(libs.play.services.code.scanner)
+    implementation("androidx.credentials:credentials:1.7.0-alpha03")
+    implementation("androidx.credentials:credentials-play-services-auth:1.7.0-alpha03");
 }

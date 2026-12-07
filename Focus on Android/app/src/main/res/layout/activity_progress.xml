@@ -1,0 +1,652 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".progress">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="1dp"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/pview1"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/current_date"
+                android:textAlignment="center"
+                android:textColor="?attr/p_material_primary_70"
+                android:textSize="28dp"
+                android:textStyle="bold"
+                app:autoSizeMaxTextSize="120dp"
+                app:autoSizeMinTextSize="1dp"
+                app:autoSizeStepGranularity="1dp"
+                app:autoSizeTextType="uniform" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Spinner
+                android:id="@+id/pspinner1"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:layout_weight="1"
+                android:spinnerMode="dialog" />
+
+            <Button
+                android:id="@+id/share26"
+                android:layout_width="50dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:layout_marginLeft="5dp"
+                android:backgroundTint="?attr/p_material_neutral_60"
+                android:capitalize="none"
+                android:paddingLeft="6dp"
+                android:paddingRight="6dp"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="20dp"
+                app:icon="@android:drawable/ic_menu_manage"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconTint="@color/ic_launcher_background"
+                app:iconTintMode="multiply" />
+        </LinearLayout>
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tl_lessons"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            app:tabIndicatorColor="@color/light_blue_600"
+            app:tabTextColor="@color/separator"
+            app:tabMode="fixed"
+            app:tabPaddingStart="1dp"
+            app:tabPaddingEnd="1dp"
+            app:tabPaddingTop="1dp"
+            app:tabPaddingBottom="1dp"/>
+
+        <View
+            android:id="@+id/view64"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/separator" />
+
+        <ScrollView
+            android:id="@+id/scroll_data"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="10dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:orientation="horizontal">
+
+                    <Space
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/kimageView"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            app:srcCompat="@android:drawable/ic_notification_overlay"
+                            app:tint="#57AAF7" />
+
+                        <Space
+                            android:layout_width="5dp"
+                            android:layout_height="match_parent" />
+
+                        <TextView
+                            android:id="@+id/ktextView13"
+                            android:layout_width="38dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:maxLines="1"
+                            android:text="Grade"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                    </LinearLayout>
+
+                    <Space
+                        android:layout_width="15dp"
+                        android:layout_height="match_parent" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/imageView5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            app:srcCompat="@android:drawable/ic_notification_overlay"
+                            app:tint="@color/separator" />
+
+                        <Space
+                            android:layout_width="5dp"
+                            android:layout_height="match_parent" />
+
+                        <TextView
+                            android:id="@+id/textView13"
+                            android:layout_width="41dp"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="left"
+                            android:layout_weight="1"
+                            android:gravity="left"
+                            android:maxLines="1"
+                            android:text="Target"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                    </LinearLayout>
+
+                    <Space
+                        android:layout_width="15dp"
+                        android:layout_height="match_parent" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/k2imageView5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            app:srcCompat="@android:drawable/ic_notification_overlay"
+                            app:tint="#3A624C" />
+
+                        <Space
+                            android:layout_width="5dp"
+                            android:layout_height="match_parent" />
+
+                        <TextView
+                            android:id="@+id/k2textView13"
+                            android:layout_width="101dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:maxLines="1"
+                            android:text="Predicted Grade"
+
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                    </LinearLayout>
+
+                    <Space
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1" />
+
+                </LinearLayout>
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="10dp" />
+
+                <View
+                    android:id="@+id/view65"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/separator" />
+
+                <SurfaceView
+                    android:id="@+id/surfaceView"
+                    android:layout_width="match_parent"
+                    android:layout_height="250dp" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="10dp" />
+
+                <View
+                    android:id="@+id/view63"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/separator" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="2.5dp" />
+
+                <TextView
+                    android:id="@+id/textView15"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Current data from SAS1 (26/27)"
+                    android:textSize="14dp" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="2.5dp" />
+
+                <View
+                    android:id="@+id/view71"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/separator" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/textView14"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:text="Current Grade"
+                            android:textSize="14dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                        <View
+                            android:id="@+id/view77"
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/separator" />
+
+                        <TextView
+                            android:id="@+id/current_grade"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_weight="0.5"
+                            android:gravity="center"
+                            android:text="A*"
+                            android:textSize="24dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/view62"
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/separator" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:text="Target Grade"
+                            android:textSize="14dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/separator" />
+
+                        <TextView
+                            android:id="@+id/target_grade"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_weight="0.5"
+                            android:gravity="center"
+                            android:text="A*"
+                            android:textSize="24dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/view69"
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/separator" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:text="Current Commit"
+                            android:textSize="13dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/separator" />
+
+                        <TextView
+                            android:id="@+id/current_commit"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_weight="0.5"
+                            android:gravity="center"
+                            android:text="A*"
+                            android:textSize="24dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/view67"
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/separator" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:text="Predicted Grade"
+                            android:textSize="13dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/separator" />
+
+                        <TextView
+                            android:id="@+id/predicted_grade"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_weight="0.5"
+                            android:gravity="center"
+                            android:text="A*"
+                            android:textSize="24dp"
+                            app:autoSizeMaxTextSize="120dp"
+                            app:autoSizeMinTextSize="1dp"
+                            app:autoSizeStepGranularity="1dp"
+                            app:autoSizeTextType="uniform" />
+
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/view68"
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/separator" />
+
+                    <ImageView
+                        android:id="@+id/imageView6"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        app:srcCompat="@android:drawable/arrow_down_float" />
+
+                </LinearLayout>
+
+                <View
+                    android:id="@+id/view66"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@color/separator" />
+
+                <HorizontalScrollView
+                    android:id="@+id/hsv_raw"
+                    android:layout_width="match_parent"
+                    android:layout_height="150dp">
+
+                    <LinearLayout
+                        android:id="@+id/tl_raw"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@color/table_top"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/textView20"
+                                android:layout_width="75dp"
+                                android:layout_height="match_parent"
+                                android:layout_gravity="left"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:textSize="14dp" />
+
+                            <View
+                                android:id="@+id/view79"
+                                android:layout_width="1dp"
+                                android:layout_height="match_parent"
+                                android:background="@color/separator" />
+                        </LinearLayout>
+
+                        <View
+                            android:id="@+id/view84"
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/separator" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@color/table_top"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/textView19"
+                                android:layout_width="75dp"
+                                android:layout_height="match_parent"
+                                android:layout_gravity="left"
+                                android:gravity="center"
+                                android:textSize="14dp" />
+
+                            <View
+                                android:id="@+id/view80"
+                                android:layout_width="1dp"
+                                android:layout_height="match_parent"
+                                android:background="@color/separator" />
+                        </LinearLayout>
+
+                        <View
+                            android:id="@+id/view85"
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/separator" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/textView16"
+                                android:layout_width="75dp"
+                                android:layout_height="match_parent"
+                                android:layout_gravity="left"
+                                android:gravity="center"
+                                android:text="Grade"
+                                android:textSize="14dp" />
+
+                            <View
+                                android:id="@+id/view81"
+                                android:layout_width="1dp"
+                                android:layout_height="match_parent"
+                                android:background="@color/separator" />
+                        </LinearLayout>
+
+                        <View
+                            android:id="@+id/view86"
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/separator" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/textView17"
+                                android:layout_width="75dp"
+                                android:layout_height="match_parent"
+                                android:layout_gravity="left"
+                                android:gravity="center"
+                                android:text="TTG"
+                                android:textSize="14dp" />
+
+                            <View
+                                android:id="@+id/view82"
+                                android:layout_width="1dp"
+                                android:layout_height="match_parent"
+                                android:background="@color/separator" />
+                        </LinearLayout>
+
+                        <View
+                            android:id="@+id/view87"
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/separator" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/textView18"
+                                android:layout_width="75dp"
+                                android:layout_height="match_parent"
+                                android:layout_gravity="left"
+                                android:gravity="center"
+                                android:text="Commit"
+                                android:textSize="14dp" />
+
+                            <View
+                                android:id="@+id/view83"
+                                android:layout_width="1dp"
+                                android:layout_height="match_parent"
+                                android:background="@color/separator" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+                </HorizontalScrollView>
+
+                <View
+                    android:id="@+id/view72"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@color/separator" />
+
+            </LinearLayout>
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatSpinner
+                android:id="@+id/pmspinner"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/spinner_button"
+                android:popupBackground="@drawable/spinner_popup"
+                android:spinnerMode="dropdown" />
+
+        </LinearLayout>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

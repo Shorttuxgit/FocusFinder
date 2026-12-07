@@ -9,4 +9,10 @@
     <color name="white">#FFFFFFFF</color>
     <color name="separator">#FFFFFFFF</color>
     <color name="highlight">#FF6B6B29</color>
+    <color name="mprimary_70">#FF9DABD1</color>
+    <color name="mneutral_60">#FF909095</color>
+    <color name="mneutral_v40">#FF5C5E67</color>
+    <color name="mprimary_10">#FF0B1A3A</color>
+    <color name="mtertiary_10">#FF241338</color>
+    <color name="table_top">#22FFFFFF</color>
 </resources>

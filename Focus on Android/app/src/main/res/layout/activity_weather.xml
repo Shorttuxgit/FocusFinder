@@ -8,142 +8,220 @@
     tools:context=".weather">
 
     <LinearLayout
-        android:layout_width="409dp"
-        android:layout_height="729dp"
+        android:id="@+id/weather_main"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.12"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/view8"
+                        android:layout_width="match_parent"
+                        android:layout_height="33dp"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="@string/current_date"
+                        android:textAlignment="center"
+                        android:textColor="?attr/p_material_primary_70"
+                        android:textSize="24dp"
+                        android:textStyle="bold"
+                        app:autoSizeMaxTextSize="120dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform" />
+
+                    <TextView
+                        android:id="@+id/weahter2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="@string/current_date"
+                        android:textAlignment="center"
+                        android:textColor="?attr/p_material_primary_70"
+                        android:textSize="19dp"
+                        android:textStyle="bold"
+                        app:autoSizeMaxTextSize="120dp"
+                        app:autoSizeMinTextSize="1dp"
+                        app:autoSizeStepGranularity="1dp"
+                        app:autoSizeTextType="uniform" />
+
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/imageView2"
+                    android:layout_width="48dp"
+                    android:layout_height="match_parent"
+                    app:srcCompat="@mipmap/ic_launcher" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/abutton2"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:layout_weight="0.6"
+                    android:backgroundTint="?attr/p_material_neutral_v40"
+                    android:maxLines="1"
+                    android:paddingLeft="2dp"
+                    android:paddingRight="2dp"
+                    android:text="＜＜ Previous Day"
+                    android:textColor="@color/white"
+                    android:textSize="10dp"
+                    app:autoSizeMaxTextSize="120dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+
+                <Button
+                    android:id="@+id/abutton3"
+                    android:layout_width="64dp"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:layout_marginLeft="5dp"
+                    android:layout_marginRight="5dp"
+                    android:backgroundTint="?attr/p_material_neutral_60"
+                    android:maxLines="1"
+                    android:paddingLeft="8dp"
+                    android:paddingRight="8dp"
+                    android:text="Today"
+                    android:textColor="@color/white"
+                    android:textSize="10dp"
+                    app:autoSizeMaxTextSize="120dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+
+                <Button
+                    android:id="@+id/abutton"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:layout_weight="0.6"
+                    android:backgroundTint="?attr/p_material_neutral_v40"
+                    android:maxLines="1"
+                    android:paddingLeft="2dp"
+                    android:paddingRight="2dp"
+                    android:text="Next Day  ＞＞"
+                    android:textColor="@color/white"
+                    android:textSize="10dp"
+                    app:autoSizeMaxTextSize="120dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+
+                <Button
+                    android:id="@+id/ainfo"
+                    android:layout_width="50dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginLeft="5dp"
+                    android:backgroundTint="?attr/p_material_neutral_60"
+                    android:textColor="@color/white"
+                    android:textSize="10dp"
+                    app:icon="@android:drawable/ic_dialog_info"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconSize="24dp"
+                    app:iconTint="@color/ic_launcher_background"
+                    app:iconTintMode="multiply" />
+
+                <Button
+                    android:id="@+id/ashare2"
+                    android:layout_width="50dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginLeft="5dp"
+                    android:backgroundTint="?attr/p_material_neutral_60"
+                    android:paddingLeft="0dp"
+                    android:paddingRight="0dp"
+                    android:textColor="@color/white"
+                    android:textSize="10dp"
+                    app:icon="@android:drawable/ic_menu_preferences"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconTint="@color/ic_launcher_background"
+                    app:iconTintMode="multiply" />
+
+            </LinearLayout>
+
+            <View
+                android:id="@+id/view9"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/separator" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_nodata"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="auto"
+            android:focusedByDefault="true"
+            android:longClickable="true"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/textView12"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="No forecast data available"
+                android:textSize="28dp"
+                app:autoSizeMaxTextSize="120dp"
+                app:autoSizeMinTextSize="1dp"
+                app:autoSizeStepGranularity="1dp"
+                app:autoSizeTextType="uniform" />
+
+        </LinearLayout>
+
         <ScrollView
             android:id="@+id/scroll_view3"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_marginStart="1dp"
             android:layout_marginEnd="1dp"
-            android:layout_marginBottom="1dp">
+            android:layout_marginBottom="1dp"
+            android:layout_weight="1"
+            android:visibility="visible">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:visibility="visible">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.12"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/view8"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:singleLine="true"
-                            android:text="@string/current_date"
-                            android:textAlignment="center"
-                            android:textColor="@color/material_dynamic_primary70"
-                            android:textSize="24dp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/weahter2"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:singleLine="true"
-                            android:text="@string/current_date"
-                            android:textAlignment="center"
-                            android:textColor="@color/material_dynamic_primary70"
-                            android:textSize="19dp"
-                            android:textStyle="bold" />
-
-                    </LinearLayout>
-
-                    <ImageView
-                        android:id="@+id/imageView2"
-                        android:layout_width="48dp"
-                        android:layout_height="match_parent"
-                        app:srcCompat="@mipmap/ic_launcher" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/abutton2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:layout_weight="0.6"
-                        android:backgroundTint="@color/material_dynamic_neutral_variant40"
-                        android:paddingLeft="0dp"
-                        android:paddingRight="0dp"
-                        android:text="＜＜ Previous Day"
-                        android:textColor="@color/white"
-                        android:textSize="10dp" />
-
-                    <Button
-                        android:id="@+id/abutton3"
-                        android:layout_width="53dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginLeft="5dp"
-                        android:layout_marginRight="5dp"
-                        android:layout_weight="1.0"
-                        android:backgroundTint="@color/material_dynamic_neutral60"
-                        android:paddingLeft="0dp"
-                        android:paddingRight="0dp"
-                        android:text="Today"
-                        android:textColor="@color/white"
-                        android:textSize="10dp" />
-
-                    <Button
-                        android:id="@+id/abutton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:layout_weight="0.6"
-                        android:backgroundTint="@color/material_dynamic_neutral_variant40"
-                        android:paddingLeft="0dp"
-                        android:paddingRight="0dp"
-                        android:text="Next Day  ＞＞"
-                        android:textColor="@color/white"
-                        android:textSize="10dp" />
-
-                    <Button
-                        android:id="@+id/ashare2"
-                        android:layout_width="50dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginLeft="5dp"
-                        android:layout_weight="0.6"
-                        android:backgroundTint="@color/material_dynamic_neutral60"
-                        android:drawableLeft="@android:drawable/ic_menu_preferences"
-                        android:paddingLeft="18dp"
-                        android:paddingRight="0dp"
-                        android:textColor="@color/white"
-                        android:textSize="10dp"
-                        app:iconPadding="0dp"
-                        app:iconTint="@color/ic_launcher_background"
-                        app:iconTintMode="multiply" />
-
-                </LinearLayout>
-
-                <View
-                    android:id="@+id/view9"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/separator" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="64dp"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -252,7 +330,7 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="64dp"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -361,7 +439,7 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="64dp"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -470,7 +548,7 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="64dp"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -579,7 +657,7 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="64dp"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -687,7 +765,7 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="64dp"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -795,7 +873,7 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="64dp"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -903,7 +981,7 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="64dp"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -1011,7 +1089,7 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="64dp"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -1112,73 +1190,109 @@
                 </LinearLayout>
 
                 <View
-                    android:id="@+id/view31"
+                    android:id="@+id/view60"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:background="@color/separator" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/share7"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0.5"
-                        android:backgroundTint="@color/material_dynamic_neutral60"
-                        android:capitalize="none"
-                        android:paddingLeft="6dp"
-                        android:paddingRight="6dp"
-                        android:text="Timetable"
-                        android:textAllCaps="false"
-                        android:textColor="@color/white"
-                        android:textSize="20dp"
-                        android:visibility="visible"
-                        app:iconPadding="0dp"
-                        app:iconTint="@color/ic_launcher_background"
-                        app:iconTintMode="multiply" />
-
-                    <Button
-                        android:id="@+id/share8"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="5dp"
-                        android:layout_weight="0.5"
-                        android:backgroundTint="@color/material_dynamic_neutral60"
-                        android:capitalize="none"
-                        android:paddingLeft="6dp"
-                        android:paddingRight="6dp"
-                        android:text="Forecast"
-                        android:textAllCaps="false"
-                        android:textColor="@color/white"
-                        android:textSize="20dp"
-                        app:iconPadding="0dp"
-                        app:iconTint="@color/ic_launcher_background"
-                        app:iconTintMode="multiply" />
-
-                    <Button
-                        android:id="@+id/share10"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="5dp"
-                        android:layout_weight="0.5"
-                        android:backgroundTint="@color/material_dynamic_neutral60"
-                        android:capitalize="none"
-                        android:paddingLeft="6dp"
-                        android:paddingRight="6dp"
-                        android:text="Transit"
-                        android:textAllCaps="false"
-                        android:textColor="@color/white"
-                        android:textSize="20dp"
-                        app:iconPadding="0dp"
-                        app:iconTint="@color/ic_launcher_background"
-                        app:iconTintMode="multiply" />
-
-                </LinearLayout>
             </LinearLayout>
         </ScrollView>
+
+        <View
+            android:id="@+id/view31"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/separator" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_gravity="bottom"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatSpinner
+                android:id="@+id/spinner8"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/spinner_button"
+                android:popupBackground="@drawable/spinner_popup"
+                android:spinnerMode="dropdown" />
+
+            <Button
+                android:id="@+id/share7"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:layout_weight="0.5"
+                android:backgroundTint="?attr/p_material_neutral_60"
+                android:capitalize="none"
+                android:maxLines="1"
+                android:paddingLeft="2dp"
+                android:paddingRight="2dp"
+                android:text="Timetable"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="20dp"
+                android:visibility="gone"
+                app:autoSizeMaxTextSize="120dp"
+                app:autoSizeMinTextSize="1dp"
+                app:autoSizeStepGranularity="1dp"
+                app:autoSizeTextType="uniform"
+                app:iconPadding="0dp"
+                app:iconTint="@color/ic_launcher_background"
+                app:iconTintMode="multiply" />
+
+            <Button
+                android:id="@+id/share8"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:layout_marginLeft="5dp"
+                android:layout_weight="0.5"
+                android:backgroundTint="?attr/p_material_neutral_60"
+                android:capitalize="none"
+                android:maxLines="1"
+                android:paddingLeft="2dp"
+                android:paddingRight="2dp"
+                android:text="Forecast"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="20dp"
+                android:visibility="gone"
+                app:autoSizeMaxTextSize="120dp"
+                app:autoSizeMinTextSize="1dp"
+                app:autoSizeStepGranularity="1dp"
+                app:autoSizeTextType="uniform"
+                app:iconPadding="0dp"
+                app:iconTint="@color/ic_launcher_background"
+                app:iconTintMode="multiply" />
+
+            <Button
+                android:id="@+id/share10"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:layout_marginLeft="5dp"
+                android:layout_weight="0.5"
+                android:backgroundTint="?attr/p_material_neutral_60"
+                android:capitalize="none"
+                android:maxLines="1"
+                android:paddingLeft="2dp"
+                android:paddingRight="2dp"
+                android:text="Transit"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="20dp"
+                android:visibility="gone"
+                app:autoSizeMaxTextSize="120dp"
+                app:autoSizeMinTextSize="1dp"
+                app:autoSizeStepGranularity="1dp"
+                app:autoSizeTextType="uniform"
+                app:iconPadding="0dp"
+                app:iconTint="@color/ic_launcher_background"
+                app:iconTintMode="multiply" />
+
+        </LinearLayout>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

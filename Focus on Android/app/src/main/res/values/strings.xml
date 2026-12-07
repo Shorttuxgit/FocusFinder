@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">FocusFinder</string>
     <string name="current_date">Monday, 12 October 2026</string>
+    <string name="nfc_info">NFC for focusfinder</string>
+    <string name="add_widget">Add widget</string>
+    <string name="app_widget_description">Shows your next lesson</string>
 </resources>

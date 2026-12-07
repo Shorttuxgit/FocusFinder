@@ -1,0 +1,17 @@
+<resources>
+
+    <style name="Widget.FocusFinder.AppWidget.Container" parent="android:Widget">
+        <item name="android:id">@android:id/background</item>
+        <item name="android:background">?android:attr/colorBackground</item>
+    </style>
+
+    <style name="Widget.FocusFinder.AppWidget.InnerView" parent="android:Widget">
+        <item name="android:background">?android:attr/colorBackground</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+    
+    <style name="spinner_style">
+        <item name="android:popupBackground">@drawable/spinner_popup</item>
+        <item name="android:background">@drawable/spinner_button</item>
+    </style>
+</resources>
