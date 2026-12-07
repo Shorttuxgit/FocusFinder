@@ -34,6 +34,7 @@ It supports
 * Showing which Busses are serviced by your bus stops, and departure times of any busses.
 * Has news integration
 * Shows your progress from Focus along with a graph of your progress and a predicted grade from a line of best fit.
+* Has flashcard integration with custom flashcard format which can be used to revise.
 
 It is written in Kotlin.
 
