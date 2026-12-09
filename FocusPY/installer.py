@@ -32,12 +32,11 @@ VERSION = "1.1.0"
 # higher than VERSION.
 SUPPORTED_VERSION = "1.0.0"
 
-# Rebuild application files and the virtual environment during updates.
-CLEAN_INSTALL = True
-
-# Delete saved settings, timetables, friends and sessions during clean updates.
-# This setting requires CLEAN_INSTALL to be True.
-WIPE_USER_DATA = True
+# Updating FocusFinder is always a plain in-place update: new application files
+# go over the old ones, and settings, cached timetables, friends and the login
+# session are left untouched. The only exception is an install older than
+# SUPPORTED_VERSION above, which is always fully reset instead (see
+# needs_forced_reset / clean_update_application).
 
 CURRENT_OS = platform.system()
 
@@ -105,8 +104,6 @@ def get_windows_start_menu():
 
 def validate_configuration():
     """Validate release configuration."""
-    if WIPE_USER_DATA and not CLEAN_INSTALL:
-        raise ValueError("WIPE_USER_DATA can only be enabled when CLEAN_INSTALL is True.")
     if compare_versions(SUPPORTED_VERSION, VERSION) > 0:
         raise ValueError("SUPPORTED_VERSION cannot be higher than VERSION.")
 
@@ -482,6 +479,104 @@ def setup_linux(install_package, venv_python):
 
 
 # --------------------------------------------------
+# Portable installs (a location the person chooses, with no shortcut)
+# --------------------------------------------------
+
+def write_portable_launcher(install_dir, install_package):
+    """Write a small script that starts FocusFinder without a Start Menu /
+    desktop-file shortcut, since a portable install has neither."""
+    if CURRENT_OS == "Windows":
+        launcher = install_dir / "Run FocusFinder.bat"
+        launcher.write_text(
+            '@echo off\r\n'
+            'start "" "%~dp0venv\\Scripts\\pythonw.exe" "%~dp0FocusPY\\main.pyw"\r\n',
+            encoding="utf-8"
+        )
+    else:
+        launcher = install_dir / "run-focusfinder.sh"
+        launcher.write_text(
+            '#!/bin/sh\n'
+            '# Starts FocusFinder from wherever this portable install was placed\n'
+            'DIR="$(cd "$(dirname "$0")" && pwd)"\n'
+            'exec "$DIR/venv/bin/python" "$DIR/FocusPY/main.py"\n',
+            encoding="utf-8"
+        )
+        launcher.chmod(0o755)
+
+    print(f"    + Launcher created: {launcher}")
+
+
+def choose_portable_directory():
+    """Ask where to put a portable install. Returns a Path, or None if cancelled."""
+    print()
+    print("A portable install can be put anywhere: a folder on this drive, an")
+    print("external drive, or a USB stick. It has no Start Menu / desktop shortcut;")
+    print("use its launcher script to start FocusFinder instead.")
+    print()
+    print("IMPORTANT: the Python environment it creates is NOT relocatable. If you")
+    print("move or rename this folder afterwards, FocusFinder will stop working and")
+    print("you will need to install it again at the new location.")
+
+    for _ in range(3):
+        print()
+        typed = input("Folder to install into (blank to cancel): ").strip().strip('"')
+        if not typed:
+            return None
+
+        target = Path(typed).expanduser()
+        if not target.is_absolute():
+            target = Path.cwd() / target
+        target = target.resolve()
+
+        try:
+            if target.anchor == str(target) or target == target.anchor:
+                raise ValueError("Choose a folder, not a drive root.")
+            if SOURCE_DIR.resolve() in (target, *target.parents):
+                raise ValueError("Choose a folder outside the downloaded FocusPY folder.")
+            target.mkdir(parents=True, exist_ok=True)
+        except (OSError, ValueError) as error:
+            print(f"[!] {error}")
+            continue
+
+        return target
+
+    print("\n[!] Too many invalid attempts.")
+    return None
+
+
+def install_portable():
+    """Install FocusFinder into a folder the person chooses themselves."""
+    validate_source()
+
+    target = choose_portable_directory()
+    if target is None:
+        print("\n[*] Portable install cancelled.")
+        return
+
+    refuse_to_run_from_install(target)
+    existing = (target / PACKAGE_NAME).is_dir()
+
+    if existing:
+        print(f"\n[*] An installation already exists in this folder: {target}")
+        if not confirm_action("Update it and keep its saved data?"):
+            print("\n[*] Portable install cancelled.")
+            return
+        copy_application(target, preserve_data=True)
+    else:
+        copy_application(target)
+
+    finish_installation(target, create_shortcuts=False)
+
+    banner(
+        f"[+] {DISPLAY_NAME} successfully installed!",
+        f"    Version: {VERSION}",
+        f"    Location: {target}",
+        "    Start it with the launcher script in that folder.",
+        "    Remember: moving this folder will break it; install again instead.",
+    )
+
+
+# --------------------------------------------------
 # Shortcut and installation removal
 # --------------------------------------------------
 
@@ -527,17 +622,21 @@ def confirm_action(message):
 # Installation modes
 # --------------------------------------------------
 
-def finish_installation(install_dir):
-    """Install dependencies, create shortcuts and record the release version."""
+def finish_installation(install_dir, create_shortcuts=True):
+    """Install dependencies, record the release version, and (unless this is a
+    portable install) create an application shortcut."""
     install_package = install_dir / PACKAGE_NAME
     venv_python, venv_pythonw = setup_venv(install_dir)
 
     install_dependencies(venv_python, install_package)
 
-    if CURRENT_OS == "Windows":
-        setup_windows(install_package, venv_python, venv_pythonw)
+    if create_shortcuts:
+        if CURRENT_OS == "Windows":
+            setup_windows(install_package, venv_python, venv_pythonw)
+        else:
+            setup_linux(install_package, venv_python)
     else:
-        setup_linux(install_package, venv_python)
+        write_portable_launcher(install_dir, install_package)
 
     save_installed_version(install_dir)
 
@@ -561,14 +660,12 @@ def install_application(existing_dir):
     finish_installation(new_dir)
 
 
-def clean_update_application(old_install_dir, wipe_data=None):
-    """Rebuild the installation while preserving or wiping user data.
+def clean_update_application(old_install_dir, wipe_data):
+    """Rebuild the installation from scratch, preserving or wiping user data.
 
-    wipe_data=None follows the WIPE_USER_DATA setting; True deletes everything saved.
+    Only used for a forced reset (see update_application), so wipe_data is
+    normally True: the installation is too old to trust its saved data.
     """
-    if wipe_data is None:
-        wipe_data = WIPE_USER_DATA
-
     validate_source()
     refuse_to_run_from_install(old_install_dir)
 
@@ -610,10 +707,15 @@ def clean_update_application(old_install_dir, wipe_data=None):
 
 
 def update_application(install_dir, force_reset=False):
-    """Update FocusFinder using the configured update strategy.
+    """Update FocusFinder.
 
-    force_reset=True (the install is older than SUPPORTED_VERSION) always does
-    a clean rebuild and deletes all saved data, whatever CLEAN_INSTALL says.
+    Normally this is a plain in-place update: new application files go over the
+    old ones, and saved data (settings, caches, friends, session) is left alone.
+
+    force_reset=True (the install is older than SUPPORTED_VERSION) instead does
+    a full reset: the installation is removed and installed again from
+    scratch, and all saved data is deleted, because it cannot be trusted to
+    still be compatible.
     """
     validate_source()
 
@@ -632,12 +734,7 @@ def update_application(install_dir, force_reset=False):
         clean_update_application(install_dir, wipe_data=True)
         return
 
-    if CLEAN_INSTALL:
-        print("[*] This release is configured for a clean installation.")
-        clean_update_application(install_dir)
-        return
-
-    # In-place update: new files go over the old ones, saved data is kept
+    # Plain in-place update: new files go over the old ones, saved data is left untouched
     copy_application(install_dir, preserve_data=True)
     finish_installation(install_dir)
 
@@ -714,32 +811,13 @@ def choose_update(install_dir, installed):
         )
         return 0
 
-    if CLEAN_INSTALL:
-        banner("THIS UPDATE REQUIRES A CLEAN INSTALLATION")
-        print("The existing application files and virtual environment will be removed.")
-
-        warning = ""
-        if WIPE_USER_DATA:
-            describe_user_data_wipe()
-            warning = (
-                "\nWARNING: Your saved FocusFinder data will also be "
-                "permanently deleted. This cannot be undone."
-            )
-        else:
-            print("\nYour recognised saved data will be backed up and restored.")
-
-        if not confirm_action("This update will rebuild FocusFinder from scratch." + warning):
-            print("\n[*] Update cancelled. Nothing has been changed.")
-            return 0
-
+    # Plain update: a confirmation isn't needed, because nothing destructive happens
     update_application(install_dir)
 
-    saved_data = (
-        "    Saved application data was wiped as requested by this release."
-        if WIPE_USER_DATA else
-        "    Recognised saved data has been preserved."
+    banner(
+        f"[+] {DISPLAY_NAME} successfully updated!", f"    Version: {VERSION}",
+        "    Your settings, cached timetables, friends and login were left untouched.",
     )
-    banner(f"[+] {DISPLAY_NAME} successfully updated!", f"    Version: {VERSION}", saved_data)
     return 0
 
 
@@ -795,7 +873,8 @@ def main():
     print("  1. Install / Reinstall")
     print("  2. Update")
     print("  3. Uninstall")
-    print("  4. Exit")
+    print("  4. Install as portable (choose where)")
+    print("  5. Exit")
     print("-" * 60)
 
     try:
@@ -808,6 +887,8 @@ def main():
         elif choice == "3":
             choose_uninstall(install_dir)
         elif choice == "4":
+            install_portable()
+        elif choice == "5":
             print("\n[*] Exiting installer.")
         else:
             print("\n[!] Invalid selection.")

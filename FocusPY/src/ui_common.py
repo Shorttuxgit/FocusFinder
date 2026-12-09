@@ -30,8 +30,12 @@ def make_button(parent, text, command, kind="secondary", **options):
 
 def make_dropdown(parent, values, **options):
     """A standard dropdown. Extra keyword arguments (width, command, variable...) override the defaults."""
+    # button_color is the small arrow square on the right. BG_DARK (the page's own
+    # background) used to be used here, which made that square blend invisibly into
+    # the page behind it. Giving it the same colour as the dropdown's own body
+    # (fg_color) instead makes the two halves read as one control.
     settings = dict(
-        fg_color=BG_HOVER, button_color=BG_DARK, button_hover_color=BG_SURFACE, height=34,
+        fg_color=BG_HOVER, button_color=BG_HOVER, button_hover_color=BUTTON_HOVER, height=34,
         text_color=FG_TEXT, dropdown_fg_color=BG_CARD, dropdown_text_color=FG_TEXT,
         dropdown_hover_color=BG_HOVER,
     )

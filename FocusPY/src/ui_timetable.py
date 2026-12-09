@@ -12,7 +12,7 @@ import customtkinter as ctk
 
 from FocusPY.src.constants import (
     BG_DARK, BG_SURFACE, BG_CARD, BG_HOVER, BUTTON_HOVER, FG_TEXT, FG_SUBTEXT, FG_ACCENT,
-    ACCENT_HOVER, FG_GREEN, DANGER, ZEBRA_ROW, OVERLAY_BG,
+    ACCENT_HOVER, FG_GREEN, DANGER, ZEBRA_ROW, OVERLAY_BG, STUDY_ROW,
 )
 from FocusPY.src.config_manager import load_config, write_to_config, get_config_error
 from FocusPY.src.friend_manager import export_friend_file, import_friend_file, load_friends, delete_friend
@@ -71,6 +71,11 @@ def event_field(event, key):
     return str(value or "").strip() or "—"
 
 
+def is_study_period(title):
+    # Shown on the timetable in a different colour so free periods stand out
+    return (title or "").strip().casefold() == "study period"
+
+
 def week_start(day_key):
     # Monday of the week a "YYYY-MM-DD" key belongs to (None for non-dates like "9999-99-99")
     try:
@@ -115,6 +120,9 @@ class TimetableWidget:
         self.sett_enabled = self.cfg["sett_enabled"]
         self.friends_system_enabled = self.cfg["friends_system"]
         self.progress_enabled = self.cfg["progress_system"]
+        # The theme actually drawn on screen right now. Only switching this needs a restart,
+        # so toggling the setting back to match it is a no-op (see apply_setting_light_theme).
+        self.active_light_theme = bool(self.cfg["light_theme"])
         self.time_format = bool(self.cfg["time_format"])
         self.update_time_format_variables()
 
@@ -149,6 +157,7 @@ class TimetableWidget:
         self.create_widgets()
         self.update_display()
         self.root.bind("<Escape>", lambda _e: self.on_escape())
+        self.root.after(60000, self.refresh_current_lesson)
 
         # With show=False everything is built but kept off screen, so the caller
         # can reveal a finished window (see show / finalize_layout)
@@ -320,19 +329,29 @@ class TimetableWidget:
         self.tree = ttk.Treeview(table_card, columns=columns, show="headings", selectmode="browse", height=4)
         self.tree.tag_configure("even", background=BG_SURFACE)
         self.tree.tag_configure("odd", background=ZEBRA_ROW)
+        self.tree.tag_configure("study", background=STUDY_ROW)   # study periods, regardless of row stripe
 
         for name in columns:
             self.tree.heading(name, text=name, anchor=tk.W)
             self.tree.column(name, width=100, anchor=tk.W, stretch=(name == "Event Title"))
 
-        scrollbar = ctk.CTkScrollbar(
+        # The scrollbar only appears while there is more content than fits on screen
+        # (see on_tree_scroll), rather than always being shown.
+        self.scrollbar = ctk.CTkScrollbar(
             table_card, orientation="vertical", command=self.tree.yview,
             fg_color=BG_SURFACE, button_color=BG_HOVER, button_hover_color=BUTTON_HOVER
         )
-        self.tree.configure(yscrollcommand=scrollbar.set)
+        self._scrollbar_packed = False
+        self.tree.configure(yscrollcommand=self.on_tree_scroll)
 
         self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(12, 0), pady=10)
-        scrollbar.pack(side=tk.RIGHT, fill=tk.Y, padx=(4, 8), pady=10)
+
+        # The "current lesson" outline (see position_outline) is drawn as plain
+        # Frames placed on top of the table, rather than a Treeview feature —
+        # ttk gives a row its background colour via tags, but has no way to draw
+        # a border around just one row.
+        self._outline_frames = []
+        self._current_item = None
 
         self.tree.bind("<Configure>", self.on_tree_configure)
         self.tree.bind("<Double-1>", self.on_row_double_click)
@@ -465,9 +484,95 @@ class TimetableWidget:
 
         rows = self.day_rows(self.available_dates[self.current_index])
         for idx, (shown, full) in enumerate(rows):
-            item = self.tree.insert("", tk.END, values=shown, tags=("odd" if idx % 2 else "even",))
+            # Study periods get their own colour; everything else keeps the normal stripes
+            tag = "study" if is_study_period(full[1]) else ("odd" if idx % 2 else "even")
+            item = self.tree.insert("", tk.END, values=shown, tags=(tag,))
             # Remember the full (unshortened) text for the double-click details
             self._row_full[item] = full
+
+        self.compute_current_item()
+        self.position_outline()
+
+    def on_tree_scroll(self, first, last):
+        # Forwards to the real scrollbar, which is only shown while there is
+        # more content than fits on screen
+        self.scrollbar.set(first, last)
+
+        needed = float(first) > 0.0 or float(last) < 1.0
+        if needed and not self._scrollbar_packed:
+            self.scrollbar.pack(side=tk.RIGHT, fill=tk.Y, padx=(4, 8), pady=10)
+            self._scrollbar_packed = True
+        elif not needed and self._scrollbar_packed:
+            self.scrollbar.pack_forget()
+            self._scrollbar_packed = False
+
+        # Scrolling moves every row, including whichever one is outlined
+        self.position_outline()
+
+    def clear_outline(self):
+        for frame in self._outline_frames:
+            try:
+                frame.destroy()
+            except tk.TclError:
+                pass
+        self._outline_frames = []
+
+    def position_outline(self):
+        # Draws the white outline around self._current_item, or removes it if
+        # there is none, or it has scrolled out of view
+        self.clear_outline()
+        if self._current_item is None:
+            return
+
+        try:
+            bbox = self.tree.bbox(self._current_item)
+        except tk.TclError:
+            bbox = None
+        if not bbox:
+            return
+
+        x, y, w, h = bbox
+        thickness = 2
+        # Four thin frames (top, bottom, left, right) rather than one frame with
+        # a border: ttk.Treeview rows have no border option of their own, so the
+        # outline is drawn on top of the table instead, as these child widgets.
+        for sx, sy, sw, sh in (
+            (x, y, w, thickness), (x, y + h - thickness, w, thickness),
+            (x, y, thickness, h), (x + w - thickness, y, thickness, h),
+        ):
+            frame = tk.Frame(self.tree, bg="white", bd=0, highlightthickness=0)
+            frame.place(x=sx, y=sy, width=sw, height=sh)
+            self._outline_frames.append(frame)
+
+    def compute_current_item(self):
+        # Which row, if any, is today's lesson happening right now
+        self._current_item = None
+
+        if not self.available_dates or self.current_index >= len(self.available_dates):
+            return
+
+        day_key = self.available_dates[self.current_index]
+        if day_key != date.today().isoformat():
+            return      # the outline only makes sense on today's timetable
+
+        now = datetime.now()
+        events = self.grouped_days[day_key]["events"]
+        items = self.tree.get_children()
+        if len(items) != len(events):
+            return      # out of sync; the next render calls this again
+
+        for item, event in zip(items, events):
+            if event["dt_start"] <= now < event["dt_end"]:
+                self._current_item = item
+                return
+
+    def refresh_current_lesson(self):
+        # Which lesson counts as "now" changes as time passes, even if nothing
+        # else on screen does, so this re-checks on a timer rather than only
+        # when the table is redrawn for some other reason.
+        self.compute_current_item()
+        self.position_outline()
+        self.root.after(60000, self.refresh_current_lesson)
 
     def on_tree_configure(self, event):
         # Re-fit when the window is resized, waiting until the resize settles
@@ -599,8 +704,9 @@ class TimetableWidget:
                 dt_start = parse_event_time(start_raw)
                 dt_end = parse_event_time(end_raw)
             except ValueError:
-                # Dates that cannot be read go into one "Unscheduled" group
-                dt_start = datetime.min
+                # Dates that cannot be read go into one "Unscheduled" group.
+                # dt_start == dt_end means it can never be "now" (see is_current_event).
+                dt_start = dt_end = datetime.min
                 day_key = "9999-99-99"
                 day_header = "Unscheduled / Other"
                 time_str = f"{start_raw} - {end_raw}"
@@ -615,6 +721,7 @@ class TimetableWidget:
             day = grouped.setdefault(day_key, {"header": day_header, "events": []})
             day["events"].append({
                 "dt_start": dt_start,
+                "dt_end": dt_end,
                 "time": time_str,
                 "title": event.get("title") or "N/A",
                 "room": event_field(event, "room"),
@@ -695,29 +802,23 @@ class TimetableWidget:
             border_width=1, border_color=BG_HOVER
         )
 
-        # The card is as tall as its content. To give it a fixed width, a thin spacer
-        # goes inside it. Where it sits matters:
-        #  - Tk never makes a widget less than 1 pixel tall, so a spacer on the very
-        #    top row paints a line across the rounded corners and border. (That was the
-        #    "line sticking out" bug.) It is therefore placed BELOW the corner curve,
-        #    where the card edge is straight, and inset from the side borders, so it
-        #    only ever paints the card's own colour onto itself.
-        #  - It adds that space at the top, so the first widget in each card has no
-        #    top padding of its own.
-        # `width` is in CustomTkinter units; convert it to pixels for this screen.
-        # (CustomTkinter does not allow a width in .place(), so it can't be set there.)
-        try:
-            scale = card._get_widget_scaling()
-        except Exception:
-            scale = max(1.0, self.root.winfo_fpixels("1i") / 96)
-
-        corner = int(18 * scale) + 1                # card corner radius, in pixels
-        inset = max(2, int(round(scale)) + 1)       # keep clear of the 1-unit border
-        spacer = tk.Frame(
-            card, width=int(width * scale) - 2 * inset, height=1,
-            bd=0, highlightthickness=0, bg=BG_CARD
+        # The card is as tall as its content, so a fixed width is set with a spacer
+        # rather than in the constructor (which would fix the height too).
+        #
+        # The spacer must not touch the card's rounded corners or border, or it
+        # shows as a visible seam or a line cutting across the curve (both have
+        # happened here before). A rounded rectangle is only curved within
+        # `corner_radius` of each corner; everywhere else, its top (and bottom)
+        # edge is perfectly flat. CORNER_CLEARANCE is comfortably more than the
+        # card's corner_radius (18) plus its border_width (1), so keeping the
+        # spacer at least that far from the left and right edges keeps it on the
+        # flat part of the card at every height — no vertical offset is needed.
+        CORNER_CLEARANCE = 20
+        spacer = ctk.CTkFrame(
+            card, fg_color=BG_CARD, corner_radius=0,
+            width=max(0, width - 2 * CORNER_CLEARANCE), height=1
         )
-        spacer.pack(padx=inset, pady=(corner, 0))
+        spacer.pack(padx=CORNER_CLEARANCE)
         card.place(relx=0.5, rely=0.5, anchor="center")
 
         entry = {"overlay": overlay, "on_close": on_close}
@@ -787,7 +888,7 @@ class TimetableWidget:
         ctk.CTkLabel(
             card, text=title, font=("Arial", 15, "bold"),
             text_color=DANGER if is_error else FG_ACCENT
-        ).pack(pady=(0, 2))
+        ).pack(pady=(18, 2))
         ctk.CTkLabel(
             card, text=message, font=("Arial", 12), text_color=FG_TEXT,
             wraplength=310, justify="center"
@@ -869,7 +970,7 @@ class TimetableWidget:
 
         ctk.CTkLabel(
             card, text="Options", font=("Arial", 17, "bold"), text_color=FG_ACCENT
-        ).pack(anchor="w", padx=24, pady=(0, 4))
+        ).pack(anchor="w", padx=24, pady=(18, 4))
 
         # Pack the Done button first so it can never be pushed out of view
         make_button(card, "Done", self.close_options_menu, "primary").pack(
@@ -958,8 +1059,25 @@ class TimetableWidget:
         self.update_display()
 
     def apply_setting_light_theme(self, value):
-        # Colours are chosen once when the app starts, so this needs a restart
-        self.show_toast("Restart FocusFinder to switch to the " + ("light" if value else "dark") + " theme")
+        # Colours are chosen once when the app starts, so this needs a restart.
+        # Switching the setting back to the theme already on screen needs nothing, though,
+        # so it is not treated as a change here.
+        if bool(value) == self.active_light_theme:
+            return
+
+        theme_name = "light" if value else "dark"
+        self.show_confirm(
+            "Restart required",
+            f"Switching to the {theme_name} theme needs a restart.\n\n"
+            "Restart now? FocusFinder will close, and you'll need to open it again.",
+            self.restart_for_theme,
+            yes_text="Restart now"
+        )
+
+    def restart_for_theme(self):
+        # Closing the window ends the program; the setting is already saved,
+        # so the new theme takes effect the next time FocusFinder is opened.
+        self.root.destroy()
 
     def options_extra_friends(self, parent):
         # Remove-friend row; drawn under the Friends actions

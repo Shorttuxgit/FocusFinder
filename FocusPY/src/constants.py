@@ -61,6 +61,7 @@ DARK_THEME = {
     "ZEBRA_ROW": "#1d1d2c",       # every other table row
     "OVERLAY_BG": "#11111b",      # backdrop behind Options and dialogs
     "GRID_LINE": "#2a2b3c",       # chart grid lines
+    "STUDY_ROW": "#1f3659",       # study-period rows on the timetable
 }
 
 LIGHT_THEME = {
@@ -79,6 +80,7 @@ LIGHT_THEME = {
     "ZEBRA_ROW": "#f3f5f9",
     "OVERLAY_BG": "#ced2dc",
     "GRID_LINE": "#d5d9e3",
+    "STUDY_ROW": "#cfe3ff",
 }
 
 
