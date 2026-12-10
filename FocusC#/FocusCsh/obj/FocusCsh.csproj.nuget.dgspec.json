@@ -69,6 +69,10 @@
             "CommunityToolkit.Mvvm": {
               "target": "Package",
               "version": "[8.4.2, )"
+            },
+            "microsoft.playwright": {
+              "target": "Package",
+              "version": "[1.65.2, )"
             }
           },
           "imports": [
