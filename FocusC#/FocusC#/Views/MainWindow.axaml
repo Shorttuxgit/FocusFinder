@@ -1,0 +1,92 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:GetStartedApp.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="GetStartedApp.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="GetStartedApp">
+
+        
+
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:MainViewModel />
+    </Design.DataContext>
+    
+    
+    <StackPanel Orientation="">
+        <Border Margin="10" CornerRadius="10" Background="LightGray" Padding="10">
+            
+
+        
+        <TextBlock
+                Text = "Temperature Converter"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"                                                                                                                                                  
+                FontSize="24">
+        </TextBlock>
+    </Border>
+    <Grid 
+        ShowGridLines="False" 
+        Margin="5" 
+        ColumnDefinitions="120,100" 
+        RowDefinitions="Auto, Auto">
+        <TextBlock
+                Padding="10"
+                Grid.Row="0"
+                Grid.Column="0"
+                Text="Celsius"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontSize="16">
+
+        </TextBlock>
+
+        <TextBlock
+                Padding="10"
+                Grid.Row="1"
+                Grid.Column="0"
+                Text="Bingus"
+                
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontSize="16">
+
+        </TextBlock>
+
+        <TextBox
+            Name="Celsius"
+            Padding="10"
+            Grid.Row="0"
+            Grid.Column="1">
+            0
+
+        </TextBox>
+        
+        <TextBox
+            Name="Bingus"
+            Padding="10"
+            IsReadOnly="True"
+            Grid.Row="1"
+            Grid.Column="1">
+            0
+        </TextBox>
+    </Grid>
+
+        <TextBox
+            Name="TextTest">
+        </TextBox>
+    <Button HorizontalAlignment="Center" VerticalAlignment="Center" Click="Button_OnClick">Calculate</Button>
+
+            
+    </StackPanel>
+        
+    
+
+
+</Window>
