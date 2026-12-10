@@ -1,8 +1,0 @@
-C:\Users\zhaox\Documents\Focus\FocusFinder\FocusC#\FocusC#\obj\Debug\net10.0\FocusCSh.csproj.AssemblyReference.cache
-C:\Users\zhaox\Documents\Focus\FocusFinder\FocusC#\FocusC#\obj\Debug\net10.0\Avalonia\Resources.Inputs.cache
-C:\Users\zhaox\Documents\Focus\FocusFinder\FocusC#\FocusC#\obj\Debug\net10.0\Avalonia\resources
-C:\Users\zhaox\Documents\Focus\FocusFinder\FocusC#\FocusC#\obj\Debug\net10.0\FocusCSh.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\zhaox\Documents\Focus\FocusFinder\FocusC#\FocusC#\obj\Debug\net10.0\FocusCSh.AssemblyInfoInputs.cache
-C:\Users\zhaox\Documents\Focus\FocusFinder\FocusC#\FocusC#\obj\Debug\net10.0\FocusCSh.AssemblyInfo.cs
-C:\Users\zhaox\Documents\Focus\FocusFinder\FocusC#\FocusC#\obj\Debug\net10.0\FocusCSh.csproj.CoreCompileInputs.cache
-C:\Users\zhaox\Documents\Focus\FocusFinder\FocusC#\FocusC#\obj\Debug\net10.0\FocusCSh.sourcelink.json
