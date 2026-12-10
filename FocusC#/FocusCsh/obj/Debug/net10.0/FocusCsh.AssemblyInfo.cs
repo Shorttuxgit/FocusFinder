@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FocusCsh")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2018747c07e14df5f839f83356ec3e9a0aad8fe2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+86dbd7c4d3f314cfa0bd8f2c04c5935dad6f80f3")]
 [assembly: System.Reflection.AssemblyProductAttribute("FocusCsh")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FocusCsh")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
