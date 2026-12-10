@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "WYTXsQrGzZY=",
+  "dgSpecHash": "xoqTmTRuSPs=",
   "success": true,
-  "projectFilePath": "C:\\Users\\zhaox\\Documents\\Focus\\FocusFinder\\FocusC#\\FocusCsh\\FocusCsh.csproj",
+  "projectFilePath": "C:\\Users\\zhaox\\Documents\\Focus\\FocusFinderA\\FocusFinder\\FocusC#\\FocusCsh\\FocusCsh.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\zhaox\\.nuget\\packages\\avalonia\\12.1.1\\avalonia.12.1.1.nupkg.sha512",
     "C:\\Users\\zhaox\\.nuget\\packages\\avalonia.angle.windows.natives\\2.1.27548.20260419\\avalonia.angle.windows.natives.2.1.27548.20260419.nupkg.sha512",

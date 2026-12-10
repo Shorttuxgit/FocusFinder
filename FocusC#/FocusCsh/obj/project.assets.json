@@ -1968,7 +1968,7 @@
       "Avalonia.Themes.Fluent >= 12.1.1",
       "AvaloniaUI.DiagnosticsSupport >= 2.2.3",
       "CommunityToolkit.Mvvm >= 8.4.2",
-      "microsoft.playwright >= 1.65.2"
+      "Microsoft.Playwright >= 1.65.2"
     ]
   },
   "packageFolders": {
@@ -1977,11 +1977,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\zhaox\\Documents\\Focus\\FocusFinder\\FocusC#\\FocusCsh\\FocusCsh.csproj",
+      "projectUniqueName": "C:\\Users\\zhaox\\Documents\\Focus\\FocusFinderA\\FocusFinder\\FocusC#\\FocusCsh\\FocusCsh.csproj",
       "projectName": "FocusCsh",
-      "projectPath": "C:\\Users\\zhaox\\Documents\\Focus\\FocusFinder\\FocusC#\\FocusCsh\\FocusCsh.csproj",
+      "projectPath": "C:\\Users\\zhaox\\Documents\\Focus\\FocusFinderA\\FocusFinder\\FocusC#\\FocusCsh\\FocusCsh.csproj",
       "packagesPath": "C:\\Users\\zhaox\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\zhaox\\Documents\\Focus\\FocusFinder\\FocusC#\\FocusCsh\\obj\\",
+      "outputPath": "C:\\Users\\zhaox\\Documents\\Focus\\FocusFinderA\\FocusFinder\\FocusC#\\FocusCsh\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\zhaox\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -2040,7 +2040,7 @@
             "target": "Package",
             "version": "[8.4.2, )"
           },
-          "microsoft.playwright": {
+          "Microsoft.Playwright": {
             "target": "Package",
             "version": "[1.65.2, )"
           }
