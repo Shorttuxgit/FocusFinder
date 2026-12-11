@@ -3,7 +3,7 @@ A small project aiming to move the focus system to a real application on Android
 > All apple products are unsupported and will never be supported. Attempting to run any of the desktop apps on MACOS will result in failures. This is by design purely in spite of apple and its users. 
 
 # Coming Soon
-- Focus on Android will save friend's timetables forever.
+- Focus on Android will save friend's timetables forever. (Still not true)
 - Peer to Peer sharing to capture the latest timetables from friends easily this will not be in release 1.1.0 however will likely release before 1.2.0
 
   
