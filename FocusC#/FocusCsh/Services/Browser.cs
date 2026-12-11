@@ -31,6 +31,7 @@ public class BrowserLogin
                     string json = await response.TextAsync();
 
                     Console.WriteLine(json);
+                    File.WriteAllText("timetable.json", json);
                 }
                 catch
                 {

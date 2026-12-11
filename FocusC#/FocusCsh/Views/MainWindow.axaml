@@ -13,7 +13,7 @@
         MinHeight="300">
 
         <Viewbox Stretch="Uniform">
-                  <Canvas Width="840" Height="480" Background="Yellow">
+                  <Canvas Width="840" Height="480" Background="Green">
                         <TextBlock Text="{Binding Greeting}"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center" Canvas.Left="279" Canvas.Top="18" />
