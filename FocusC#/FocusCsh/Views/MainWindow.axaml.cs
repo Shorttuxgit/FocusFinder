@@ -16,6 +16,8 @@ public partial class MainWindow : Window
     private void Button_OnClick(object? sender, RoutedEventArgs e)
     {
         test.StartAsync();
+        
+        
     }
 
     

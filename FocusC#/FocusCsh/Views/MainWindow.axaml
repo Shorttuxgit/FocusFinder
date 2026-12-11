@@ -7,28 +7,25 @@
         x:Class="FocusCsh.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="FocusCsh">
+        Title="FocusCsh" Width="840" Height="480">
 
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainViewModel />
     </Design.DataContext>
-    <StackPanel>
+    <Canvas>
         <TextBlock Text="{Binding Greeting}"
                 HorizontalAlignment="Center"
-                VerticalAlignment="Center" />
-
-        <TextBlock
-        Text = "Hello">
-        </TextBlock>
+                VerticalAlignment="Center" Canvas.Left="279" Canvas.Top="18" />
 
 
         <Button
-        Click = "Button_OnClick">
+        Click = "Button_OnClick" Height="32" Width="104" Canvas.Left="333" Canvas.Top="378">
+        Login
         </Button>
 
-    </StackPanel>
+    </Canvas>
     
 
 </Window>

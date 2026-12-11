@@ -42,8 +42,10 @@ public class BrowserLogin
         };
         await page.GotoAsync("https://focus.barton.ac.uk/student-focus/105783/timetable");
         await page.WaitForURLAsync("https://focus.barton.ac.uk/student-focus/105783/timetable");
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Task.Delay(1000);
         await browser.CloseAsync();
+
+
         
 
     }
