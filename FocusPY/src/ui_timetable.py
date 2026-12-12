@@ -140,6 +140,7 @@ class TimetableWidget:
         self._row_full = {}             # table row -> full (unshortened) text
         self._display_job = None        # pending redraw (see request_display)
         self._tree_width = 0
+        self._tree_height = 0
         self._refit_job = None
 
         # Greeting depends on the time of day
@@ -575,10 +576,14 @@ class TimetableWidget:
         self.root.after(60000, self.refresh_current_lesson)
 
     def on_tree_configure(self, event):
-        # Re-fit when the window is resized, waiting until the resize settles
-        if event.width == self._tree_width:
+        # Re-fit when the window is resized, waiting until the resize settles.
+        # A height-only resize (the width is unchanged) still needs this: it can
+        # change whether everything fits without scrolling, and it moves every
+        # row, including whichever one has the current-lesson outline.
+        if event.width == self._tree_width and event.height == self._tree_height:
             return
         self._tree_width = event.width
+        self._tree_height = event.height
 
         if self._refit_job is not None:
             self.root.after_cancel(self._refit_job)
@@ -588,6 +593,12 @@ class TimetableWidget:
         self._refit_job = None
         self._col_widths = None
         self.render_rows()
+
+        # Resizing taller or shorter can change whether the table needs to
+        # scroll at all, even though nothing was actually scrolled, so the
+        # scrollbar's own visibility is re-checked here against the table's
+        # current view rather than waiting for a scroll that may never come.
+        self.on_tree_scroll(*self.tree.yview())
 
     def on_row_double_click(self, event):
         # Full details for a lesson, in case any text was shortened to fit
