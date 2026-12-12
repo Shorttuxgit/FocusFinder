@@ -1,31 +1,22 @@
 # --------------------------------------------------
-# Friends: share codes, import / export files and saved friend timetables
+# Friends: share codes, import / export files and saved friend timetables.
+#
+# The share code itself (the part that has to match the Android app exactly)
+# lives in android_share.py. This file converts between that format and
+# FocusPY's own event shape, and handles everything around it: files,
+# friends storage, and the older "FF1:" codes from before this rewrite.
 # --------------------------------------------------
 
 import os
 import json
-import gzip
-import zlib
-import base64
-import shlex
 import re
+import shlex
 
 from pathlib import Path
 from datetime import date, datetime, time, timedelta
 
 from FocusPY.src.constants import FRIENDS_FILE
-
-
-# Characters used for the share code (every printable ASCII character except space)
-ASCII_ATLAS = ''.join(chr(i) for i in range(33, 127))
-BASE = len(ASCII_ATLAS)
-
-# The Android app shares Monday-Saturday, with lessons starting at these hours
-ANDROID_DAYS = 6
-ANDROID_SLOTS = (8, 10, 12, 14)
-
-# These "lessons" have no room or staff
-SPECIAL_SUBJECTS = {"Personal Development", "Study Period"}
+from FocusPY.src import android_share
 
 
 # --------------------------------------------------
@@ -76,107 +67,67 @@ def get_reference_date(events, reference_date=None):
 
 
 # --------------------------------------------------
-# Base94 encoding (turns bytes into a text share code, and back)
+# FocusPY events <-> the Android app's {slot: lesson} days
 # --------------------------------------------------
 
-def base94_encode(data):
-    if not data:
-        return ""
+def _events_to_week_days(events, monday):
+    """The 6 Monday-Saturday days (Sunday has no slots) starting on `monday`,
+    each a {slot_index: lesson} dict, built from whichever of `events` fall
+    on those dates.
 
-    value = int.from_bytes(data, byteorder="big", signed=False)
-    output = []
+    A lesson that doesn't start at one of the Android app's 10 fixed times
+    (see android_share.SLOT_RULES) has nowhere to go in the share and is left
+    out, the same as the Android app's own sharing does.
+    """
+    days = [{} for _ in range(6)]
 
-    while value > 0:
-        output.append(ASCII_ATLAS[value % BASE])
-        value //= BASE
-
-    return ''.join(output)
-
-
-def base94_decode(encoded):
-    value = 0
-
-    for char in reversed(encoded):
-        digit = ASCII_ATLAS.find(char)
-        if digit == -1:
-            raise ValueError(f"Invalid Base94 character: {repr(char)}")
-        value = value * BASE + digit
-
-    if value == 0:
-        return b""
-
-    byte_length = (value.bit_length() + 7) // 8
-    return value.to_bytes(byte_length, byteorder="big", signed=False)
-
-
-# --------------------------------------------------
-# Android event conversion
-# --------------------------------------------------
-
-def serialize_event(event, reference_date):
-    """One event as "start@end@title@room@staff;" plus its start time."""
-    start = parse_datetime(event.get("start", ""), reference_date)
-    end = parse_datetime(event.get("end", ""), start.date())
-
-    title = str(event.get("title", "N/A") or "N/A").strip()
-    room = str(event.get("room", "") or "").strip()
-    staff = str(event.get("staff", "") or "").strip()
-
-    # These characters are used as separators in the share code
-    for value in (title, room, staff):
-        if any(char in value for char in ("@", ";", "^")):
-            raise ValueError(f"Reserved character in event field: {value}")
-
-    start_time = start.strftime("%H:%M")
-    end_time = end.strftime("%H:%M")
-
-    if title in SPECIAL_SUBJECTS:
-        encoded = f"{start_time}@{end_time}@{title};"
-    else:
-        encoded = f"{start_time}@{end_time}@{title}@{room}@{staff};"
-
-    return encoded, start
-
-
-def deserialize_day(day_string, day_date):
-    """Turn one day's text back into a list of event dictionaries."""
-    events = []
-
-    for raw_event in day_string.split(";"):
-        raw_event = raw_event.strip()
-        if not raw_event:
-            continue
-
-        parts = raw_event.split("@")
-        if len(parts) < 3:
-            continue
-
+    for event in events:
         try:
-            start_time = time.fromisoformat(parts[0])
-            end_time = time.fromisoformat(parts[1])
-            title = parts[2].strip()
+            start = parse_datetime(event.get("start", ""))
+            end = parse_datetime(event.get("end", ""), start.date())
+        except (ValueError, TypeError, AttributeError):
+            continue
 
-            if title in SPECIAL_SUBJECTS:
-                room = staff = "—"
-            else:
-                room = (parts[3].strip() if len(parts) > 3 else "") or "—"
-                staff = (parts[4].strip() if len(parts) > 4 else "") or "—"
+        day_offset = (start.date() - monday).days
+        if not 0 <= day_offset < 6:
+            continue
 
-            start = datetime.combine(day_date, start_time)
-            end = datetime.combine(day_date, end_time)
+        slot = android_share.slot_for(start.hour, start.minute)
+        if slot is None:
+            continue
+
+        title = str(event.get("title", "N/A") or "N/A").strip()
+        room = str(event.get("room", "") or "").strip() or "\u2014"
+        staff = str(event.get("staff", "") or "").strip() or "\u2014"
+
+        for value in (title, room, staff):
+            if any(char in value for char in "@;^~$"):
+                raise ValueError(f"Reserved character in event field: {value}")
+
+        days[day_offset][slot] = {
+            "start": start.time(), "end": end.time(),
+            "title": title, "room": room, "staff": staff, "type": "n",
+        }
+
+    return days
+
+
+def _week_days_to_events(week_days, monday):
+    events = []
+    for day_offset, day_slots in enumerate(week_days):
+        day_date = monday + timedelta(days=day_offset)
+        for lesson in day_slots.values():
+            start = datetime.combine(day_date, lesson["start"])
+            end = datetime.combine(day_date, lesson["end"])
             if end <= start:
                 end += timedelta(days=1)
-
             events.append({
-                "title": title,
+                "title": lesson["title"],
                 "start": start.isoformat(timespec="seconds"),
                 "end": end.isoformat(timespec="seconds"),
-                "room": room,
-                "staff": staff
+                "room": lesson["room"],
+                "staff": lesson["staff"],
             })
-        except (ValueError, IndexError):
-            continue
-
     return events
 
 
@@ -186,65 +137,36 @@ def deserialize_day(day_string, day_date):
 
 def encode_timetable_string(student_name, events, reference_date=None):
     student_name = str(student_name).strip()
-    if any(char in student_name for char in "^@;"):
-        raise ValueError("Invalid character in student name.")
 
-    events = list(events)
-    monday = get_reference_date(events, reference_date)
+    week1_monday = get_reference_date(events, reference_date)
+    week2_monday = week1_monday + timedelta(days=7)
 
-    # One slot per day per lesson start time
-    days = [{hour: None for hour in ANDROID_SLOTS} for _ in range(ANDROID_DAYS)]
+    week1_days = _events_to_week_days(events, week1_monday)
+    week2_days = _events_to_week_days(events, week2_monday)
 
-    for event in events:
-        encoded_event, start = serialize_event(event, monday)
-        day_index = start.date().weekday()
-
-        # Events outside the Android app's days / start times are left out
-        if not 0 <= day_index < ANDROID_DAYS or start.hour not in ANDROID_SLOTS:
-            continue
-
-        days[day_index][start.hour] = encoded_event
-
-    day_strings = [''.join(day[hour] or "" for hour in ANDROID_SLOTS) for day in days]
-
-    # Payload: week number ^ name ^ six days ^ ... then compressed and encoded
-    epoch_day = (monday - date(1970, 1, 1)).days
-    payload = str(epoch_day) + "^" + student_name + "^" + "^".join(day_strings) + "^"
-
-    compressed = gzip.compress(payload.encode("utf-8"), compresslevel=6, mtime=0)
-    return base94_encode(compressed)
+    return android_share.build_share(student_name, week1_monday, week2_monday, [week1_days, week2_days])
 
 
 def decode_android_timetable(share_string):
-    compressed = base94_decode(share_string)
-    if not compressed.startswith(b"\x1f\x8b\x08"):
-        raise ValueError("Invalid GZIP header.")
+    student_name, week1_monday, week2_monday, (week1_days, week2_days) = android_share.parse_share(share_string)
 
-    payload = gzip.decompress(compressed).decode("utf-8")
-    parts = payload.split("^")
-    if len(parts) < 8:
-        raise ValueError("Invalid timetable payload.")
-
-    try:
-        monday = date(1970, 1, 1) + timedelta(days=int(parts[0]))
-    except (ValueError, OverflowError):
-        raise ValueError("Invalid timetable date.")
-
-    student_name = parts[1]
-    events = []
-
-    for day_index in range(ANDROID_DAYS):
-        day_date = monday + timedelta(days=day_index)
-        events.extend(deserialize_day(parts[day_index + 2], day_date))
+    events = _week_days_to_events(week1_days, week1_monday)
+    events += _week_days_to_events(week2_days, week2_monday)
 
     return student_name, events
 
 
 # --------------------------------------------------
-# Legacy share support ("FF1:" codes from older versions)
+# Legacy share support ("FF1:" codes from before this file used the real
+# Android format). Kept only so a friend saved under the old scheme can
+# still be re-imported; new shares never use it.
 # --------------------------------------------------
 
 def decode_legacy_timetable(share_string):
+    import base64
+    import gzip
+    import zlib
+
     encoded_part = share_string[4:].strip()
     compressed = base64.b85decode(encoded_part.encode("ascii"))
 
