@@ -236,7 +236,7 @@ def export_friend_file(student_name, events, reference_date=None):
 
 def import_friend_file(file_path):
     # Reads a .fff file, saves the friend and returns (name, events)
-    share_string = Path(file_path).read_text(encoding="utf-8-sig").strip()
+    share_string = Path(file_path).read_text(encoding="utf-8").strip()
 
     name, events = decode_timetable_string(share_string)
     save_friend(name, events)
