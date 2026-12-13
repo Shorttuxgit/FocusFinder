@@ -2,9 +2,10 @@
 # Talks to the Focus website and keeps a weekly cache
 # --------------------------------------------------
 
+import copy
 import json
 import os
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from FocusPY.src.constants import BASE_URL, SESSION_FILE, CACHE_FILE
 
@@ -281,7 +282,7 @@ def read_student_name(page):
 # Downloading the timetable
 # --------------------------------------------------
 
-def wait_for_week(page, responses, timeout_ms=2500):
+def wait_for_week(page, responses, timeout_ms=5000):
     # After clicking "next week", wait until event data actually arrives
     # instead of always pausing for a fixed time
     waited = 0
@@ -293,6 +294,64 @@ def wait_for_week(page, responses, timeout_ms=2500):
         page.wait_for_load_state("networkidle", timeout=5000)
     except Exception:
         pass
+
+
+# --------------------------------------------------
+# Fetching extra weeks directly, without clicking "next" and waiting.
+#
+# The calendar's "next week" button sends one request: a Livewire action
+# whose JSON body carries the visible date range as
+# components[0].calls[0].params[0].start/end. The Android app discovered it
+# can skip the button entirely for later weeks: take that same request body,
+# move its dates forward, and send it again. This does the same thing in
+# Playwright, which can replay a request directly, while still clicking the
+# button once (for week 2) so there is a real request to copy in the first
+# place, and falling back to clicking for any week this doesn't work for.
+# --------------------------------------------------
+
+def find_calendar_request_template(request):
+    """If `request` is the calendar's own Livewire action, return the pieces
+    needed to resend it with different dates; otherwise None."""
+    if request.method != "POST" or "livewire" not in request.url:
+        return None
+
+    try:
+        body = request.post_data_json()
+        params = body["components"][0]["calls"][0]["params"][0]
+        if "start" not in params or "end" not in params:
+            return None
+    except Exception:
+        return None
+
+    headers = {
+        key: value for key, value in request.headers.items()
+        if key.lower() not in ("content-length", "content-encoding")
+    }
+    return {"url": request.url, "body": body, "headers": headers}
+
+
+def _shift_iso_date(value, days):
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00")) + timedelta(days=days)
+    return parsed.strftime("%Y-%m-%dT%H:%M:%S") + "Z"
+
+
+def fetch_week_via_request(page, template, weeks_ahead):
+    """Replay the calendar's own request with its dates moved `weeks_ahead`
+    weeks later. Returns that week's events, or None if anything about this
+    doesn't work out (the caller falls back to clicking "next" instead)."""
+    try:
+        body = copy.deepcopy(template["body"])
+        params = body["components"][0]["calls"][0]["params"][0]
+        params["start"] = _shift_iso_date(params["start"], 7 * weeks_ahead)
+        params["end"] = _shift_iso_date(params["end"], 7 * weeks_ahead)
+
+        response = page.request.post(template["url"], data=json.dumps(body), headers=template["headers"])
+        if not response.ok:
+            return None
+
+        return extract_events([response.json()])
+    except Exception:
+        return None
 
 
 def fetch_timetable_data(sync_playwright_fn, logger_fn, progress_fn=None, fetch_grades=True):
@@ -349,9 +408,35 @@ def fetch_timetable_data(sync_playwright_fn, logger_fn, progress_fn=None, fetch_
             events = extract_events(responses)
             responses.clear()
 
-            # Click "next" to load the remaining weeks
-            for week in range(1, TOTAL_WEEKS):
+            # The first "next" click is done normally, which both loads week 2
+            # and gives us a real request to copy for the remaining weeks.
+            calendar_request = {}
+            page.on("request", lambda request: calendar_request.setdefault(
+                "template", find_calendar_request_template(request)
+            ))
+
+            step(0.35 + 0.45 / TOTAL_WEEKS, f"Loading week 2 of {TOTAL_WEEKS}...")
+            try:
+                page.click(".fc-next-button")
+                wait_for_week(page, responses)
+                events.extend(extract_events(responses))
+                responses.clear()
+            except Exception:
+                pass
+
+            template = calendar_request.get("template")
+
+            # Remaining weeks: replay that same request with later dates instead
+            # of clicking again and waiting for the calendar to catch up, falling
+            # back to a click for any week this doesn't work for.
+            for week in range(2, TOTAL_WEEKS):
                 step(0.35 + 0.45 * week / TOTAL_WEEKS, f"Loading week {week + 1} of {TOTAL_WEEKS}...")
+
+                week_events = fetch_week_via_request(page, template, week - 1) if template else None
+                if week_events is not None:
+                    events.extend(week_events)
+                    continue
+
                 try:
                     page.click(".fc-next-button")
                     wait_for_week(page, responses)
