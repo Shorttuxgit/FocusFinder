@@ -117,7 +117,8 @@
                 android:layout_width="140dp"
                 android:layout_height="match_parent"
                 android:layout_gravity="center"
-                android:layout_marginLeft="2.5dp"
+                android:layout_marginLeft="0dp"
+                android:layout_marginRight="2.5dp"
                 android:layout_weight="0.1"
                 android:orientation="vertical">
 
@@ -163,7 +164,7 @@
                 android:layout_width="110dp"
                 android:layout_height="match_parent"
                 android:layout_gravity="center"
-                android:layout_marginLeft="5dp"
+                android:layout_marginLeft="2.5dp"
                 android:layout_marginRight="2.5dp"
                 android:layout_weight="0.1"
                 android:orientation="vertical">
@@ -198,6 +199,53 @@
                     android:gravity="center"
                     android:maxLines="1"
                     android:text="Reset news"
+                    android:textColor="@color/separator"
+                    android:textSize="18dp"
+                    app:autoSizeMaxTextSize="120dp"
+                    app:autoSizeMinTextSize="1dp"
+                    app:autoSizeStepGranularity="1dp"
+                    app:autoSizeTextType="uniform" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="140dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:layout_marginLeft="0dp"
+                android:layout_marginRight="2.5dp"
+                android:layout_weight="0.1"
+                android:orientation="vertical">
+
+                <Button
+                    android:id="@+id/nshare23"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:layout_weight="0.5"
+                    android:backgroundTint="?attr/p_material_neutral_60"
+                    android:backgroundTintMode="add"
+                    android:gravity="center"
+                    android:paddingLeft="0dp"
+                    android:paddingTop="0dp"
+                    android:paddingRight="0dp"
+                    android:paddingBottom="0dp"
+                    android:textColor="@color/white"
+                    android:textSize="10dp"
+                    app:icon="@android:drawable/ic_menu_info_details"
+                    app:iconGravity="textEnd"
+                    app:iconPadding="0dp"
+                    app:iconTint="@color/white"
+                    app:iconTintMode="multiply" />
+
+                <TextView
+                    android:id="@+id/ntextView10"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="Licences"
                     android:textColor="@color/separator"
                     android:textSize="18dp"
                     app:autoSizeMaxTextSize="120dp"

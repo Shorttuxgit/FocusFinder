@@ -1,3 +1,22 @@
+/*
+
+    Copyright (C) 2026 mipusinit
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+*/
+
 package com.glorboflorbo.focusfinder
 
 import android.app.AlarmManager
@@ -441,6 +460,7 @@ internal fun updateAppWidget(
                         else
                             colour = context.resources.getColor(R.color.mprimary_10, context.theme);
                         views.setInt(obs[4], "setBackgroundColor", colour);
+                        views.setTextViewText(obs[2], "type: free");
                     }
                     "e" -> {
                         var colour = 0;
@@ -454,13 +474,14 @@ internal fun updateAppWidget(
                         else
                             colour = context.resources.getColor(R.color.mtertiary_10, context.theme);
                         views.setInt(obs[4], "setBackgroundColor", colour);
+                        views.setTextViewText(obs[2], "type: exam");
                     }
                     else -> {
                         views.setInt(obs[4], "setBackgroundColor", Color.TRANSPARENT);
                     }
                 }
 
-                if(!event.free)
+                /*if(!event.free)
                     views.setInt(obs[4], "setBackgroundColor", Color.TRANSPARENT);
                 else {
                     var colour = 0;
@@ -474,7 +495,7 @@ internal fun updateAppWidget(
                     else
                         colour = context.resources.getColor(R.color.mprimary_10, context.theme);
                     views.setInt(obs[4], "setBackgroundColor", colour);
-                }
+                }*/
             }
         }
     }
@@ -572,6 +593,16 @@ internal fun updateAppWidget(
             views.setTextViewText(R.id.vtitle, event.title);
             views.setTextViewText(R.id.vdate, str);
             views.setTextViewText(R.id.vlast, ns);
+
+            when(event.type)
+            {
+                "e" -> {
+                    views.setTextViewText(R.id.vstaff, "type: exam");
+                }
+                "s" -> {
+                    views.setTextViewText(R.id.vstaff, "type: free");
+                }
+            }
 
             views.setInt(R.id.ll_ev0, "setBackgroundColor", Color.TRANSPARENT);
         }

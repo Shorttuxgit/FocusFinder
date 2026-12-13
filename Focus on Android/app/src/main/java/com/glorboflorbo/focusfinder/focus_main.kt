@@ -1,10 +1,29 @@
+/*
+
+    Copyright (C) 2026 mipusinit
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+*/
+
 package com.glorboflorbo.focusfinder
 
 import android.Manifest
+import android.animation.Animator
+import android.animation.AnimatorInflater
 import android.annotation.SuppressLint
 import android.app.Application
-import android.app.SearchManager
-import android.app.SearchableInfo
 import android.appwidget.AppWidgetManager
 import android.content.ClipData
 import android.content.ComponentName
@@ -59,15 +78,22 @@ import android.os.Parcelable
 import android.provider.OpenableColumns
 import android.text.Html
 import android.text.Layout
+import android.text.Layout.Alignment
+import android.text.Spannable
 import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.text.method.LinkMovementMethod
-import android.text.style.BulletSpan
+import android.text.style.ClickableSpan
 import android.text.style.ImageSpan
 import android.text.style.LeadingMarginSpan
+import android.text.style.LineBackgroundSpan
 import android.text.style.LineHeightSpan
+import android.text.style.MetricAffectingSpan
 import android.text.style.RelativeSizeSpan
+import android.text.style.ReplacementSpan
 import android.text.style.StyleSpan
 import android.text.style.URLSpan
 import android.util.Log
@@ -80,7 +106,6 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
-import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -98,6 +123,7 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.CursorAdapter
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -121,8 +147,9 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.scale
 import androidx.core.graphics.withClip
+import androidx.core.graphics.withScale
+import androidx.core.graphics.withTranslation
 import androidx.core.net.toUri
-import androidx.core.view.VelocityTrackerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
@@ -138,6 +165,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -200,20 +228,18 @@ import java.util.Date
 import java.util.GregorianCalendar
 import java.util.Hashtable
 import java.util.Locale
-import java.util.Random
 import java.util.Timer
 import java.util.TimerTask
 import java.util.concurrent.Executors
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
-import java.util.function.Function
 import java.util.stream.Collectors
 import java.util.zip.Deflater
 import java.util.zip.Inflater
 import javax.net.ssl.HttpsURLConnection
 import kotlin.concurrent.thread
-import kotlin.io.byteInputStream
 import kotlin.math.abs
+import kotlin.math.absoluteValue
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.time.DurationUnit
@@ -580,6 +606,435 @@ class focus_news
         }
     }
 }
+enum class flashcard_maths_id
+{
+    MATHS_ADD,
+    MATHS_SUB,
+    MATHS_PLUS_MINUS,
+    MATHS_MINUS_PLUS,
+    MATHS_DOT,
+    MATHS_CROSS,
+    MATHS_DIV,
+    MATHS_POW,
+    MATHS_FRACT,
+    MATHS_SQRT,
+    MATHS_IDENT,
+    MATHS_SUBSCRIPT,
+    MATHS_BAR,
+    MATHS_RHO,
+    MATHS_COLON,
+    MATHS_PERCENTAGE,
+    MATHS_EQUAL,
+    MATHS_GT,
+    MATHS_LT,
+    MATHS_GTE,
+    MATHS_LTE,
+    MATHS_LSIGMA,
+    MATHS_LBRACKET,
+    MATHS_RBRACKET,
+    MATHS_LCURL,
+    MATHS_RCURL,
+    MATHS_BELONGS,
+    MATHS_REAL,
+    MATHS_COMMA,
+    MATHS_UNION,
+    MATHS_INTERSECT,
+    MATHS_MATRIX,
+    MATHS_DET,
+}
+data class maths_matrix_row(
+    var cols_done : Int,
+    var row : MutableList<List<flashcard_maths_op>>
+);
+class maths_matrix(val num_cols : Int, val rows : ArrayList<maths_matrix_row> = ArrayList())
+{
+    fun new_row() : Int
+    {
+        val list = MutableList<List<flashcard_maths_op>>(num_cols, {emptyList()});
+        rows.add(maths_matrix_row(0, list));
+        return rows.size-1;
+    }
+    fun add_column_to_row(row : Int, dat : List<flashcard_maths_op>)
+    {
+        val lp = rows.get(row);
+        lp.row[lp.cols_done++] = dat;
+    }
+    fun get_by_row_col(row : Int, col : Int) : List<flashcard_maths_op>
+    {
+        return rows[row].row[col];
+    }
+};
+class flashcard_maths_op(
+    val id : flashcard_maths_id,
+)
+{
+    var opers_1 : List<flashcard_maths_op> = emptyList();
+    var opers_2 : List<flashcard_maths_op> = emptyList();
+    var data : String = "";
+    var matrix_data : maths_matrix? = null;
+
+    constructor(ident : flashcard_maths_id, opers : List<flashcard_maths_op>) : this(ident)
+    {
+        opers_1 = opers;
+    }
+    constructor(ident : flashcard_maths_id, opers1 : List<flashcard_maths_op>, opers2 : List<flashcard_maths_op>) : this(ident)
+    {
+        opers_1 = opers1;
+        opers_2 = opers2
+    }
+    constructor(ident : flashcard_maths_id, d : String) : this(ident)
+    {
+        data = d;
+    }
+    constructor(ident : flashcard_maths_id, mc : maths_matrix) : this(ident)
+    {
+        matrix_data = mc;
+    }
+
+    override fun toString(): String {
+        if(matrix_data != null)
+            return "$id[${matrix_data?.rows?.size}x${matrix_data?.num_cols}]";
+        if(opers_1.isEmpty() && opers_2.isEmpty() && data.isEmpty())
+            return id.toString();
+        if(data.isNotEmpty())
+            return "$id[$data]";
+        if(opers_2.isNotEmpty())
+            return "$id {${opers_1.joinToString(" ")}} {${opers_2.joinToString(" ")}}";
+        return "$id {${opers_1.joinToString(" ")}}";
+    }
+    fun maths_ident() : String
+    {
+        val s = StringBuilder();
+        for(ch in data)
+        {
+            if(norm_to_maths.contains(ch.toString()))
+                s.append(norm_to_maths[ch.toString()])
+            else if(ch == '\'')
+                s.append(",");
+            else
+                s.append(ch);
+        }
+        return s.toString();
+    }
+    companion object
+    {
+        val norm_to_maths = mapOf(
+            "a" to "\uD835\uDC4E",
+            "b" to "\uD835\uDC4F",
+            "c" to "\uD835\uDC50",
+            "d" to "\uD835\uDC51",
+            "e" to "\uD835\uDC52",
+            "f" to "\uD835\uDC53",
+            "g" to "\uD835\uDC54",
+            "h" to "ℎ",
+            "i" to "\uD835\uDC56",
+            "j" to "\uD835\uDC57",
+            "k" to "\uD835\uDC58",
+            "l" to "\uD835\uDC59",
+            "m" to "\uD835\uDC5A",
+            "n" to "\uD835\uDC5B",
+            "o" to "\uD835\uDC5C",
+            "p" to "\uD835\uDC5D",
+            "q" to "\uD835\uDC5E",
+            "r" to "\uD835\uDC5F",
+            "s" to "\uD835\uDC60",
+            "t" to "\uD835\uDC61",
+            "u" to "\uD835\uDC62",
+            "v" to "\uD835\uDC63",
+            "w" to "\uD835\uDC64",
+            "x" to "\uD835\uDC65",
+            "y" to "\uD835\uDC66",
+            "z" to "\uD835\uDC67",
+
+            "A" to "\uD835\uDC34",
+            "B" to "\uD835\uDC35",
+            "C" to "\uD835\uDC36",
+            "D" to "\uD835\uDC37",
+            "E" to "\uD835\uDC38",
+            "F" to "\uD835\uDC39",
+            "G" to "\uD835\uDC3A",
+            "H" to "\uD835\uDC3B",
+            "I" to "\uD835\uDC3C",
+            "J" to "\uD835\uDC3D",
+            "K" to "\uD835\uDC3E",
+            "L" to "\uD835\uDC3F",
+            "M" to "\uD835\uDC40",
+            "N" to "\uD835\uDC41",
+            "O" to "\uD835\uDC42",
+            "P" to "\uD835\uDC43",
+            "Q" to "\uD835\uDC44",
+            "R" to "\uD835\uDC45",
+            "S" to "\uD835\uDC46",
+            "T" to "\uD835\uDC47",
+            "U" to "\uD835\uDC48",
+            "V" to "\uD835\uDC49",
+            "W" to "\uD835\uDC4A",
+            "X" to "\uD835\uDC4B",
+            "Y" to "\uD835\uDC4C",
+            "Z" to "\uD835\uDC4D",
+        )
+        fun deserialise(data : String) : List<flashcard_maths_op>
+        {
+            return Gson().fromJson(data, (Array<flashcard_maths_op>)::class.java).toList();
+        }
+        fun serialise(ops : List<flashcard_maths_op>) : String
+        {
+            return Gson().toJson(ops.toTypedArray());
+        }
+    }
+}
+class flashcard_deck_maths
+{
+    companion object {
+        var keywords = mapOf(
+            "over" to Pair(flashcard_maths_id.MATHS_FRACT, 2),
+            "sqrt" to Pair(flashcard_maths_id.MATHS_SQRT, 1),
+            "cross" to Pair(flashcard_maths_id.MATHS_CROSS, 0),
+            "pow" to Pair(flashcard_maths_id.MATHS_POW, 2),
+            "subs" to Pair(flashcard_maths_id.MATHS_SUBSCRIPT, 1),
+            "bar" to Pair(flashcard_maths_id.MATHS_BAR, 1),
+            "rho" to Pair(flashcard_maths_id.MATHS_RHO, 0),
+            "lt" to Pair(flashcard_maths_id.MATHS_LT, 0),
+            "gt" to Pair(flashcard_maths_id.MATHS_GT, 0),
+            "lte" to Pair(flashcard_maths_id.MATHS_LTE, 0),
+            "gte" to Pair(flashcard_maths_id.MATHS_GTE, 0),
+            "lsigma" to Pair(flashcard_maths_id.MATHS_LSIGMA, 0),
+            "belongs" to Pair(flashcard_maths_id.MATHS_BELONGS, 0),
+            "real" to Pair(flashcard_maths_id.MATHS_REAL, 0),
+            "union" to Pair(flashcard_maths_id.MATHS_UNION, 0),
+            "intersect" to Pair(flashcard_maths_id.MATHS_INTERSECT, 0),
+        )
+        var mbym_keys = mapOf(
+            "matrix" to flashcard_maths_id.MATHS_MATRIX,
+            "det" to flashcard_maths_id.MATHS_DET,
+        )
+        var math_chs = mapOf(
+            '/' to flashcard_maths_id.MATHS_DIV,
+            '*' to flashcard_maths_id.MATHS_DOT,
+            '=' to flashcard_maths_id.MATHS_EQUAL,
+            ':' to flashcard_maths_id.MATHS_COLON,
+            '(' to flashcard_maths_id.MATHS_LBRACKET,
+            ')' to flashcard_maths_id.MATHS_RBRACKET,
+            ',' to flashcard_maths_id.MATHS_COMMA,
+        )
+
+        var maths_info = mapOf(
+            flashcard_maths_id.MATHS_ADD to Triple(0,"+","+"),
+            flashcard_maths_id.MATHS_SUB to Triple(0,"-","−"),
+            flashcard_maths_id.MATHS_PLUS_MINUS to Triple(0,"+-","±"),
+            flashcard_maths_id.MATHS_MINUS_PLUS to Triple(0,"-+","∓"),
+            flashcard_maths_id.MATHS_DOT to Triple(0,"*","⋅"),
+            flashcard_maths_id.MATHS_EQUAL to Triple(0,"=","="),
+            flashcard_maths_id.MATHS_LBRACKET to Triple(0,"(","("),
+            flashcard_maths_id.MATHS_RBRACKET to Triple(0,")",")"),
+            flashcard_maths_id.MATHS_LCURL to Triple(0,"{","{"),
+            flashcard_maths_id.MATHS_RCURL to Triple(0,"}","}"),
+            flashcard_maths_id.MATHS_LT to Triple(0,"lt","<"),
+            flashcard_maths_id.MATHS_GT to Triple(0,"gt",">"),
+            flashcard_maths_id.MATHS_LTE to Triple(0,"lte","≤"),
+            flashcard_maths_id.MATHS_GTE to Triple(0,"gte","≥"),
+            flashcard_maths_id.MATHS_CROSS to Triple(0,"cross","⨯"),
+            flashcard_maths_id.MATHS_DIV to Triple(0,"/","÷"),
+            flashcard_maths_id.MATHS_COLON to Triple(0, ":", ":"),
+            flashcard_maths_id.MATHS_COMMA to Triple(0, ",", ","),
+            flashcard_maths_id.MATHS_POW to Triple(2,"pow",""),
+            flashcard_maths_id.MATHS_FRACT to Triple(2,"over",""),
+            flashcard_maths_id.MATHS_SQRT to Triple(1,"sqrt",""),
+            flashcard_maths_id.MATHS_IDENT to Triple(3,"",""),
+            flashcard_maths_id.MATHS_SUBSCRIPT to Triple(1,"subs",""),
+            flashcard_maths_id.MATHS_BAR to Triple(1,"bar",""),
+            flashcard_maths_id.MATHS_RHO to Triple(0, "rho", "ρ"),
+            flashcard_maths_id.MATHS_LSIGMA to Triple(0, "lsigma", "σ"),
+            flashcard_maths_id.MATHS_BELONGS to Triple(0, "belongs", "∈"),
+            flashcard_maths_id.MATHS_REAL to Triple(0, "real", "ℝ"),
+            flashcard_maths_id.MATHS_INTERSECT to Triple(0, "intersect", "∩"),
+            flashcard_maths_id.MATHS_UNION to Triple(0, "union", "∪"),
+            flashcard_maths_id.MATHS_PERCENTAGE to Triple(0, "%%", "%"),
+            flashcard_maths_id.MATHS_MATRIX to Triple(4, "matrix", ""),
+            flashcard_maths_id.MATHS_DET to Triple(4, "det", ""),
+        )
+        fun parse_term(text: String, ix : Int) : Pair<Int, List<flashcard_maths_op>> {
+            val ops = ArrayList<flashcard_maths_op>();
+            var i = ix;
+            var prev = '.';
+            val do_end = { ch : Char ->
+                if(prev == '+')
+                    ops.add(flashcard_maths_op(flashcard_maths_id.MATHS_ADD));
+                else if(prev == '-')
+                    ops.add(flashcard_maths_op(flashcard_maths_id.MATHS_SUB));
+                prev = ch;
+            };
+            var di = 1;
+            while (i < text.length)
+            {
+                val ch = text[i];
+                if (ch.isWhitespace()) {
+                    i++;
+                    do_end(ch);
+                    continue;
+                }
+                if(ch == '}') {
+                    if(--di <= 0)
+                        break;
+                    do_end(ch);
+                    ops.add(flashcard_maths_op(flashcard_maths_id.MATHS_RCURL));
+                }
+                else if(ch == '{')
+                {
+                    do_end(ch);
+                    di++;
+                    ops.add(flashcard_maths_op(flashcard_maths_id.MATHS_LCURL));
+                }
+                else if (ch.isLetterOrDigit() || ch == '_') {
+                    do_end(ch);
+                    val op = parse_identn(text, i, false);
+                    i = op.first;
+                    ops.add(op.second ?: return Pair(i, emptyList()));
+                    continue;
+                }
+                else if(ch == '%')
+                {
+                    do_end(ch);
+                    val op = parse_identn(text, ++i, true);
+                    i = op.first;
+                    ops.add(op.second ?: return Pair(i, emptyList()));
+                    continue;
+                }
+                else if(math_chs.containsKey(ch)) {
+                    do_end(ch);
+                    ops.add(flashcard_maths_op(math_chs[ch]!!))
+                }
+                else if(ch == '+')
+                {
+                    if(prev == '-') {
+                        prev = '.';
+                        ops.add(flashcard_maths_op(flashcard_maths_id.MATHS_PLUS_MINUS));
+                    }
+                    else if(prev == '+')
+                        ops.add(flashcard_maths_op(flashcard_maths_id.MATHS_ADD));
+                    else
+                        prev = '+';
+                }
+                else if(ch == '-')
+                {
+                    if(prev == '+') {
+                        prev = '.';
+                        ops.add(flashcard_maths_op(flashcard_maths_id.MATHS_MINUS_PLUS));
+                    }
+                    else if(prev == '-')
+                        ops.add(flashcard_maths_op(flashcard_maths_id.MATHS_SUB));
+                    else
+                        prev = '-';
+                }
+                i++
+            }
+            i++;
+            return Pair(i, ops);
+        }
+        fun parse_identn(text: String, ix: Int, keyc : Boolean): Pair<Int, flashcard_maths_op?> {
+            var data = "";
+            var i = ix;
+            var is_num = true;
+            while (i < text.length) {
+                val ch = text[i];
+                if(ch.isLetter())
+                    is_num = false;
+                if (!ch.isDigit() && !ch.isLetter() && ch != '_' && (!(ch == '.' || ch == '\'') || !is_num))
+                    break;
+                data += ch;
+                i++;
+            }
+            if(keyc && data == "%")
+                return Pair(++i, flashcard_maths_op(flashcard_maths_id.MATHS_PERCENTAGE));
+
+            val match_idx = mbym_keys.firstNotNullOfOrNull {
+                val r = Regex("${it.key}[0-9]+x[0-9]+").find(data) ?: return@firstNotNullOfOrNull null;
+                it.value;
+            }
+            if(keyc && match_idx != null)
+            {
+                val v1 = Regex("[0-9]+");
+                val matches = v1.findAll(data).toList();
+                val rows = matches[0].value.toInt();
+                val cols = matches[1].value.toInt();
+
+                val mc : maths_matrix = maths_matrix(cols);
+
+                for(_i in 0 until rows)
+                {
+                    val row = mc.new_row();
+                    for(col in 0 until cols)
+                    {
+                        while(i < text.length && text[i++] != '{');
+                        val oi = parse_term(text, i);
+                        i = oi.first;
+                        mc.add_column_to_row(row, oi.second);
+                    }
+                }
+
+                Log.println(Log.DEBUG, "matrix", "matrix $rows x $cols");
+                return Pair(i, flashcard_maths_op(match_idx, mc));
+            }
+            if (keywords.containsKey(data) && keyc)
+            {
+                val tr = keywords[data]!!;
+                if(tr.second == 0)
+                    return Pair(i, flashcard_maths_op(tr.first));
+
+                val dat = mutableListOf(emptyList<flashcard_maths_op>(), emptyList<flashcard_maths_op>());
+                for(k in 0 until tr.second)
+                {
+                    while(i < text.length && text[i++] != '{');
+                    val oi = parse_term(text, i);
+                    i = oi.first;
+                    dat[k] = oi.second;
+                }
+                when(tr.second)
+                {
+                    1 -> return Pair(i, flashcard_maths_op(tr.first, dat[0]));
+                    2 -> return Pair(i, flashcard_maths_op(tr.first, dat[0], dat[1]));
+                }
+            }
+            return Pair(i, flashcard_maths_op(flashcard_maths_id.MATHS_IDENT, data));
+        }
+
+        fun parse_maths_text(text: String): List<flashcard_maths_op> {
+            val res = parse_term(text, 0);
+            return res.second;
+        }
+        fun serialise_ops(ops : List<flashcard_maths_op>) : String {
+            val str = StringBuilder();
+            for(op in ops)
+            {
+                val text = maths_info[op.id]!!;
+                val id = text.first;
+                val addend = if(text.second.isNotEmpty() && text.second[0].isLetter()) "%" else "";
+                when(id)
+                {
+                    0 -> {
+                        str.append(" $addend${text.second} ");
+                    }
+                    1 -> {
+                        str.append(" $addend${text.second} { ${serialise_ops(op.opers_1)} } ");
+                    }
+                    2 -> {
+                        str.append(" $addend${text.second} { ${serialise_ops(op.opers_1)} } { ${serialise_ops(op.opers_2)} } ");
+                    }
+                    3 -> {
+                        str.append(" ${op.data} ");
+                    }
+                    4 -> {
+                        str.append(" $addend${text.second}${op.matrix_data!!.rows.size}x${op.matrix_data!!.num_cols} ");
+                        for(row in op.matrix_data!!.rows)
+                            for(col in row.row)
+                                str.append(" { ${serialise_ops(col)} } ");
+                    }
+                }
+            }
+            return str.toString();
+        }
+    }
+}
 class flashcard_deck_xml
 {
     companion object {
@@ -674,7 +1129,24 @@ class flashcard_deck_xml
                             text.append(trimmed);
                             nl = true;
                         };
+                        "maths" -> {
+                            val str = xml_read_tag(parser, "maths");
+                            val parsed = flashcard_deck_maths.parse_maths_text(str);
+
+                            val start = text.length;
+                            val dat = flashcard_maths_op.serialise(parsed);
+                            text.append("m");
+                            val end = text.length;
+                            spans.add(flashcard_span(start, end, span_type.FLASHCARD_SPAN_MATHS, dat));
+
+                            for(op in parsed)
+                                Log.println(Log.DEBUG, "dbg", "$op");
+                        }
                         "list" -> {
+                            var ordered = false;
+                            val bprops = parser.getAttributeValue(null, "ordered");
+                            if(bprops != null) ordered = bprops == "true";
+
                             val res = parse_list(parser);
                             if(res.isEmpty())
                                 continue;
@@ -698,7 +1170,7 @@ class flashcard_deck_xml
                             }
                             val endl = text.length;
                             for(i in sp until spans.size)
-                                spans[i].data = "$startl;$endl";
+                                spans[i].data = "$ordered;${i-sp};$startl;$endl";
                             nl = true;
                         }
                         "style" -> {
@@ -727,7 +1199,10 @@ class flashcard_deck_xml
                             if(hprops != null) height = hprops.toIntOrNull() ?: 0;
 
                             val img_id = xml_read_tag(parser, "image").trim();
-                            spans.add(flashcard_span(text.length, text.length, span_type.FLASHCARD_SPAN_IMAGE, "$width;$height;$img_id"));
+                            val start = text.length;
+                            text.append("i");
+                            val end = text.length;
+                            spans.add(flashcard_span(start, end, span_type.FLASHCARD_SPAN_IMAGE, "$width;$height;$img_id"));
                         }
                         else -> xml_skip(parser);
                     }
@@ -743,21 +1218,31 @@ class flashcard_deck_xml
         {
             parser.require(XmlPullParser.START_TAG, null, "flashcard");
             var ques : Pair<String, List<flashcard_span>>? = null;
+            var ques_centred = false;
             var ans : Pair<String, List<flashcard_span>>? = null;
+            var ans_centred = false;
             while(parser.next() != XmlPullParser.END_TAG)
             {
                 if(parser.eventType != XmlPullParser.START_TAG)
                     continue;
                 when(parser.name)
                 {
-                    "question" -> ques = parse_hypertext(parser, "question");
-                    "answer" -> ans = parse_hypertext(parser, "answer");
+                    "question" -> {
+                        val centred = parser.getAttributeValue(null, "centred");
+                        if(centred != null) ques_centred = centred == "true";
+                        ques = parse_hypertext(parser, "question")
+                    };
+                    "answer" -> {
+                        val centred = parser.getAttributeValue(null, "centred");
+                        if(centred != null) ans_centred = centred == "true";
+                        ans = parse_hypertext(parser, "answer")
+                    };
                     else -> xml_skip(parser);
                 }
             }
             if(ans == null || ques == null)
                 return null;
-            return flashcard_entry(ques.first, ans.first, -1, flashcard_id("", -1), -1, ques.second, ans.second);
+            return flashcard_entry(ques.first, ans.first, ans_centred, ques_centred, -1, flashcard_id("", -1), -1, ques.second, ans.second);
         }
         fun parse_flashcards(parser : XmlPullParser) : ArrayList<flashcard_entry>
         {
@@ -946,7 +1431,9 @@ class flashcard_deck_xml
                             data.startTag(null, "list");
                             in_list = true;
                             var dr = span.data.split(";");
-                            list_end = dr[1].toInt();
+                            list_end = dr[3].toInt();
+                            val ordered = dr[0] == "true";
+                            if(ordered) data.attribute(null, "ordered", "true");
                         }
                         data.startTag(null, "entry");
 
@@ -985,6 +1472,16 @@ class flashcard_deck_xml
 
                         data.endTag(null, "image");
                     }
+
+                    span_type.FLASHCARD_SPAN_MATHS -> {
+                        data.startTag(null, "maths");
+                        val dat = flashcard_maths_op.deserialise(span.data);
+
+                        val str = flashcard_deck_maths.serialise_ops(dat);
+                        data.text(str);
+
+                        data.endTag(null, "maths");
+                    }
                 }
             }
         }
@@ -1011,10 +1508,14 @@ class flashcard_deck_xml
                 data.startTag(null, "flashcard");
 
                 data.startTag(null, "question");
+                if(card.question_centred)
+                    data.attribute(null, "centred", "true");
                 serialise_hypertext(data, card.question, card.qcard_spans);
                 data.endTag(null, "question");
 
                 data.startTag(null, "answer");
+                if(card.answer_centred)
+                    data.attribute(null, "centred", "true");
                 serialise_hypertext(data, card.answer, card.acard_spans);
                 data.endTag(null, "answer");
 
@@ -1104,15 +1605,18 @@ class base94
         var ascii_atlas = "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
         fun encode(ba : ByteArray, restricted : Boolean = false) : String
         {
+            if(ba.isEmpty()) return if(restricted) timetable_atlas[0].toString() else ascii_atlas[0].toString();
             val r = if(restricted) timetable_atlas else ascii_atlas;
             var output = StringBuilder();
-            var bi : BigInteger = BigInteger(ba);
-            //Log.println(Log.DEBUG, "ba2", "${ba.joinToString()} $bi");
+
+            val bac : ByteArray = byteArrayOf(0x0) + ba
+
+            var bi : BigInteger = BigInteger(bac);
             var sz = BigInteger("${r.length}");
             var zr = BigInteger("0");
-            while(bi>zr)
+            while(bi!=zr)
             {
-                var id = (bi % sz).intValueExact();
+                var id = (bi % sz).intValueExact().absoluteValue;
                 output.append(r[id]);
                 bi /= sz;
             }
@@ -1129,7 +1633,7 @@ class base94
                 bi += BigInteger("${r.indexOf(str[i])}");
             }
             var ba = bi.toByteArray();
-            return ba;
+            return if(ba[0].toInt() == 0x0) ba.drop(1).toByteArray() else ba;
         }
     }
 }
@@ -1304,13 +1808,21 @@ class timetable_day : Parcelable, Serializable
         when(ev?.time_start?.get(Calendar.HOUR_OF_DAY))
         {
             8 -> {
-                if(ev.time_start.get(Calendar.MINUTE) < 45) events[0] = ev.clone()
-                else events[1] = ev.clone();
+                if(ev.time_start.get(Calendar.MINUTE) < 45 && ev.time_end.get(Calendar.HOUR_OF_DAY) == 8) {
+                    events[0] = ev.clone()
+                }
+                else {
+                    events[1] = ev.clone()
+                };
             };
             10 -> events[2] = ev.clone();
             12 -> {
-                if(ev.time_start.get(Calendar.MINUTE) < 45) events[3] = ev.clone()
-                else events[4] = ev.clone();
+                if(ev.time_start.get(Calendar.MINUTE) < 45 && ev.time_end.get(Calendar.HOUR_OF_DAY) == 12) {
+                    events[3] = ev.clone()
+                }
+                else {
+                    events[4] = ev.clone()
+                };
             };
             14 -> events[5] = ev.clone();
             16 -> events[6] = ev.clone();
@@ -1693,7 +2205,7 @@ class timetable_day : Parcelable, Serializable
                     var psal = pstr_a.split(':');
                     var pfstr_a = base94.timetable_atlas[psal[0].toInt()] + "" + base94.timetable_atlas[psal[1].toInt()];
 
-                    var data = Array(5, {""});
+                    var data = Array(6, {""});
                     var ki = 0;
                     var cs = 0;
                     if(pfstr_b != fstr_b)
@@ -1963,6 +2475,7 @@ enum class span_type
     FLASHCARD_SPAN_IMAGE,
     FLASHCARD_SPAN_STYLE,
     FLASHCARD_SPAN_POINT,
+    FLASHCARD_SPAN_MATHS,
 }
 data class flashcard_span(
     val start_idx : Int,
@@ -1973,6 +2486,8 @@ data class flashcard_span(
 data class flashcard_entry(
     val question : String,
     val answer : String,
+    val answer_centred : Boolean,
+    val question_centred : Boolean,
     var sdeck_id : Int,
     var id : flashcard_id,
     var done_last : Long,
@@ -2131,7 +2646,7 @@ interface week_dao
     @Query("UPDATE bus_stop_ids SET `filter` = :filter WHERE stop_id = :stop_id")
     suspend fun update_bus_filter(filter : bus_stop_filter_list, stop_id : String);
 }
-const val current_version = 28;
+const val current_version = 29;
 var delete_flashcard_prefs = false;
 var on_delete : (() -> Unit)? = null;
 data class db_chng(val version : Int, val wc_change : Boolean, val bsi_change : Boolean, val na_change : Boolean, val fd_change : Boolean)
@@ -2143,7 +2658,10 @@ data class db_chng(val version : Int, val wc_change : Boolean, val bsi_change : 
                 if(wc_change) db.delete("week_cached", null, null);
                 if(bsi_change) db.delete("bus_stop_ids", null, null);
                 if(na_change) db.delete("news_article", null, null);
-                if(fd_change) db.delete("flashcard_deck", null, null);
+                if(fd_change) {
+                    db.delete("flashcard_deck", null, null)
+                    delete_flashcard_prefs = true;
+                };
             }
         };
         return m;
@@ -2152,6 +2670,7 @@ data class db_chng(val version : Int, val wc_change : Boolean, val bsi_change : 
 val changes_database = arrayOf(
     db_chng(26, false, false, false, true).migration(),
     db_chng(27, false, false, false, true).migration(),
+    db_chng(28, false, false, false, true).migration(),
 )
 @TypeConverters(value = [week_list_converter::class, bus_filter_list_converter::class, string_list_converter::class, progress_converters::class, flashcard_converter::class])
 @Database(entities = [week_cached::class, bus_stop_ids::class, news_article::class, flashcard_deck::class], version = current_version, exportSchema = false)
@@ -3283,6 +3802,7 @@ class weather_day
         return (rainp > 0.01);
     }
 }
+var current_share_name : String? = null;
 var current_share : String? = null;
 var current_nmsg : ByteArray? = null;
 class focus_copy : ContentProvider()
@@ -3290,7 +3810,7 @@ class focus_copy : ContentProvider()
     private val executor = Executors.newSingleThreadExecutor();
     var uri_matcher = UriMatcher(UriMatcher.NO_MATCH);
     override fun onCreate(): Boolean {
-        uri_matcher.addURI("com.glorboflorbo.focusfinder", "friend.fff", 0);
+        uri_matcher.addURI("com.glorboflorbo.focusfinder", "*.fff", 0);
         uri_matcher.addURI("com.glorboflorbo.focusfinder", "thumb.png", 1);
         return true;
     }
@@ -3364,7 +3884,7 @@ class focus_copy : ContentProvider()
             0 -> {
                 val c_current_share = current_share ?: return null;
                 data = c_current_share.toByteArray();
-                name = "friend.fff";
+                name = current_share_name!!;
                 Log.println(Log.DEBUG, "matcq", "friend.fff $p0");
             }
             1 -> {
@@ -4089,6 +4609,7 @@ class bullet_span_better(
     val gap_width: Float = 2f,
     val height : Float = 5f,
     val end : Int,
+    val bullet_text : String = "",
 ) : LeadingMarginSpan, LineHeightSpan
 {
     override fun drawLeadingMargin(
@@ -4109,17 +4630,39 @@ class bullet_span_better(
         if(spanned.getSpanStart(this) != start)
             return;
 
+        val old = paint.textSize;
+        if(bullet_text.isNotEmpty())
+            paint.textSize = bullet_radius;
+
+        val bounds = Rect();
+        val height = if(bullet_text.isEmpty()) bullet_radius*2f else
+        {
+            paint.getTextBounds(bullet_text, 0, bullet_text.length, bounds);
+            -(bounds.height().toFloat()/2f);
+        };
+
         val y_pos : Float;
         if(layout != null)
-            y_pos = layout.getLineBaseline(layout.getLineForOffset(start)).toFloat() - bullet_radius*2f;
+            y_pos = layout.getLineBaseline(layout.getLineForOffset(start)).toFloat() - height;
         else
             y_pos = (top + bottom)/2f;
 
-        val x_pos = x + dir*bullet_radius;
-        canvas.drawCircle(x_pos, y_pos, bullet_radius, paint);
+        if(bullet_text.isEmpty()) {
+            val x_pos = x + dir * bullet_radius;
+            canvas.drawCircle(x_pos, y_pos, bullet_radius, paint);
+        }
+        else
+        {
+            val x_pos = x+dir * (bounds.width()/2f);
+            canvas.drawText(bullet_text, x_pos-bounds.width()/2f, y_pos-bounds.height()/2f, paint);
+        }
+        if(bullet_text.isNotEmpty())
+            paint.textSize = old;
     }
 
     override fun getLeadingMargin(p0: Boolean): Int {
+        if(bullet_text.isNotEmpty())
+            return (bullet_radius + gap_width).roundToInt();
         return (2 * bullet_radius + gap_width).roundToInt();
     }
 
@@ -4135,6 +4678,519 @@ class bullet_span_better(
             return;
         //p5.ascent += (height/2f).roundToInt();
         p5.descent += (height/2f).roundToInt();
+    }
+}
+class maths_typeface_span : MetricAffectingSpan
+{
+    val typeface : Typeface;
+
+    constructor(typeface : Typeface) {
+        this.typeface = typeface;
+    }
+
+    override fun updateDrawState(ds: TextPaint) {
+        ds.typeface = typeface;
+    }
+
+    override fun updateMeasureState(ds: TextPaint) {
+        ds.typeface = typeface;
+    }
+}
+fun get_spanned_filtered(text : Spanned, start : Int, end : Int, rem : Any) : Spanned
+{
+    val spans = text.getSpans(start, end, Any::class.java);
+    val spanb = spans.filter { it != rem };
+
+    val ntext = text.substring(start, end);
+    val spanstr = SpannableString(ntext);
+    spanb.forEach {
+        val st = text.getSpanStart(it) - (start);
+        val et = text.getSpanEnd(it) - (start);
+
+        Log.println(Log.DEBUG, "iti", "${it.javaClass}");
+
+        spanstr.setSpan(it, st.coerceAtLeast(0), et.coerceAtMost(ntext.length), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+    }
+    return spanstr;
+}
+class maths_script_span(val superscript : Boolean, val scale : Float, val shift : Float, val pad : Float) : ReplacementSpan()
+{
+    var separate : Int = 0;
+    var ending : Int = 0;
+    fun set_separate(sep : Int)
+    {
+        separate = sep;
+    }
+    fun set_ending(end : Int)
+    {
+        ending = end;
+    }
+    override fun draw(
+        canvas: Canvas,
+        text: CharSequence,
+        start: Int,
+        end2: Int,
+        x: Float,
+        top: Int,
+        y: Int,
+        bottom: Int,
+        paint: Paint
+    ) {
+        if(text !is Spanned)
+            return;
+        //Log.println(Log.DEBUG, "trying", "${start} .. ${end}");
+        if(text.getSpanStart(this) != start) return;
+        val tp = TextPaint(paint);
+        val tp_b = TextPaint(paint);
+        Log.println(Log.DEBUG, "tps", "${tp.textSize}");
+        tp.textSize *= scale;
+        Log.println(Log.DEBUG, "tps", "${tp.textSize}");
+
+        val decr = if(!superscript) tp.textSize;
+        else -tp.textSize;
+
+        val spanstr = get_spanned_filtered(text, start, start+ending, this);
+
+        val w_b = Layout.getDesiredWidth(spanstr, 0, separate, tp_b).roundToInt().coerceAtLeast(1);
+        val w = Layout.getDesiredWidth(spanstr, separate, spanstr.length, tp).roundToInt().coerceAtLeast(1);
+
+        val slb = StaticLayout.Builder.obtain(spanstr, separate, spanstr.length, tp, w);
+        val sl = slb.build();
+
+        val slb_b = StaticLayout.Builder.obtain(spanstr, 0, separate, tp_b, w_b);
+        val sl_b = slb_b.build();
+
+        //val drawTop = (y + shift * decr) - sl.getLineBaseline(0);
+        canvas.withTranslation(x, y.toFloat() - sl_b.getLineBaseline(0)) {
+            sl_b.draw(this)
+        }
+        val off = if(!superscript) sl_b.getLineDescent(0);
+        else sl_b.getLineAscent(0);
+        val asc = if(!superscript) -sl.getLineAscent(0);
+        else sl.getLineAscent(0);
+        canvas.withTranslation(x+pad+w_b, y+off+asc*(1f-shift)) {
+            sl.draw(this);
+        }
+
+        //if(spanstr.length > 2)
+        //    Log.println(Log.DEBUG, "rendering", "${spanstr.substring(0, separate)} ^ ${spanstr.substring(separate, spanstr.length)} full ${spanstr.toString()} .. ${start} .. ${end}");
+    }
+
+    override fun getSize(
+        paint: Paint,
+        text: CharSequence,
+        start: Int,
+        end2: Int,
+        fm: Paint.FontMetricsInt?
+    ): Int {
+        if(text !is Spanned)
+            return 0;
+        if(text.getSpanStart(this) != start) return 0;
+
+        val tp = TextPaint(paint);
+        val tp_b = TextPaint(paint);
+        tp.textSize *= scale;
+
+        val spanstr = get_spanned_filtered(text, start, start+ending, this);
+
+        val w = Layout.getDesiredWidth(spanstr, separate, spanstr.length, tp).roundToInt().coerceAtLeast(1);
+        val slb = StaticLayout.Builder.obtain(spanstr, separate, spanstr.length, tp, w);
+        val sl = slb.build();
+
+        val w_b = Layout.getDesiredWidth(spanstr, 0, separate, tp_b).roundToInt().coerceAtLeast(1);
+        val slb_b = StaticLayout.Builder.obtain(spanstr, 0, separate, tp_b, w_b);
+        val sl_b = slb_b.build();
+
+
+        if(fm == null)
+            return w + pad.roundToInt() + w_b;
+
+        val decr = if(!superscript) tp.textSize;
+        else -tp.textSize;
+        //if(fm == null)
+        //    return w;
+        val bfm = paint.fontMetricsInt;
+
+        val asc = if(!superscript) -sl_b.getLineAscent(0);
+        else sl_b.getLineAscent(0);
+
+        val above_base = -sl.getLineBaseline(0) + (asc*(1f-shift)).roundToInt();
+        val below_base = (sl.height - sl.getLineBaseline(0)) + (asc*(1f-shift)).roundToInt();
+
+        Log.println(Log.DEBUG, "FUCVOAFGKDJ", "${fm.ascent} ${fm.bottom} ${sl_b.getLineAscent(0)} ${sl_b.getLineBottom(0)} ${
+            sl_b.getLineDescent(
+                0
+            )
+        }");
+
+        val asc_add = if(superscript) ((1f-shift)*sl.getLineAscent(0)).roundToInt() else 0;
+        val desc_add = if(superscript) -((1f-shift)*sl.getLineAscent(0)).roundToInt() else 0;
+
+        fm.ascent = sl_b.getLineAscent(0) + asc_add;
+        fm.top = sl_b.getLineAscent(0) + sl_b.topPadding + asc_add;
+
+        fm.descent = sl_b.getLineDescent(0) + desc_add;
+        fm.bottom = sl_b.getLineDescent(0) + sl_b.bottomPadding + desc_add;
+
+        Log.println(Log.DEBUG, "h-a: ", "${sl_b.height} .. ${-fm.ascent + fm.descent} ${tp.textSize}");
+
+        Log.println(Log.DEBUG, "text", "tbf ${sl.text} taf ${sl_b.text} ... ${spanstr.toString()}");
+        //fm.ascent = minOf(bfm.ascent, above_base)
+        //fm.top = minOf(bfm.top, above_base)
+        //fm.descent = minOf(bfm.descent, below_base)
+        //fm.bottom = minOf(bfm.bottom, below_base)
+
+        return w + pad.roundToInt() + w_b;
+    }
+
+}
+enum class matrix_col_separator
+{
+    MATRIX_SQUARE,
+    FRACTION_DIVIDE,
+    MATRIX_DET,
+}
+class matrix_col_span(val ncols : Int, val pad : Float, val separator : matrix_col_separator, val bar_width : Float) : ReplacementSpan()
+{
+    val divisors = ArrayList<Pair<Int, Int>>();
+    var width_me = 0;
+    var row_heights : Array<Float> = emptyArray();
+    var entry_dimens : Array<Pair<Int, Int>> = emptyArray();
+    fun add_col_range(ds : Int, de : Int)
+    {
+        divisors.add(Pair(ds, de));
+    }
+
+    override fun draw(
+        canvas: Canvas,
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        x: Float,
+        top: Int,
+        y: Int,
+        bottom: Int,
+        paint: Paint
+    ) {
+        if(text !is Spanned)
+            return;
+        if(text.getSpanStart(this) != start)
+            return;
+        var i = 0;
+        var scale = 1.0f;
+        text.getSpans(start, end, Any::class.java).forEach {
+            val st = text.getSpanStart(it);
+            val et = text.getSpanEnd(it);
+            if(st > start || et < end || (it.javaClass !in listOf<Any>(matrix_col_span::class.java,
+                    maths_script_span::class.java)) || it == this)
+                return@forEach;
+            if(it.javaClass == maths_script_span::class.java)
+                scale *= (it as maths_script_span).scale;
+            else if((it as matrix_col_span).separator == matrix_col_separator.FRACTION_DIVIDE)
+                scale *= 0.7f;
+        };
+        scale *= scale;
+
+        //canvas.drawRect(x, top-1f, x+100f, top+1f, paint);
+
+        val top = (y - row_heights[row_heights.size-1]/2f).roundToInt();
+
+        //canvas.drawRect(x, top-1f, x+100f, top+1f, paint);
+        //canvas.drawRect(x, bottom-1f, x+100f, bottom+1f, paint);
+
+        val tf = paint.typeface;
+        paint.typeface = Typeface.SERIF;
+        val txp = TextPaint().apply {
+            if (paint is TextPaint) set(paint) else set(paint)
+        }
+        if(separator == matrix_col_separator.FRACTION_DIVIDE) {
+            scale *= 0.7f;
+            txp.textSize *= 0.7f;
+        }
+        val bracket_bounds = Rect();
+        val mxht = row_heights.last();
+        if(separator == matrix_col_separator.MATRIX_SQUARE) {
+            paint.getTextBounds("[", 0, 1, bracket_bounds)
+            val mxr = (divisors.size) / ncols;
+
+            canvas.withScale(
+                1.0f,
+                mxht / bracket_bounds.height(),
+                pivotX = x,
+                pivotY = top.toFloat()
+            ) {
+                canvas.drawText("[", x, top.toFloat() - bracket_bounds.top, paint);
+            }
+        }
+        else if(separator == matrix_col_separator.MATRIX_DET)
+            canvas.drawRect(x, top.toFloat(), x+bar_width*scale, top+mxht, paint);
+
+        val pado2 = if(separator == matrix_col_separator.MATRIX_SQUARE || separator == matrix_col_separator.MATRIX_DET) pad*scale/2f else 0f;
+        val topA = divisors.size / ncols - 1;
+        var th = 0;
+        for(div in divisors)
+        {
+            val row = i % (divisors.size / ncols);
+            val col = i / (divisors.size / ncols);
+            val spans = text.getSpans(div.first+start, div.second+start, Any::class.java);
+            val spanb = spans.filter { it != this };
+
+            val ntext = text.substring(div.first+start, div.second+start);
+            val spanstr = SpannableString(ntext);
+            spanb.forEach {
+                val st = text.getSpanStart(it) - (div.first+start);
+                val et = text.getSpanEnd(it) - (div.first+start);
+
+                Log.println(Log.DEBUG, "iti", "${it.javaClass}");
+
+                spanstr.setSpan(it, st.coerceAtLeast(0), et.coerceAtMost(ntext.length), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+            }
+
+            Log.println(Log.DEBUG, "tt", "$spanstr");
+
+            val slb = StaticLayout.Builder.obtain(spanstr, 0, ntext.length, txp, width_me);
+            val sl = slb.setAlignment(Alignment.ALIGN_CENTER).build();
+
+            val dimen = entry_dimens[i];
+            val hg = row_heights[row];
+            val hgh = if(row == topA) row_heights[row+1];
+            else row_heights[row+1]-pad*scale;
+
+            Log.println(Log.DEBUG, "ooo3", "${hgh} - ${hg} row ${row} ${dimen.first}");
+
+            val mid = ((hgh-hg) - dimen.first)/2f;
+            //val sl = StaticLayout(text, pd+start, div+start, txp, canvas.width, Alignment.ALIGN_CENTER, 1.0f, 0.0f, false);
+            //canvas.drawText(text, pd+start, div+start, x, top - i * paint.fontMetrics.ascent, paint);
+            canvas.withTranslation(x+width_me*col+pad*scale*col+bracket_bounds.width()+pado2, (top+hg+mid)) {
+                sl.draw(this);
+            };
+            i++;
+        }
+
+        if(separator == matrix_col_separator.FRACTION_DIVIDE)
+        {
+            for(i in 0 until topA) {
+                val hgh = row_heights[i+1]-pad*scale;
+                val sep = top + hgh + (pad*scale - bar_width*scale) / 2f;
+                canvas.drawRect(x, sep, x + width_me * ncols + pad*scale * (ncols - 1), sep+bar_width*scale + bar_width*scale, paint);
+                //canvas.drawRect(x, top+row_heights[i]-0.5f, x + width_me * ncols + pad*scale * (ncols - 1), top+row_heights[i]+0.5f + bar_width*scale, paint);
+                //canvas.drawRect(x, top+row_heights[i+1]-0.5f-pad*scale, x + width_me * ncols + pad*scale * (ncols - 1), top+row_heights[i+1]-pad*scale+0.5f + bar_width*scale, paint);
+                //canvas.drawRect(x, top+row_heights[i+2]-0.5f, x + width_me * ncols + pad*scale * (ncols - 1), top+row_heights[i+2]+0.5f + bar_width*scale, paint);
+            }
+        }
+
+        if(separator == matrix_col_separator.MATRIX_SQUARE) {
+            canvas.withScale(
+                1.0f,
+                mxht / bracket_bounds.height(),
+                pivotX = x + width_me * ncols + pad*scale * (ncols - 1) + bracket_bounds.width() + pad*scale,
+                pivotY = top.toFloat()
+            ) {
+                canvas.drawText(
+                    "]",
+                    x + width_me * ncols + pad*scale * (ncols - 1) + bracket_bounds.width() + pad*scale,
+                    top.toFloat() - bracket_bounds.top,
+                    paint
+                );
+            }
+        }
+        else if(separator == matrix_col_separator.MATRIX_DET)
+            canvas.drawRect(x + width_me * ncols + pad*scale * (ncols - 1) + bar_width*scale + pad*scale, top.toFloat(), x + width_me * ncols + pad*scale * (ncols - 1) + pad*scale+bar_width*scale*2f, top+mxht, paint);
+
+        paint.typeface = tf;
+    }
+
+    override fun getSize(
+        paint: Paint,
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        fm: Paint.FontMetricsInt?
+    ): Int {
+        if(text !is Spanned)
+            return 0;
+        if(text.getSpanStart(this) != start)
+            return 0;
+        var mxw = 0;
+
+        var scale = 1.0f;
+        text.getSpans(start, end, Any::class.java).forEach {
+            val st = text.getSpanStart(it);
+            val et = text.getSpanEnd(it);
+            if(st > start || et < end || (it.javaClass !in listOf<Any>(matrix_col_span::class.java,
+                    maths_script_span::class.java)) || it == this)
+                return@forEach;
+            if(it.javaClass == maths_script_span::class.java)
+                scale *= (it as maths_script_span).scale;
+            else if((it as matrix_col_span).separator == matrix_col_separator.FRACTION_DIVIDE)
+                scale *= 0.7f;
+        };
+        //var mxh = 0;
+        var ss = 0;
+        val txp = TextPaint().apply {
+            if (paint is TextPaint) set(paint) else set(paint)
+        }
+        if(separator == matrix_col_separator.FRACTION_DIVIDE)
+            scale *= 0.7f;
+
+        txp.textSize *= scale;
+
+        var rows_hiehgt = Array<Float>(divisors.size/ncols + 1, {0f});
+        var entry_hiehgts = Array<Pair<Int, Int>>(divisors.size, {Pair(0,0)});
+
+        for(i in divisors.indices) {
+            val div = divisors[i];
+            val bounds = Rect();
+
+            val spans = text.getSpans(div.first+start, div.second+start, Any::class.java);
+            val spanb = spans.filter { it != this };
+
+            Log.println(Log.DEBUG, "ll", "end-start $end-$start = ${end-start}");
+            val ntext = text.substring(div.first+start, div.second+start);
+            val spanstr = SpannableString(ntext);
+            spanb.forEach {
+                val st = text.getSpanStart(it) - (div.first+start);
+                val et = text.getSpanEnd(it) - (div.first+start);
+
+                Log.println(Log.DEBUG, "iti", "${it.javaClass}");
+
+                spanstr.setSpan(it, st.coerceAtLeast(0), et.coerceAtMost(ntext.length), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+            }
+
+            val bound = Rect();
+            txp.getTextBounds(spanstr.toString(), 0, ntext.length, bound);
+            Log.println(Log.DEBUG, "hmm", "${bound.height()} ${txp.ascent() - txp.descent()}");
+            val slb = StaticLayout.Builder.obtain(spanstr, 0, ntext.length, txp, 4000);
+            val sl = slb.setAlignment(Alignment.ALIGN_CENTER).build();
+            //spanstr.getSpans(0, spanstr.length, Any::class.java).forEach {
+            //    Log.println(Log.DEBUG, "iti2", "${it.javaClass}");
+            //}
+            Log.println(Log.DEBUG, "tps", "${txp.textSize}");
+            val wid = Layout.getDesiredWidth(spanstr, txp);
+            Log.println(Log.DEBUG, "mxm42", "${sl.height} of ${spanstr.toString()}");
+            //paint.getTextBounds(text.toString(), div.first+start, div.second+start, bounds);
+            val row = i % (divisors.size / ncols);
+            if(wid > mxw)
+                mxw = wid.roundToInt();
+            if(sl.height > rows_hiehgt[row])
+                rows_hiehgt[row] = sl.height.toFloat();
+            entry_hiehgts[i] = sl.height to sl.width;
+            //ss = div;
+        }
+        var bar_addend = (if(separator == matrix_col_separator.FRACTION_DIVIDE) bar_width*scale else 0f);
+        var total_height = 0f;
+        for(i in 0 until rows_hiehgt.size-1) {
+            val mxh = rows_hiehgt[i];
+            Log.println(Log.DEBUG, "hg", "${mxh}");
+            rows_hiehgt[i] = total_height;
+            total_height += mxh + pad*scale + bar_addend;
+        }
+        rows_hiehgt[rows_hiehgt.size-1] = total_height - pad*scale - bar_addend;
+        total_height -= pad*scale + bar_addend;
+        row_heights = rows_hiehgt;
+        entry_dimens = entry_hiehgts;
+        val bracket_bounds = Rect();
+        if(separator == matrix_col_separator.MATRIX_SQUARE)
+            paint.getTextBounds("(", 0, 1, bracket_bounds);
+        else if(separator == matrix_col_separator.MATRIX_DET)
+            bracket_bounds.right = (bar_width*scale).roundToInt();
+        //height_single = mxh;
+        val pd_add = if(separator == matrix_col_separator.MATRIX_SQUARE || separator == matrix_col_separator.MATRIX_DET) pad*scale else 0f;
+        width_me = mxw;
+        val cols = divisors.size;
+        if(fm == null)
+            return width_me* ncols + (pad*scale*(ncols-1)+pd_add).roundToInt() + bracket_bounds.width()*2;
+
+        Log.println(Log.DEBUG, "mm", "${Log.getStackTraceString(Throwable())}");
+        Log.println(Log.DEBUG, "totalhgg", "${total_height}");
+        fm.ascent = (-total_height/2f).roundToInt();
+        fm.top = (-total_height/2f).roundToInt();
+        fm.descent = (total_height/2f).roundToInt();
+        fm.bottom = (total_height/2f).roundToInt();
+        return width_me* ncols + (pad*scale*(ncols-1)+pd_add).roundToInt() + bracket_bounds.width()*2;
+    }
+
+}
+class barstyle_span(val centre : Boolean, val bar_height : Float) : LineBackgroundSpan, LineHeightSpan
+{
+    override fun drawBackground(
+        canvas: Canvas,
+        paint: Paint,
+        left: Int,
+        right: Int,
+        top: Int,
+        baseline: Int,
+        bottom: Int,
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        lineNumber: Int
+    ) {
+        if(text !is Spanned)
+            return;
+
+        val start_span = text.getSpanStart(this);
+        val end_span = text.getSpanEnd(this);
+
+        val drw_s = start_span.coerceAtLeast(start);
+        val drw_e = end_span.coerceAtMost(end);
+        if(drw_s >= drw_e)
+            return;
+        val spans = text.getSpans(drw_s, drw_e, barstyle_span::class.java);
+        val idx = spans.size - spans.indexOf(this).coerceAtLeast(0) - 1;
+
+        val sx : Float;
+        val ex : Float;
+
+        Log.println(Log.DEBUG, "tA", "${paint.textAlign}");
+
+        if(centre)
+        {
+            val wd = Layout.getDesiredWidth(text, start, end, TextPaint(paint));
+            val lft = ((left + right) - wd)/2f;
+            sx = lft + Layout.getDesiredWidth(text, start, drw_s, TextPaint(paint));
+            ex = sx + Layout.getDesiredWidth(text, drw_s, drw_e, TextPaint(paint));
+        }
+        else {
+            sx = left + Layout.getDesiredWidth(text, start, drw_s, TextPaint(paint));
+            ex = sx + Layout.getDesiredWidth(text, drw_s, drw_e, TextPaint(paint));
+        }
+
+        val bar_top = baseline + paint.fontMetrics.ascent
+        val stack_off = idx * (bar_height*3);
+
+        val drw_top = bar_top - stack_off;
+        canvas.drawRect(sx, drw_top, ex, drw_top - bar_height, paint);
+    }
+
+    override fun chooseHeight(
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        spanstartv: Int,
+        lineHeight: Int,
+        fm: Paint.FontMetricsInt
+    ) {
+        if(text !is Spanned)
+            return;
+        val spans = text.getSpans(start, end, barstyle_span::class.java);
+        if(spans.firstOrNull() != this)
+            return;
+
+        var max_depth = 0;
+        for(i in start until end)
+        {
+            val spans_cur = text.getSpans(i, i+1, barstyle_span::class.java);
+            if(spans_cur.size > max_depth)
+                max_depth = spans_cur.size;
+        }
+
+        if(max_depth > 0)
+        {
+            var sz = (max_depth * 3) * bar_height + bar_height*10;
+            fm.ascent -= sz.roundToInt();
+            fm.top -= sz.roundToInt();
+        }
     }
 }
 //var timetable_widget_data : ArrayList<timetable_day> = ArrayList<timetable_day>(6);
@@ -4603,6 +5659,7 @@ class focus_main : AppCompatActivity() {
     }
     fun bytearray_to_string(ba : ByteArray) :String
     {
+        return ba.toString(Charsets.UTF_8);
         val s = StringBuilder(ba.size);
         for(b in ba) s.append(b.toInt().toChar());
         return s.toString();
@@ -4618,6 +5675,7 @@ class focus_main : AppCompatActivity() {
         }
         var ba = bi.toByteArray();*/
         var ba = base94.decode(event);
+        Log.println(Log.DEBUG, "ba: ", "${ba[0]}");
 
         var ifl = Inflater(true);
         ifl.setInput(ba);
@@ -4641,6 +5699,7 @@ class focus_main : AppCompatActivity() {
     }
     fun string_to_bytearray(s : String) : ByteArray
     {
+        return s.toByteArray(Charsets.UTF_8);
         val ba = ArrayList<Byte>();
         for(c in s) {
             assert(c.code < 0x100);
@@ -4849,6 +5908,8 @@ class focus_main : AppCompatActivity() {
         ).toByteArray();
         current_nmsg =
             ByteBuffer.allocate(2).putShort(msg_arr.size.toShort()).array().plus(msg_arr);
+
+        current_share_name = person_name;
         current_share = output;
 
         val bm = MultiFormatWriter().encode(
@@ -4925,6 +5986,7 @@ class focus_main : AppCompatActivity() {
         val she = findViewById<Button>(R.id.shareexit);
         she.setOnClickListener {
             current_share = null;
+            current_share_name = null;
             current_nmsg = null;
             //if(hce_supported)
             //    stopService(Intent(this, focus_nfc_service::class.java))
@@ -4954,7 +6016,7 @@ class focus_main : AppCompatActivity() {
     }
 
     fun do_share(output: String, final: StringBuilder) {
-        val tur: Uri = "content://com.glorboflorbo.focusfinder/friend.fff".toUri();
+        val tur: Uri = "content://com.glorboflorbo.focusfinder/$person_name.fff".toUri();
         val sh_intent = Intent(Intent.ACTION_SEND)
         sh_intent.type = "text/plain";
         sh_intent.putExtra(Intent.EXTRA_STREAM, tur);
@@ -5950,14 +7012,199 @@ class focus_main : AppCompatActivity() {
             putString("flashcard_stats", flashcard_converter().stats_list_to_string(fctx.overall_stats));
         }
     }
+    data class operinfo(var span : Any, var start : Int, var end : Int);
+    fun apply_children_one(me : List<Any>, opers : List<flashcard_maths_op>, sb2 : StringBuilder, spans : ArrayList<operinfo>, px : Float, trim_do : Boolean, sctx : opers_styling_context) : StringBuilder
+    {
+        var sb = sb2;
+        if(trim_do)
+            sb = StringBuilder(sb.trim());
+        val str = sb.length;
+        val sts = handle_opers(opers, px, sctx);
+        if(sts.first.isEmpty())
+            return sb;
+
+        sb.append(sts.first);
+        sb = StringBuilder(sb.trim());
+
+        val str_e = sb.length;
+
+        for(m in me)
+            spans.add(operinfo(m, str, str_e));
+        if(sts.second != null) {
+            for (vi in sts.second)
+            {
+                vi.end += str;
+                vi.start += str;
+
+                spans.add(vi);
+            }
+        }
+        sb.append(" ");
+        return sb;
+    }
+    fun handle_opers(ops : List<flashcard_maths_op>, px : Float, sctx : opers_styling_context) : Pair<String, List<operinfo>?>
+    {
+        val spans = ArrayList<operinfo>();
+        var sb = StringBuilder();
+        for(op in ops) {
+
+            val ch = flashcard_deck_maths.maths_info[op.id]!!;
+            if(ch.first == 0)
+            {
+                when(op.id)
+                {
+                    flashcard_maths_id.MATHS_COLON, flashcard_maths_id.MATHS_COMMA -> {
+                        val sbl = sb.length;
+                        sb = StringBuilder(sb.trim());
+                        if(sbl != sb.length)
+                            sb.append("\u200A");
+                        sb.append(ch.third);
+                        sb.append(" ");
+                    }
+                    else -> {
+                        sb.append(ch.third);
+                        sb.append(" ");
+                    }
+                }
+                continue;
+            }
+            when (op.id) {
+                flashcard_maths_id.MATHS_POW -> {
+                    //val sp = RelativeSizeSpan(0.6f);
+                    val ss = maths_script_span(true, 0.6f, 0.7f, px*2f);
+                    //val ss = SuperscriptSpan();
+                    val st = sb.length;
+
+                    sb = apply_children_one(emptyList(), op.opers_1, sb, spans, px, false, sctx);
+
+                    var sb_e = sb.trim().length.coerceAtLeast(st);
+                    ss.set_separate(sb_e-st);
+                    Log.println(Log.DEBUG, "tag", "${sb}, ${sb.length}, ${sb_e-st}");
+
+                    sb = apply_children_one(emptyList(), op.opers_2, sb, spans, px, true, sctx);
+
+                    val et = sb.trim().length.coerceAtLeast(st);
+                    Log.println(Log.DEBUG, "tag", "${sb}, ${sb.length}, ${et-st}");
+
+                    ss.set_ending(et-st);
+                    spans.add(operinfo(ss, st, et));
+                }
+
+                flashcard_maths_id.MATHS_SUBSCRIPT -> {
+                    //val sp = RelativeSizeSpan(0.6f);
+                    val ss = maths_script_span(false, 0.6f, 0.5f, px*2f);
+                    //val ss = SubscriptSpan();
+
+                    sb = apply_children_one(listOf(ss), op.opers_1, sb, spans, px, true, sctx);
+                }
+
+                flashcard_maths_id.MATHS_BAR -> {
+                    val rs = barstyle_span(sctx.centred, px);
+
+                    sb = apply_children_one(listOf(rs), op.opers_1, sb, spans, px, false, sctx);
+                }
+
+                flashcard_maths_id.MATHS_FRACT -> {
+                    val mx = matrix_col_span(1, 5f*px,
+                        matrix_col_separator.FRACTION_DIVIDE, px);
+
+                    val st = sb.length;
+                    var sb_s: Int = sb.length;
+                    sb = apply_children_one(
+                        emptyList(),
+                        op.opers_1,
+                        sb,
+                        spans,
+                        px,
+                        false,
+                        sctx
+                    );
+                    var sb_e = sb.trim().length.coerceAtLeast(sb_s);
+                    mx.add_col_range(sb_s-st, sb_e-st);
+
+                    sb_s = sb_e;
+                    sb = apply_children_one(
+                        emptyList(),
+                        op.opers_2,
+                        sb,
+                        spans,
+                        px,
+                        true,
+                        sctx
+                    );
+                    sb_e = sb.trim().length.coerceAtLeast(sb_s);
+                    mx.add_col_range(sb_s-st, sb_e-st);
+
+                    val et = sb.trim().length.coerceAtLeast(st);
+                    spans.add(operinfo(mx, st, et));
+                }
+
+                flashcard_maths_id.MATHS_MATRIX, flashcard_maths_id.MATHS_DET -> {
+                    val sep = if(op.id == flashcard_maths_id.MATHS_MATRIX) matrix_col_separator.MATRIX_SQUARE else matrix_col_separator.MATRIX_DET;
+                    val mx = matrix_col_span(op.matrix_data!!.num_cols, 15f*px,
+                        sep, 2*px);
+
+                    val st = sb.length;
+                    var trim = false;
+                    var psb_s = -1;
+                    for(j in 0 until op.matrix_data!!.num_cols) {
+                        for (i in op.matrix_data!!.rows.indices) {
+                            val sb_s: Int;
+                            if (trim)
+                                sb_s = sb.trim().length.coerceAtLeast(psb_s);
+                            else
+                                sb_s = sb.length;
+                            sb = apply_children_one(
+                                emptyList(),
+                                op.matrix_data!!.get_by_row_col(i, j),
+                                sb,
+                                spans,
+                                px,
+                                trim,
+                                sctx
+                            );
+                            val sb_e = sb.trim().length.coerceAtLeast(sb_s);
+                            mx.add_col_range(sb_s-st, sb_e-st);
+                            trim = true;
+                            psb_s = sb_e;
+                            Log.println(Log.DEBUG, "migobl", "liset : ${sb_s} => ${sb_e}");
+                        }
+                    }
+                    val et = sb.trim().length.coerceAtLeast(st);
+                    Log.println(Log.DEBUG, "gobl", "set : ${st} => ${et}");
+                    spans.add(operinfo(mx, st, et));
+                }
+
+                flashcard_maths_id.MATHS_IDENT -> {
+                    sb.append(op.maths_ident());
+                    sb.append(" ");
+                }
+
+                else -> {};
+            }
+        }
+        return sb.trim().toString() to spans.toList();
+    }
+    data class opers_styling_context(var bar_depth : Int, var centred : Boolean);
     fun update_flashcard(flashcard : flashcard_entry, answer : Boolean)
     {
         val text = findViewById<TextView>(R.id.textView29);
         val textd = if(answer) flashcard.answer else flashcard.question;
         val spand = if(answer) flashcard.acard_spans else flashcard.qcard_spans;
 
+        //if(answer)
+            //text.gravity = Gravity.LEFT or Gravity.TOP;
+        //else
+        val centred = answer && flashcard.answer_centred || !answer && flashcard.question_centred;
+        if(centred)
+            text.gravity = Gravity.CENTER;
+        else
+            text.gravity = Gravity.START or Gravity.TOP;
+
         val spannable = SpannableStringBuilder(textd);
         var incr = 0;
+        val px = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1f, resources.displayMetrics);
+
         for(span in spand)
         {
             val span_add = when(span.type)
@@ -5976,13 +7223,54 @@ class focus_main : AppCompatActivity() {
                 }
 
                 span_type.FLASHCARD_SPAN_POINT -> {
-                    val px = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1f, resources.displayMetrics);
-                    val bullet = bullet_span_better(px*3f, px*8f, px*30f, span.end_idx+incr);
+                    val dat = span.data.split(";");
+                    val idx = dat[1].toInt();
+                    val ordered = dat[0] == "true";
+
+                    val bullet : bullet_span_better;
+                    if(!ordered) bullet = bullet_span_better(px*3f, px*8f, px*30f, span.end_idx+incr);
+                    else bullet = bullet_span_better(25f*px, px*2f, px*30f, span.end_idx+incr, "${idx+1}.");
                     bullet;
+                }
+
+                span_type.FLASHCARD_SPAN_MATHS -> {
+                    spannable.replace(span.start_idx+incr, span.end_idx+incr, "");
+                    val ll = span.end_idx-span.start_idx;
+                    incr -= span.end_idx-span.start_idx;
+                    val type = maths_typeface_span(Typeface.SERIF);
+                    val dat = flashcard_maths_op.deserialise(span.data);
+                    val res = handle_opers(dat, px, opers_styling_context(0, centred));
+                    if(res.first.isEmpty())
+                        continue;
+
+                    val start = span.start_idx + ll + incr;
+                    Log.println(Log.DEBUG, "strt", "${start} => ${spannable.length}");
+                    if(start >= spannable.length)
+                        spannable.append(res.first);
+                    else
+                        spannable.insert(start, res.first);
+                    incr += res.first.length;
+                    Log.println(Log.DEBUG, "datag", "${incr} ${spannable.length} ${res.first.length} ${start} ${span.start_idx} ${span.end_idx}");
+
+                    spannable.setSpan(type, start, span.end_idx+incr, Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+
+                    if(res.second != null) {
+                        for (span in res.second) {
+                            Log.println(Log.DEBUG, "tag", "setSpan : ${span.start+start} => ${span.end+start} of ${span.span.javaClass}");
+                            spannable.setSpan(
+                                span.span,
+                                span.start + start,
+                                span.end + start,
+                                Spanned.SPAN_INCLUSIVE_EXCLUSIVE
+                            );
+                        }
+                    }
+                    continue;
                 }
             }
             spannable.setSpan(span_add, span.start_idx + incr, span.end_idx + incr, Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
         }
+        Log.println(Log.DEBUG, "spannable: ", spannable.toString());
         text.text = spannable;
 
         val ll_rate = findViewById<LinearLayout>(R.id.ll_rate);
@@ -6217,6 +7505,7 @@ class focus_main : AppCompatActivity() {
         val tim = findViewById<TextView>(R.id.textView30);
         tim.text = "0s";
         var time = 0L;
+        var finalised_time = 0L;
         val timer = Timer();
         timer.schedule(object : TimerTask() {
             override fun run() {
@@ -6232,26 +7521,58 @@ class focus_main : AppCompatActivity() {
         val back = findViewById<AppCompatButton>(R.id.back_button);
         back.setOnClickListener {
             timer.cancel();
-            callback(res, false, time);
+            callback(res, false, finalised_time);
         }
         var current_card = 0;
         var cc_start = time;
-        val ids = Array<Int>(cnt, {it});
+        val maxcnt = list?.size ?: fctx.todays.size;
+        val ids = Array<Int>(maxcnt.coerceAtMost(100), {it});
         ids.shuffle();
 
         val scv = findViewById<ScrollView>(R.id.scv_flashcard);
+        val flv = findViewById<FrameLayout>(R.id.fl_view);
+        flv.cameraDistance = 16000f * resources.displayMetrics.density;
+
         var answer = false;
 
         var card = if(list != null) list[ids[current_card]] else fctx.todays[ids[current_card]];
 
         update_flashcard(card, answer);
-        
-        scv.setOnTouchListener(object : scv_click(this) {
-            override fun onClick() {
-                answer = !answer;
+
+        val oa = AnimatorInflater.loadAnimator(this, R.animator.flip_start);
+        oa.setTarget(flv)
+        oa.duration = 250;
+
+        val oae = AnimatorInflater.loadAnimator(this, R.animator.flip_end);
+        oae.setTarget(flv)
+        oae.duration = 250;
+
+        val listener = object : Animator.AnimatorListener {
+            override fun onAnimationCancel(animation: Animator) {
+            }
+
+            override fun onAnimationEnd(animation: Animator) {
+                oae.start();
                 update_flashcard(card, answer);
             }
-        })
+
+            override fun onAnimationRepeat(animation: Animator) {
+            }
+
+            override fun onAnimationStart(animation: Animator) {
+            }
+
+        };
+        oa.addListener(listener);
+
+        val scvc = object : scv_click(this) {
+            override fun onClick() {
+                answer = !answer;
+                oa.start();
+            }
+        };
+
+        scv.setOnTouchListener(scvc);
 
         val rates = arrayOf(
             findViewById<Button>(R.id.button8), findViewById<Button>(R.id.button9),
@@ -6270,10 +7591,11 @@ class focus_main : AppCompatActivity() {
                 cc_start = time;
                 res.add(Triple(ids[current_card], index, delta_diff));
 
+                finalised_time = time;
                 if(current_card+1 >= cnt)
                 {
                     timer.cancel();
-                    callback(res, true, time);
+                    callback(res, true, finalised_time);
                     return@setOnClickListener;
                 }
 
@@ -6285,7 +7607,7 @@ class focus_main : AppCompatActivity() {
                 ftxt.text = "${current_card+1}/$cnt - Tap flashcard to reveal answer";
 
                 card = if(list != null) list[ids[current_card]] else fctx.todays[ids[current_card]];
-                update_flashcard(card, answer);
+                oa.start();
             }
         }
     }
@@ -6468,6 +7790,18 @@ class focus_main : AppCompatActivity() {
             val import_button = findViewById<Button>(R.id.sbutton6);
             import_button.setOnClickListener {
                 add_deck_lambda = {
+
+                    it.in_sdeck = true;
+                    it.deck_cards.list.forEachIndexed { i, card ->
+                        card.sdeck_id = 0;
+                        card.done_last = -1;
+                        fctx.stacks.stacks[0].cards.add(
+                            card.id
+                        );
+                        fctx.todays.add(card);
+                    }
+                    update_stacks(fctx.stacks);
+
                     cache_view?.insert_deck(it);
                     fctx.decks.add(it);
                 };
@@ -7249,6 +8583,119 @@ class focus_main : AppCompatActivity() {
 
         forecast_update_texts();
     }
+    data class licence_ent(val name : String, val uri :String, val body : String, val deps : ArrayList<licenced_dep>);
+    data class licenced_dep(val project : String, val devs : List<String>, val year : String)
+    fun licences_update()
+    {
+        val exb = findViewById<Button>(R.id.dshare3);
+        exb.setOnClickListener {
+            set_ContentView(R.layout.activity_settings);
+            settings_update();
+        }
+
+        lifecycleScope.launch {
+            val licence_data = assets.open("licences.json");
+            val extra_licences = assets.list("extra_licences");
+
+            val bodies = ArrayList<Pair<String, String>>();
+            if (extra_licences != null) {
+                for(licence in extra_licences) {
+
+                    Log.println(Log.DEBUG, "nempty", "opening $licence");
+                    val jsont = assets.open("extra_licences/$licence");
+                    val json = JSONObject(jsont.readBytes().toString(Charsets.UTF_8));
+
+                    val body = json.getString("licence_body");
+                    val key = json.getString("licence_key");
+
+                    bodies.add(Pair(body, key));
+                }
+            } else Log.println(Log.DEBUG, "empty", "??");
+
+            val str = licence_data.readBytes().toString(Charsets.UTF_8);
+
+            val json = JSONObject(str);
+            val licences = ArrayList<licence_ent>();
+
+            val lcs = json.getJSONObject("license_texts");
+            val deps = json.getJSONArray("dependencies");
+            for(i in 0 until deps.length())
+            {
+                val entry = deps.getJSONObject(i);
+
+                val name = entry.getString("project");
+                var year = entry.getString("year");
+                if(year == "null") year = "20xx"
+                val devs = entry.getJSONArray("developers");
+                val devl = ArrayList<String>();
+                for(j in 0 until devs.length()) devl.add(devs.getString(j));
+
+                val ld = licenced_dep(name, devl, year);
+
+                val p_licences = entry.getJSONArray("licenses");
+                for(j in 0 until p_licences.length())
+                {
+                    val licence_obj = p_licences.getJSONObject(j);
+                    var uri = licence_obj.getString("license_url");
+                    var licence = licence_obj.getString("license_key");
+                    if(licence == "null") licence = licence_obj.getString("license");
+
+                    val idx = licences.indexOfFirst {
+                        it.name == licence;
+                    }
+                    if(idx < 0)
+                        licences.add(licence_ent(licence, uri, lcs.optString(licence, bodies.firstOrNull {
+                            it.second == licence
+                        }?.first ?: ""), ArrayList(listOf(ld))));
+                    else
+                        licences[idx].deps.add(ld);
+                }
+            }
+
+            runOnUiThread {
+                val licence_view = findViewById<TextView>(R.id.textView33);
+                val scv = findViewById<ScrollView>(R.id.scv_licences)
+                licence_view.movementMethod = LinkMovementMethod.getInstance()
+
+                var licence_indxs = Array(licences.size, {0});
+                val strres = SpannableStringBuilder()
+                for(licence_idx in licences.indices)
+                {
+                    val licence = licences[licence_idx];
+                    for(dep in licence.deps)
+                    {
+                        val len = strres.length;
+                        strres.append(dep.project);
+                        strres.setSpan(object : ClickableSpan() {
+                            override fun onClick(widget: View) {
+                                val layout = licence_view.layout ?: return
+                                val line = layout.getLineForOffset(licence_indxs[licence_idx]);
+                                val targetY = licence_view.top + layout.getLineTop(line)
+                                scv.smoothScrollTo(0, targetY);
+                            }
+                        }, len, strres.length, Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+
+                        strres.append("\n");
+                        strres.append(dep.devs.let { me ->
+                            if(me.isNotEmpty()) me.joinToString("\n") { dev ->
+                                "Copyright (c) ${dep.year} $dev"
+                            } else "Copyright (c) ${dep.year} The original author or authors";
+                        })
+
+                        strres.append("\n\n");
+                    }
+
+                    licence_indxs[licence_idx] = strres.length;
+                    strres.append("\n\n\n\n\n\n");
+                    strres.append(licence.body);
+                    strres.setSpan(RelativeSizeSpan(0.8f), licence_indxs[licence_idx], strres.length, Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+                    strres.append("\n\n\n\n\n\n");
+                }
+
+                licence_view.text = strres;
+            }
+        }
+    }
     fun settings_topic(id : String, bs : TextView, shp : ArrayList<String>)
     {
         assert(news_topics.contains(id));
@@ -7351,6 +8798,13 @@ class focus_main : AppCompatActivity() {
                 Log.println(Log.DEBUG, "del", file.deleteRecursively().toString());
             cache_view?.clear_all_articles();
         }
+
+        val lcn = findViewById<Button>(R.id.nshare23);
+        lcn.setOnClickListener {
+            set_ContentView(R.layout.activity_licences);
+            licences_update();
+        }
+
         val tri = findViewById<EditText>(R.id.editTextNumber);
         tri.setText(transit_refresh.toString());
 
@@ -8805,10 +10259,16 @@ i == EditorInfo.IME_ACTION_DONE ||
                 val mx = focus_progress_lesson.mdata[grade_id];
                 val grade_tbl = get_double_grade(grade_id, grades.getString(j));
                 val ttg_tbl = get_double_grade(grade_id, ttgs.getString(j));
-                val grade : String = validate_double_grade(grade_id, grades.getString(j)) ?: ls.exams.getOrNull(ls.exams.size-1)?.grade ?: continue;
-                val ttg : String = validate_double_grade(grade_id, ttgs.getString(j)) ?: ls.exams.getOrNull(ls.exams.size-1)?.ttg ?: continue;
+                var grade_valid = true;
+                val grade : String = validate_double_grade(grade_id, grades.getString(j)) ?: ls.exams.getOrNull(ls.exams.size-1)?.grade.also { grade_valid = false; } ?: continue;
+                var ttg_valid = true;
+                val ttg : String = validate_double_grade(grade_id, ttgs.getString(j)) ?: ls.exams.getOrNull(ls.exams.size-1)?.ttg.also { ttg_valid = false; } ?: continue;
                 val commit_tbl = commits.getString(j);
-                val commit = validate_commit(commit_tbl) ?: ls.exams.getOrNull(ls.exams.size-1)?.commit ?: continue;
+                var commit_valid = true;
+                val commit = validate_commit(commit_tbl) ?: ls.exams.getOrNull(ls.exams.size-1)?.commit.also {  commit_valid = false; } ?: continue;
+
+                if(!grade_valid && !commit_valid && !ttg_valid)
+                    continue;
 
                 ls.add_exam(
                     focus_progress_exam(
@@ -9433,6 +10893,18 @@ i == EditorInfo.IME_ACTION_DONE ||
 
         bus_stopped.drainPermits();
         bus_stopped.tryAcquire();
+
+        val str = base94.encode(byteArrayOf(0x80.toByte(), 0x74, 0x96.toByte(), 0x32));
+        Log.println(Log.DEBUG, "val : ${str}", "hmm");
+
+        val str2 = base94.encode(byteArrayOf(0x70.toByte(), 0x74, 0x96.toByte(), 0x32));
+        Log.println(Log.DEBUG, "val : ${str2}", "hmm");
+
+        val bin = base94.decode("}bcY<");
+        Log.println(Log.DEBUG, "hm?", "res : ${bin.joinToString()}");
+
+        val bin2 = base94.decode("]zQ09");
+        Log.println(Log.DEBUG, "hm?", "res : ${bin2.joinToString()}");
 
         // PLEASE BE FUCKING FALSE
         nclear_ui.set(false);

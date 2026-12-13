@@ -30,9 +30,11 @@
             app:autoSizeTextType="uniform" />
 
         <FrameLayout
+            android:id="@+id/fl_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_weight="0.5">
+            android:layout_weight="0.5"
+            android:visibility="visible">
 
             <View
                 android:id="@+id/view88"
@@ -40,7 +42,8 @@
                 android:layout_height="match_parent"
                 android:layout_weight="0.7"
                 android:background="?android:colorBackground"
-                android:elevation="0dp" />
+                android:elevation="0dp"
+                android:visibility="gone" />
 
             <View
                 android:id="@+id/view78"
@@ -50,7 +53,8 @@
                 android:background="@drawable/flashcard_draw"
                 android:backgroundTint="#11FFFFFF"
                 android:backgroundTintMode="add"
-                android:elevation="5dp" />
+                android:elevation="5dp"
+                android:visibility="visible" />
 
             <ScrollView
                 android:id="@+id/scv_flashcard"

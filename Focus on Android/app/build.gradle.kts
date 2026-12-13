@@ -1,6 +1,8 @@
+
 plugins {
     alias(libs.plugins.android.application)
     id("com.google.devtools.ksp")
+    id("com.jaredsburrows.license") version "0.9.91"
 }
 
 android {
@@ -34,6 +36,30 @@ android {
     buildFeatures {
         viewBinding = true
     }
+}
+
+licenseReport {
+    generateCsvReport = false
+    generateHtmlReport = false
+    generateJsonReport = false
+    generateJsonFullReport = true
+    generateTextReport = false
+
+    copyHtmlReportToAssets = false
+    copyJsonFullReportToAssets = false
+}
+
+
+
+val copyLicencesAsset = tasks.register<Copy>("copyLicencesAsset") {
+    dependsOn("licenseReleaseReport")
+    from(layout.buildDirectory.file("reports/licenses/licenseReleaseReport.full.json"))
+    into("src/main/assets")
+    rename { "licences.json" }
+}
+
+val main_task = tasks.register("reportLicences") {
+    dependsOn("copyLicencesAsset")
 }
 
 dependencies {
