@@ -184,6 +184,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
+import androidx.room.Transaction
 import androidx.room.concurrent.AtomicBoolean
 import androidx.room.concurrent.AtomicInt
 import androidx.room.migration.Migration
@@ -203,8 +204,10 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.MultiFormatWriter
 import com.google.zxing.integration.android.IntentIntegrator
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -1625,16 +1628,38 @@ class base94
         }
         fun decode(str : String, restricted : Boolean = false) : ByteArray
         {
-            val r = if(restricted) timetable_atlas else ascii_atlas;
-            var sz = BigInteger("${r.length}");
-            var bi = BigInteger("0");
-            for(i in str.length-1 downTo 0 )
+            val alphabet = if(restricted) timetable_atlas else ascii_atlas;
+            if(str.isEmpty()) return byteArrayOf();
+
+            // Decode in 8-character radix-94 chunks. Eight base-94 digits fit
+            // safely in a signed Long, substantially reducing the number of
+            // large BigInteger allocations while preserving the exact format.
+            val radix = BigInteger.valueOf(alphabet.length.toLong());
+            val powers = Array(9) { n -> radix.pow(n) };
+            var value = BigInteger.ZERO;
+            var end = str.length;
+
+            // The established FocusFinder format stores Base94 digits in
+            // little-endian order: the final character is the most significant
+            // digit in the original decode loop. Process chunks from right to
+            // left to preserve that exact ordering.
+            while(end > 0)
             {
-                bi *= sz;
-                bi += BigInteger("${r.indexOf(str[i])}");
+                val count = minOf(8, end);
+                val start = end - count;
+                var chunkValue = 0L;
+                for(j in end - 1 downTo start)
+                {
+                    val digit = alphabet.indexOf(str[j]);
+                    if(digit < 0) throw IllegalArgumentException("Invalid Base94 character")
+                    chunkValue = chunkValue * alphabet.length + digit;
+                }
+                value = value.multiply(powers[count]).add(BigInteger.valueOf(chunkValue));
+                end = start;
             }
-            var ba = bi.toByteArray();
-            return if(ba[0].toInt() == 0x0) ba.drop(1).toByteArray() else ba;
+
+            val bytes = value.toByteArray();
+            return if(bytes.isNotEmpty() && bytes[0].toInt() == 0) bytes.copyOfRange(1, bytes.size) else bytes;
         }
     }
 }
@@ -1847,13 +1872,9 @@ class timetable_day : Parcelable, Serializable
             }
             return;
         }
-        Log.println(Log.DEBUG, "Decoding", "${s}");
         var delta_ba : ByteArray = base94.decode(s.substring(0, 2), true);
-        Log.println(Log.DEBUG, "delta_ba: ", "${delta_ba.size}, ${delta_ba[0]}");
         if(delta_ba.size == 1) delta_ba = byteArrayOf(0).plus(delta_ba);
-        Log.println(Log.DEBUG, "delta_ba#2: ", "${delta_ba.size}, ${delta_ba[0]}");
         var delta = ByteBuffer.wrap(delta_ba).getShort().toInt();
-        Log.println(Log.DEBUG, "delta", delta.toString());
         var list = s.drop(2).split(";");
         var ib = 0;
         for(kvi in 0 until 10)
@@ -1878,7 +1899,6 @@ class timetable_day : Parcelable, Serializable
                 }
                 if(ev[0] == 'd')
                     continue;
-                Log.println(Log.DEBUG, "ev ${kvi} list ${i}", ev);
                 var data = split_terminator(ev);
                 //var data = ev.split("@");
                 if(data.size == 1)
@@ -2640,6 +2660,15 @@ interface week_dao
     suspend fun delete_all_articles();
     @Query("DELETE FROM week_cached WHERE name = :name AND is_main = 0")
     suspend fun delete_of(name : String);
+    /**
+     * Replace a friend's saved timetable as one database operation.
+     * This prevents a delete/insert race from leaving the friend missing.
+     */
+    @Transaction
+    suspend fun replace_friend(friend : week_cached) {
+        delete_of(friend.name);
+        insert_week(friend);
+    }
     @Query("DELETE FROM bus_stop_ids WHERE stop_id = :id")
     suspend fun delete_stop(id : String);
     @Query("DELETE FROM flashcard_deck WHERE deck_name = :deck_name")
@@ -2720,6 +2749,7 @@ class week_repo(private val dao : week_dao)
     suspend fun delete_all_articles() = dao.delete_all_articles();
     suspend fun delete_week(week : week_cached) = dao.delete_week(week);
     suspend fun delete_of(name : String) = dao.delete_of(name);
+    suspend fun replace_friend(friend : week_cached) = dao.replace_friend(friend);
     suspend fun delete_stop(id : String) = dao.delete_stop(id);
     suspend fun delete_deck(deck : String) = dao.delete_deck(deck);
     suspend fun update_bus_filter(new_filter : List<String>, id : String) = dao.update_bus_filter(
@@ -2771,6 +2801,9 @@ class week_view(application: Application) : AndroidViewModel(application)
     }
     fun delete_of(name : String) = viewModelScope.launch {
         caches.delete_of(name);
+    }
+    fun save_friend(friend : week_cached) = viewModelScope.launch {
+        caches.replace_friend(friend);
     }
     fun delete_deck(deck : String) = viewModelScope.launch {
         caches.delete_deck(deck);
@@ -5363,12 +5396,22 @@ class focus_main : AppCompatActivity() {
 
             val cli = nclear_ui.getAndSet(false);
             var tc: week_cached? = null;
-            var t: Boolean =
-                week_caches.filter { it.week_id == week_id }.map {
-                    if (load_cache(it, it.is_main)) {
-                        tc = it; true; } else false;
+            var t = false;
+
+            // Friend timetables are recurring templates, not week-specific
+            // cache entries. Always restore every friend regardless of the
+            // week_id embedded when the share was originally imported.
+            // Only the user's own timetable remains tied to the current week.
+            for (cachedWeek in week_caches) {
+                if (!cachedWeek.is_main) {
+                    load_cache(cachedWeek, false);
+                } else if (cachedWeek.week_id == week_id) {
+                    if (load_cache(cachedWeek, true)) {
+                        tc = cachedWeek;
+                        t = true;
+                    }
                 }
-                    .any { it };
+            }
             if (!t)
                 load_webview();
             else if (tc != null) {
@@ -10274,11 +10317,13 @@ class focus_main : AppCompatActivity() {
     }
     fun cache_friend(friend: timetable_friend)
     {
+        // A saved friend is a weekly template. Persist its display dates
+        // relative to the current week, never the source share's old week.
+        rebase_friend_weekly(friend);
         val cache_save = friend.serialise();
 
         unloaded.set(false);
-        cache_view?.delete_of(friend.person_name);
-        cache_view?.insert(cache_save);
+        cache_view?.save_friend(cache_save);
     }
     fun continue_fcache()
     {
@@ -10368,7 +10413,6 @@ class focus_main : AppCompatActivity() {
             val wid = i / 6;
             val week = week.week_days.day_list[i];
 
-            Log.println(Log.DEBUG, "dbgp friend", "${week.week_day_data}")
 
             friend.days[week.week_day]?.interpret(week.week_day_data);
             val di = create_gregorian();
@@ -10425,13 +10469,23 @@ class focus_main : AppCompatActivity() {
     }
     fun load_friend_week_data(data : String)
     {
+        // Decompression and Base94 conversion are CPU-intensive. Keep them off
+        // the UI thread so opening a share does not freeze the activity.
         init_login();
-        Log.println(Log.DEBUG, "shr", "shared text: ${data}");
+        lifecycleScope.launch {
+            val raw = try {
+                withContext(Dispatchers.Default) { decompress_94(data) }
+            } catch(e : Exception) {
+                Log.e("share", "Unable to decode timetable share", e);
+                do_login();
+                return@launch
+            }
+            load_friend_week_decoded(data, raw);
+        }
+    }
 
-        val raw_str = decompress_94(data);
-
-        Log.println(Log.DEBUG, "shr", "Decompressed: ${raw_str}");
-
+    private fun load_friend_week_decoded(data : String, raw_str : String)
+    {
         try
         {
             var has_progress = false;
@@ -10562,8 +10616,19 @@ class focus_main : AppCompatActivity() {
                 tf.progress.add(p);
 
             cache_friend(tf);
-            friends.add(tf);
-            cur_selced = friends.size-1;
+
+            // Keep the in-memory friend list consistent with the database:
+            // a new share from the same person updates their saved timetable.
+            val existingFriend = friends.indexOfFirst {
+                it.person_name.equals(tf.person_name, ignoreCase = true)
+            }
+            if (existingFriend >= 0) {
+                friends[existingFriend] = tf;
+                cur_selced = existingFriend;
+            } else {
+                friends.add(tf);
+                cur_selced = friends.size - 1;
+            }
 
             ui_timetable();
             load_weather(::ui_timetable_exits);
@@ -10609,12 +10674,19 @@ class focus_main : AppCompatActivity() {
     }
     fun load_friend_week(intent : Intent)
     {
-        val url = intent.data;
-        Log.println(Log.DEBUG, "tagg", "url: $url");
-        val ois = contentResolver.openInputStream(url!!);
-        val data = ois!!.bufferedReader().readText();
-        ois.close();
-        load_friend_week_data(data);
+        val url = intent.data ?: return;
+        lifecycleScope.launch {
+            try {
+                val data = withContext(Dispatchers.IO) {
+                    contentResolver.openInputStream(url)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                        ?: throw IllegalStateException("Unable to open shared timetable")
+                }
+                load_friend_week_data(data);
+            } catch(e : Exception) {
+                Log.e("share", "Unable to read timetable share", e);
+                Toast.makeText(this@focus_main, "Unable to open this timetable share", Toast.LENGTH_LONG).show();
+            }
+        }
     }
     fun load_cache(week: week_cached?, is_main : Boolean) : Boolean
     {

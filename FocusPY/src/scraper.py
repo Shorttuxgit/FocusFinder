@@ -26,6 +26,7 @@ import os
 from datetime import date, datetime, timedelta
 
 from FocusPY.src.constants import BASE_URL, SESSION_FILE, CACHE_FILE
+from FocusPY.src.grades import clean_courses
 
 # How many weeks of timetable to download, and how many times to retry a login
 TOTAL_WEEKS = 5
@@ -81,7 +82,8 @@ def load_cached_timetable(need_progress=False):
     return (
         data.get("events", []),
         data.get("student_name", "Student"),
-        data.get("progress", []),
+        # Also cleans caches saved before ghost assessments were filtered out
+        clean_courses(data["progress"]),
     )
 
 
@@ -173,20 +175,13 @@ def fetch_progress(page, base_url, logger_fn):
         logger_fn(f"[!] Could not read the progress page: {error}")
         return []
 
-    courses = []
-    for course in raw_courses:
-        # Every column that has a grade (or target) recorded, oldest first.
-        # Each new grade Focus adds becomes another column in the table.
-        history = [
-            {key: column[key] for key in ("period", "label", "grade", "ttg", "commit")}
-            for column in course["columns"]
-            if column["grade"] or column["ttg"]
-        ]
-        if not history:
-            continue
-
-        # The home page shows the most recent column; the Progress view uses all of them
-        courses.append({"title": course["title"], **history[-1], "history": history})
+    # Each new grade Focus adds becomes another column in the table (oldest first).
+    # The home page shows the most recent real one; the Progress view uses all of them.
+    courses = clean_courses(
+        {"title": course["title"], "history": course["columns"]}
+        for course in raw_courses
+        if course["columns"]
+    )
 
     logger_fn(f"[+] Loaded grades for {len(courses)} course(s).")
     return courses

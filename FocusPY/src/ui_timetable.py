@@ -15,9 +15,10 @@ from FocusPY.src.constants import (
     ACCENT_HOVER, FG_GREEN, DANGER, ZEBRA_ROW, OVERLAY_BG, STUDY_ROW,
 )
 from FocusPY.src.config_manager import load_config, write_to_config, get_config_error
-from FocusPY.src.friend_manager import export_friend_file, import_friend_file, load_friends, delete_friend
+from FocusPY.src.friend_manager import encode_timetable_string, import_friend_file, load_friends, delete_friend, get_dialog_start_directory
 from FocusPY.src.settings import SETTINGS, ACTIONS, SECTION_ORDER
 from FocusPY.src.ui_licenses import show_licenses
+from FocusPY.src.ui_share import show_share
 from FocusPY.src.ui_common import make_button, make_dropdown, fit_text
 from FocusPY.src.ui_grades import GradesPanel
 from FocusPY.src.ui_progress import ProgressView
@@ -344,6 +345,7 @@ class TimetableWidget:
             fg_color=BG_SURFACE, button_color=BG_HOVER, button_hover_color=BUTTON_HOVER
         )
         self._scrollbar_packed = False
+        self._scrollbar_job = None
         self.tree.configure(yscrollcommand=self.on_tree_scroll)
 
         self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(12, 0), pady=10)
@@ -494,22 +496,51 @@ class TimetableWidget:
 
         self.compute_current_item()
         self.position_outline()
+        self.queue_scrollbar_check()
 
     def on_tree_scroll(self, first, last):
-        # Forwards to the real scrollbar, which is only shown while there is
-        # more content than fits on screen
+        # Move the scrollbar's handle, then check whether it should be showing
         self.scrollbar.set(first, last)
+        self.queue_scrollbar_check()
 
-        needed = float(first) > 0.0 or float(last) < 1.0
+        # Scrolling moves every row, including whichever one is outlined
+        self.position_outline()
+
+    def queue_scrollbar_check(self):
+        # Wait a moment so the table has finished laying out, and only check once
+        if self._scrollbar_job is None:
+            self._scrollbar_job = self.root.after(30, self.update_scrollbar)
+
+    def update_scrollbar(self):
+        """Show the scrollbar only if the rows are taller than the table.
+
+        This measures the table itself. The first/last values Tk passes to
+        on_tree_scroll can be out of date (seen on Windows), which left the
+        scrollbar stuck on screen.
+        """
+        self._scrollbar_job = None
+        items = self.tree.get_children()
+        needed = False
+
+        if items:
+            # Any row on screen gives the heading height (when it is the top
+            # row) and the real row height, whatever the display scaling is
+            box = next((b for b in map(self.tree.bbox, items) if b), None)
+            if box is None:
+                return      # not drawn yet; the next resize or scroll checks again
+            _, top, _, row_height = box
+            needed = top + len(items) * row_height > self.tree.winfo_height()
+
+        if not needed:
+            self.tree.yview_moveto(0)
+
         if needed and not self._scrollbar_packed:
-            self.scrollbar.pack(side=tk.RIGHT, fill=tk.Y, padx=(4, 8), pady=10)
+            # "before" gives the scrollbar its space ahead of the table
+            self.scrollbar.pack(side=tk.RIGHT, fill=tk.Y, padx=(4, 8), pady=10, before=self.tree)
             self._scrollbar_packed = True
         elif not needed and self._scrollbar_packed:
             self.scrollbar.pack_forget()
             self._scrollbar_packed = False
-
-        # Scrolling moves every row, including whichever one is outlined
-        self.position_outline()
 
     def clear_outline(self):
         for frame in self._outline_frames:
@@ -594,12 +625,6 @@ class TimetableWidget:
         self._refit_job = None
         self._col_widths = None
         self.render_rows()
-
-        # Resizing taller or shorter can change whether the table needs to
-        # scroll at all, even though nothing was actually scrolled, so the
-        # scrollbar's own visibility is re-checked here against the table's
-        # current view rather than waiting for a scroll that may never come.
-        self.on_tree_scroll(*self.tree.yview())
 
     def on_row_double_click(self, event):
         # Full details for a lesson, in case any text was shortened to fit
@@ -1138,20 +1163,21 @@ class TimetableWidget:
     # Friends actions
     # ------------------------------------------------------------------
 
-    def export_my_timetable_file(self):
-        # Export the current user's timetable as an Android-compatible file
+    def share_my_timetable(self):
+        # Show the current user's timetable as a QR code, with the option to save it
         try:
-            output_file = export_friend_file(self.my_name, self.my_events)
+            share_string = encode_timetable_string(self.my_name, self.my_events)
         except Exception as error:
-            self.show_message("Export failed", f"Could not save your timetable:\n{error}", is_error=True)
+            self.show_message("Share failed", f"Could not share your timetable:\n{error}", is_error=True)
             return
-        self.show_message("Timetable exported", f"Your timetable was saved to:\n{output_file}")
+        show_share(self, share_string)
 
     def open_add_friend_dialog(self):
         # Native file picker to import an Android-compatible friend timetable
         file_path = filedialog.askopenfilename(
             parent=self.root,
             title="Import Friend Timetable",
+            initialdir=get_dialog_start_directory(),
             filetypes=[
                 ("FocusFinder timetable files", "*.fff"),
                 ("All files", "*.*")

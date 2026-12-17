@@ -87,7 +87,7 @@ SETTINGS = (
 # --------------------------------------------------
 
 ACTIONS = (
-    Action("export", "Export my timetable", "Friends", "export_my_timetable_file", requires="friends_system"),
+    Action("export", "Share my timetable", "Friends", "share_my_timetable", requires="friends_system"),
     Action("import", "Import friend timetable", "Friends", "open_add_friend_dialog", requires="friends_system"),
     Action("licenses", "Licences", "About", "open_licenses"),
 )

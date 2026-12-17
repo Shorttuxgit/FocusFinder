@@ -223,15 +223,15 @@ def get_desktop_directory():
     return home / "Desktop"
 
 
-def export_friend_file(student_name, events, reference_date=None):
-    # Writes friend.fff to the Desktop and returns its path
-    share_string = encode_timetable_string(student_name, events, reference_date)
+def get_dialog_start_directory():
+    # Where the open / save dialogs start: the Desktop, or home if there isn't one
     desktop = get_desktop_directory()
-    desktop.mkdir(parents=True, exist_ok=True)
+    return str(desktop if desktop.is_dir() else Path.home())
 
-    output_file = desktop / "friend.fff"
-    output_file.write_text(share_string, encoding="utf-8", newline="")
-    return output_file
+
+def save_friend_file(share_string, file_path):
+    # Writes a share code to the .fff file the person chose
+    Path(file_path).write_text(share_string, encoding="utf-8", newline="")
 
 
 def import_friend_file(file_path):

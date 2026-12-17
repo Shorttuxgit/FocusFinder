@@ -46,7 +46,7 @@ SOURCE_MAIN = SOURCE_DIR / "main.py"
 SOURCE_SRC = SOURCE_DIR / "src"
 
 # Installed when there is no requirements.txt
-REQUIRED_PACKAGES = ["customtkinter", "playwright"]
+REQUIRED_PACKAGES = ["customtkinter", "playwright", "qrcode"]
 
 # Files, file types and folders treated as saved user data
 USER_DATA_FILES = {"session.json", "timetable_cache.json", "friends_cache.json", "config.json"}

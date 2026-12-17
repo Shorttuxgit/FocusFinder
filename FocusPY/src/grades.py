@@ -27,6 +27,41 @@ TOP_GRADE_RULES = (
 )
 
 
+# What Focus puts in a cell that has no real data
+EMPTY_VALUES = {"", "N/A", "NA", "-", "–", "—"}
+
+POINT_KEYS = ("period", "label", "grade", "ttg", "commit")
+
+
+def clean_value(value):
+    # "N/A" and friends count as nothing at all
+    value = (value or "").strip()
+    return "" if value.upper() in EMPTY_VALUES else value
+
+
+def clean_courses(courses):
+    """Remove "ghost" assessments: columns Focus shows with no data in them.
+
+    The latest real assessment becomes the course's current values, and a
+    course with no real data at all is left out.
+    """
+    cleaned = []
+    for course in courses:
+        points = [
+            {key: clean_value(point.get(key)) for key in POINT_KEYS}
+            for point in course_history(course)
+        ]
+
+        # A real assessment has a grade or a commitment. A target on its own only
+        # counts when there is nothing else (e.g. before the first assessment).
+        history = ([p for p in points if p["grade"] or p["commit"]]
+                   or [p for p in points if p["ttg"]])
+        if history:
+            cleaned.append({"title": course.get("title", "Course"), **history[-1], "history": history})
+
+    return cleaned
+
+
 def scale_hint(title):
     # Course titles usually say which grading ladder applies (None = no clue)
     text = (title or "").lower()
