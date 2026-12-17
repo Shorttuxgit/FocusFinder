@@ -1,0 +1,11 @@
+FocusFinder is licensed under the GNU General Public License version 3
+(see LICENSE).
+
+Third-party work
+----------------
+Focus On Android and FocusFinder for Android (same repository)
+Copyright (C) 2026 mipusinit
+Licence:  GNU General Public License version 3 or later (see LICENSE)
+Used for: the API system (src/scraper.py) and the share-code format
+          (src/android_share.py)
+Changes:  adapted to Python for FocusFinder, 2026

@@ -79,7 +79,7 @@
                 android:layout_height="52dp"
                 android:orientation="horizontal">
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/abutton2"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
@@ -89,7 +89,7 @@
                     android:maxLines="1"
                     android:paddingLeft="2dp"
                     android:paddingRight="2dp"
-                    android:text="＜＜ Previous Day"
+                    android:text="&lt;&lt;"
                     android:textColor="@color/white"
                     android:textSize="10dp"
                     app:autoSizeMaxTextSize="120dp"
@@ -97,7 +97,7 @@
                     app:autoSizeStepGranularity="1dp"
                     app:autoSizeTextType="uniform" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/abutton3"
                     android:layout_width="64dp"
                     android:layout_height="match_parent"
@@ -116,7 +116,7 @@
                     app:autoSizeStepGranularity="1dp"
                     app:autoSizeTextType="uniform" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/abutton"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
@@ -126,7 +126,7 @@
                     android:maxLines="1"
                     android:paddingLeft="2dp"
                     android:paddingRight="2dp"
-                    android:text="Next Day  ＞＞"
+                    android:text="&gt;&gt;"
                     android:textColor="@color/white"
                     android:textSize="10dp"
                     app:autoSizeMaxTextSize="120dp"
@@ -134,7 +134,7 @@
                     app:autoSizeStepGranularity="1dp"
                     app:autoSizeTextType="uniform" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/ainfo"
                     android:layout_width="50dp"
                     android:layout_height="match_parent"
@@ -149,7 +149,7 @@
                     app:iconTint="@color/ic_launcher_background"
                     app:iconTintMode="multiply" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/ashare2"
                     android:layout_width="50dp"
                     android:layout_height="match_parent"
@@ -1218,7 +1218,7 @@
                 android:popupBackground="@drawable/spinner_popup"
                 android:spinnerMode="dropdown" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/share7"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -1242,7 +1242,7 @@
                 app:iconTint="@color/ic_launcher_background"
                 app:iconTintMode="multiply" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/share8"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -1267,7 +1267,7 @@
                 app:iconTint="@color/ic_launcher_background"
                 app:iconTintMode="multiply" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/share10"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"

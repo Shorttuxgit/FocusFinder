@@ -1,29 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
+    <color name="purple_200">#FFB9C4FF</color>
+    <color name="purple_500">#FF5969C8</color>
+    <color name="purple_700">#FF39499F</color>
+    <color name="teal_200">#FFB8C7FF</color>
+    <color name="teal_700">#FF4356A8</color>
+    <color name="black">#FF171B24</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="separator">#FF000000</color>
-    <color name="highlight">#FF6B6B29</color>
-    <color name="mprimary_70">#FF98AADC</color>
-    <color name="mneutral_60">#FF909095</color>
-    <color name="mneutral_v40">#FF5C5E67</color>
-    <color name="mprimary_10">#FF021943</color>
-    <color name="mtertiary_10">#FF241338</color>
-    <color name="mtertiary_70">#FFB9A2D0</color>
+    <color name="separator">#FFDDE2EA</color>
+    <color name="highlight">#FF5266C9</color>
+    <color name="mprimary_70">#FF5969C8</color>
+    <color name="mneutral_60">#FF747D91</color>
+    <color name="mneutral_v40">#FF596274</color>
+    <color name="mprimary_10">#FFE8ECFF</color>
+    <color name="mtertiary_10">#FFF0EAF8</color>
+    <color name="mtertiary_70">#FF76628E</color>
     <color name="light_blue_50">#FFE1F5FE</color>
     <color name="light_blue_200">#FF81D4FA</color>
     <color name="light_blue_600">#FF039BE5</color>
     <color name="light_blue_900">#FF01579B</color>
-    <color name="table_top">#22000000</color>
-
+    <color name="table_top">#16000000</color>
     <color name="colour_1">#FFFF0020</color>
     <color name="colour_2">#FFFF6028</color>
     <color name="colour_3">#FFFFC12F</color>
     <color name="colour_4">#FF99CC00</color>
     <color name="colour_5">#FF669900</color>
+    <color name="appbar_surface">#FFE9EDF5</color>
+    <color name="accent">#FF5969C8</color>
+    <color name="app_background">#FFF5F6FA</color>
+    <color name="card_surface">#FFFFFFFF</color>
+    <color name="control_surface">#FFEEF1F7</color>
+    <color name="surface_outline">#FFDCE2EC</color>
+    <color name="text_primary">#FF202633</color>
+    <color name="text_secondary">#FF657084</color>
+    <color name="accent_soft">#FFE8ECFF</color>
+    <color name="timetable_free_bg">#FFE8ECFF</color>
+    <color name="timetable_exam_bg">#FFF0EAF8</color>
 </resources>

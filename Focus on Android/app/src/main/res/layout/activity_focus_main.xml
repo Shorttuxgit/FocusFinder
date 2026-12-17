@@ -1,754 +1,81 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".focus_main">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="0.12"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/view7"
-                    android:layout_width="match_parent"
-                    android:layout_height="33dp"
-                    android:gravity="center"
-                    android:maxLines="1"
-                    android:text="@string/current_date"
-                    android:textAlignment="center"
-                    android:textColor="?attr/p_material_primary_70"
-                    android:textSize="24dp"
-                    android:textStyle="bold"
-                    app:autoSizeMaxTextSize="120dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <TextView
-                    android:id="@+id/weahter"
-                    android:layout_width="match_parent"
-                    android:layout_height="26dp"
-                    android:layout_gravity="center"
-                    android:gravity="center"
-                    android:maxLines="1"
-                    android:text="@string/current_date"
-                    android:textAlignment="center"
-                    android:textColor="?attr/p_material_primary_70"
-                    android:textSize="19dp"
-                    android:textStyle="bold"
-                    app:autoSizeMaxTextSize="120dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <TextView
-                    android:id="@+id/person"
-                    android:layout_width="match_parent"
-                    android:layout_height="33dp"
-                    android:layout_gravity="center"
-                    android:gravity="center"
-                    android:maxLines="1"
-                    android:text="@string/current_date"
-                    android:textAlignment="center"
-                    android:textColor="?attr/p_material_primary_70"
-                    android:textSize="24dp"
-                    android:textStyle="bold"
-                    app:autoSizeMaxTextSize="120dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/wther"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="0.8"
-                android:orientation="vertical">
-
-                <ImageView
-                    android:id="@+id/imageView"
-                    android:layout_width="48dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="0.2"
-                    app:srcCompat="@mipmap/ic_launcher" />
-
-                <Spinner
-                    android:id="@+id/spinner"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="0.2"
-                    android:spinnerMode="dialog" />
-            </LinearLayout>
-
+<?xml version='1.0' encoding='utf-8'?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:ns0="http://schemas.android.com/apk/res/android" xmlns:ns1="http://schemas.android.com/tools" xmlns:ns2="http://schemas.android.com/apk/res-auto" ns0:id="@+id/main" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns1:context=".focus_main" ns0:background="@color/app_background">
+    <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:orientation="vertical" ns2:layout_constraintBottom_toBottomOf="parent" ns2:layout_constraintEnd_toEndOf="parent" ns2:layout_constraintStart_toStartOf="parent" ns2:layout_constraintTop_toTopOf="parent" ns0:background="@color/app_background" ns0:paddingLeft="10dp" ns0:paddingRight="10dp" ns0:paddingTop="8dp" ns0:paddingBottom="8dp">
+        <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="52dp" ns0:orientation="horizontal" ns0:layout_marginTop="4dp" ns0:layout_marginBottom="6dp">
+            <Spinner ns0:id="@+id/spinner" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_gravity="center" ns0:spinnerMode="dialog" style="@style/Widget.FocusFinder.PersonSpinner" />
+            <TextView ns0:id="@+id/view7" ns0:layout_width="1dp" ns0:layout_height="1dp" ns0:visibility="gone" />
+            <TextView ns0:id="@+id/person" ns0:layout_width="1dp" ns0:layout_height="1dp" ns0:visibility="gone" />
+            <TextView ns0:id="@+id/weahter" ns0:layout_width="1dp" ns0:layout_height="1dp" ns0:visibility="gone" />
         </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/button2"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:layout_weight="0.6"
-                android:backgroundTint="?attr/p_material_neutral_v40"
-                android:maxLines="1"
-                android:paddingLeft="2dp"
-                android:paddingRight="2dp"
-                android:text="＜＜ Previous Day"
-                android:textColor="@color/white"
-                android:textSize="10dp"
-                app:autoSizeMaxTextSize="120dp"
-                app:autoSizeMinTextSize="1dp"
-                app:autoSizeStepGranularity="1dp"
-                app:autoSizeTextType="uniform" />
-
-            <Button
-                android:id="@+id/button3"
-                android:layout_width="64dp"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:layout_marginLeft="5dp"
-                android:layout_marginRight="5dp"
-                android:backgroundTint="?attr/p_material_neutral_60"
-                android:maxLines="1"
-                android:paddingLeft="8dp"
-                android:paddingRight="8dp"
-                android:text="Today"
-                android:textColor="@color/white"
-                android:textSize="10dp"
-                app:autoSizeMaxTextSize="120dp"
-                app:autoSizeMinTextSize="1dp"
-                app:autoSizeStepGranularity="1dp"
-                app:autoSizeTextType="uniform" />
-
-            <Button
-                android:id="@+id/button"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:layout_weight="0.6"
-                android:backgroundTint="?attr/p_material_neutral_v40"
-                android:maxLines="1"
-                android:paddingLeft="2dp"
-                android:paddingRight="2dp"
-                android:text="Next Day  ＞＞"
-                android:textColor="@color/white"
-                android:textSize="10dp"
-                app:autoSizeMaxTextSize="120dp"
-                app:autoSizeMinTextSize="1dp"
-                app:autoSizeStepGranularity="1dp"
-                app:autoSizeTextType="uniform" />
-
-            <Button
-                android:id="@+id/share"
-                android:layout_width="64dp"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="5dp"
-                android:layout_marginRight="5dp"
-                android:backgroundTint="?attr/p_material_neutral_60"
-                android:drawableLeft="@android:drawable/ic_menu_share"
-                android:maxLines="1"
-                android:paddingLeft="16dp"
-                android:paddingRight="0dp"
-                android:textColor="@color/white"
-                android:textSize="10dp"
-                app:iconPadding="0dp"
-                app:iconTint="@color/ic_launcher_background"
-                app:iconTintMode="multiply" />
-
-            <Button
-                android:id="@+id/share2"
-                android:layout_width="50dp"
-                android:layout_height="match_parent"
-                android:backgroundTint="?attr/p_material_neutral_60"
-                android:maxLines="1"
-                android:paddingLeft="0dp"
-                android:paddingRight="0dp"
-                android:textColor="@color/white"
-                android:textSize="10dp"
-                app:icon="@android:drawable/ic_menu_preferences"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:iconTint="@color/ic_launcher_background"
-                app:iconTintMode="multiply" />
-
+        <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="52dp" ns0:orientation="horizontal" ns0:paddingLeft="2dp" ns0:paddingRight="2dp" ns0:layout_marginTop="8dp" ns0:layout_marginBottom="8dp">
+            <com.google.android.material.button.MaterialButton ns0:id="@+id/button2" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_gravity="center" ns0:layout_weight="0.6" ns0:backgroundTint="?attr/p_material_neutral_v40" ns0:maxLines="1" ns0:paddingLeft="2dp" ns0:paddingRight="2dp" ns0:text="&lt;&lt;" ns0:textColor="@color/white" ns0:textSize="12sp" ns2:autoSizeMaxTextSize="120dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" ns0:textAllCaps="false" ns0:layout_marginLeft="3dp" ns0:layout_marginRight="3dp" />
+            <com.google.android.material.button.MaterialButton ns0:id="@+id/button3" ns0:layout_width="64dp" ns0:layout_height="match_parent" ns0:layout_gravity="center" ns0:layout_marginLeft="3dp" ns0:layout_marginRight="3dp" ns0:backgroundTint="?attr/p_material_neutral_60" ns0:maxLines="1" ns0:paddingLeft="8dp" ns0:paddingRight="8dp" ns0:text="Today" ns0:textColor="@color/white" ns0:textSize="12sp" ns2:autoSizeMaxTextSize="120dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" ns0:textAllCaps="false" />
+            <com.google.android.material.button.MaterialButton ns0:id="@+id/button" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_gravity="center" ns0:layout_weight="0.6" ns0:backgroundTint="?attr/p_material_neutral_v40" ns0:maxLines="1" ns0:paddingLeft="2dp" ns0:paddingRight="2dp" ns0:text="&gt;&gt;" ns0:textColor="@color/white" ns0:textSize="12sp" ns2:autoSizeMaxTextSize="120dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" ns0:textAllCaps="false" ns0:layout_marginLeft="3dp" ns0:layout_marginRight="3dp" />
+            <com.google.android.material.button.MaterialButton ns0:id="@+id/share" ns0:layout_width="64dp" ns0:layout_height="match_parent" ns0:layout_marginLeft="3dp" ns0:layout_marginRight="3dp" ns0:backgroundTint="?attr/p_material_neutral_60" ns0:drawableLeft="@android:drawable/ic_menu_share" ns0:maxLines="1" ns0:paddingLeft="16dp" ns0:paddingRight="0dp" ns0:textColor="@color/white" ns0:textSize="12sp" ns2:iconPadding="0dp" ns2:iconTint="@color/ic_launcher_background" ns2:iconTintMode="multiply" ns0:textAllCaps="false" />
+            <com.google.android.material.button.MaterialButton ns0:id="@+id/share2" ns0:layout_width="50dp" ns0:layout_height="match_parent" ns0:backgroundTint="?attr/p_material_neutral_60" ns0:maxLines="1" ns0:paddingLeft="0dp" ns0:paddingRight="0dp" ns0:textColor="@color/white" ns0:textSize="12sp" ns2:icon="@android:drawable/ic_menu_preferences" ns2:iconGravity="textStart" ns2:iconPadding="0dp" ns2:iconTint="@color/ic_launcher_background" ns2:iconTintMode="multiply" ns0:textAllCaps="false" ns0:layout_marginLeft="3dp" ns0:layout_marginRight="3dp" />
         </LinearLayout>
-
-        <View
-            android:id="@+id/view10"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/separator" />
-
-        <LinearLayout
-            android:id="@+id/ll_timetable"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusableInTouchMode="true"
-            android:focusedByDefault="true"
-            android:orientation="vertical">
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rv_timetable"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:nestedScrollingEnabled="true"
-                android:overScrollMode="never" />
+        <View ns0:id="@+id/view10" ns0:layout_width="match_parent" ns0:layout_height="1dp" ns0:background="@color/separator" ns0:visibility="gone" />
+        <LinearLayout ns0:id="@+id/ll_timetable" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_weight="1" ns0:clickable="true" ns0:focusableInTouchMode="true" ns0:focusedByDefault="true" ns0:orientation="vertical">
+            <androidx.recyclerview.widget.RecyclerView ns0:id="@+id/rv_timetable" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:nestedScrollingEnabled="true" ns0:overScrollMode="never" ns0:paddingLeft="4dp" ns0:paddingRight="4dp" ns0:paddingTop="6dp" ns0:paddingBottom="6dp" ns0:clipToPadding="false" />
         </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/l1"
-            android:layout_width="match_parent"
-            android:layout_height="121dp"
-            android:layout_weight="0.5"
-            android:orientation="horizontal"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="0.5"
-                android:orientation="vertical"
-                android:paddingLeft="0dp">
-
-                <TextView
-                    android:id="@+id/v1time"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="0.2"
-                    android:fontFamily="sans-serif"
-                    android:maxLines="1"
-                    android:paddingLeft="20dp"
-                    android:text="View1"
-                    android:textSize="24dp"
-                    app:autoSizeMaxTextSize="24dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <TextView
-                    android:id="@+id/v1room"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="0.2"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:paddingLeft="20dp"
-                    android:text="View1"
-                    android:textSize="18dp"
-                    app:autoSizeMaxTextSize="14dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <TextView
-                    android:id="@+id/v1staff"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="0.2"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:paddingLeft="20dp"
-                    android:text="View1"
-                    android:textSize="16dp"
-                    app:autoSizeMaxTextSize="14dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
+        <LinearLayout ns0:id="@+id/l1" ns0:layout_width="match_parent" ns0:layout_height="121dp" ns0:layout_weight="0.5" ns0:orientation="horizontal" ns0:visibility="gone">
+            <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_weight="0.5" ns0:orientation="vertical" ns0:paddingLeft="0dp">
+                <TextView ns0:id="@+id/v1time" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginTop="10dp" ns0:layout_weight="0.2" ns0:fontFamily="sans-serif" ns0:maxLines="1" ns0:paddingLeft="20dp" ns0:text="View1" ns0:textSize="24dp" ns2:autoSizeMaxTextSize="24dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
+                <TextView ns0:id="@+id/v1room" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginTop="10dp" ns0:layout_weight="0.2" ns0:gravity="center_vertical" ns0:maxLines="1" ns0:paddingLeft="20dp" ns0:text="View1" ns0:textSize="18dp" ns2:autoSizeMaxTextSize="14dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
+                <TextView ns0:id="@+id/v1staff" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginTop="10dp" ns0:layout_weight="0.2" ns0:gravity="center_vertical" ns0:maxLines="1" ns0:paddingLeft="20dp" ns0:text="View1" ns0:textSize="16dp" ns2:autoSizeMaxTextSize="14dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
             </LinearLayout>
-
-            <View
-                android:id="@+id/view25"
-                android:layout_width="1dp"
-                android:layout_height="match_parent"
-                android:background="@color/separator" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="0.5"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/v1title"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginLeft="25dp"
-                    android:layout_marginTop="0dp"
-                    android:layout_marginRight="10dp"
-                    android:layout_weight="0.1"
-                    android:gravity="center"
-                    android:paddingRight="5dp"
-                    android:text="View1"
-                    android:textAlignment="center"
-                    android:textSize="24dp"
-                    app:autoSizeMaxTextSize="24dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rec1"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_weight="0.2" />
-
+            <View ns0:id="@+id/view25" ns0:layout_width="1dp" ns0:layout_height="match_parent" ns0:background="@color/separator" />
+            <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_weight="0.5" ns0:orientation="vertical">
+                <TextView ns0:id="@+id/v1title" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginLeft="25dp" ns0:layout_marginTop="0dp" ns0:layout_marginRight="10dp" ns0:layout_weight="0.1" ns0:gravity="center" ns0:paddingRight="5dp" ns0:text="View1" ns0:textAlignment="center" ns0:textSize="24dp" ns2:autoSizeMaxTextSize="24dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
+                <androidx.recyclerview.widget.RecyclerView ns0:id="@+id/rec1" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_weight="0.2" />
             </LinearLayout>
-
         </LinearLayout>
-
-        <View
-            android:id="@+id/view11"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/separator"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:id="@+id/l2"
-            android:layout_width="match_parent"
-            android:layout_height="121dp"
-            android:orientation="horizontal"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="0.5"
-                android:orientation="vertical"
-                android:paddingLeft="0dp">
-
-                <TextView
-                    android:id="@+id/v2time"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="0.2"
-                    android:maxLines="1"
-                    android:paddingLeft="20dp"
-                    android:text="View1"
-                    android:textSize="24dp"
-                    app:autoSizeMaxTextSize="24dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <TextView
-                    android:id="@+id/v2room"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="0.2"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:paddingLeft="20dp"
-                    android:text="View1"
-                    android:textSize="18dp"
-                    app:autoSizeMaxTextSize="14dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <TextView
-                    android:id="@+id/v2staff"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="0.2"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:paddingLeft="20dp"
-                    android:text="View1"
-                    android:textSize="16dp"
-                    app:autoSizeMaxTextSize="14dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
+        <View ns0:id="@+id/view11" ns0:layout_width="match_parent" ns0:layout_height="1dp" ns0:background="@color/separator" ns0:visibility="gone" />
+        <LinearLayout ns0:id="@+id/l2" ns0:layout_width="match_parent" ns0:layout_height="121dp" ns0:orientation="horizontal" ns0:visibility="gone">
+            <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_weight="0.5" ns0:orientation="vertical" ns0:paddingLeft="0dp">
+                <TextView ns0:id="@+id/v2time" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginTop="10dp" ns0:layout_weight="0.2" ns0:maxLines="1" ns0:paddingLeft="20dp" ns0:text="View1" ns0:textSize="24dp" ns2:autoSizeMaxTextSize="24dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
+                <TextView ns0:id="@+id/v2room" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginTop="10dp" ns0:layout_weight="0.2" ns0:gravity="center_vertical" ns0:maxLines="1" ns0:paddingLeft="20dp" ns0:text="View1" ns0:textSize="18dp" ns2:autoSizeMaxTextSize="14dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
+                <TextView ns0:id="@+id/v2staff" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginTop="10dp" ns0:layout_weight="0.2" ns0:gravity="center_vertical" ns0:maxLines="1" ns0:paddingLeft="20dp" ns0:text="View1" ns0:textSize="16dp" ns2:autoSizeMaxTextSize="14dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
             </LinearLayout>
-
-            <View
-                android:id="@+id/view26"
-                android:layout_width="1dp"
-                android:layout_height="match_parent"
-                android:background="@color/separator" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="0.5"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/v2title"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginLeft="25dp"
-                    android:layout_marginTop="0dp"
-                    android:layout_marginRight="10dp"
-                    android:layout_weight="0.1"
-                    android:gravity="center"
-                    android:paddingRight="5dp"
-                    android:text="View1"
-                    android:textAlignment="center"
-                    android:textSize="24dp"
-                    app:autoSizeMaxTextSize="24dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rec2"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_weight="0.2" />
+            <View ns0:id="@+id/view26" ns0:layout_width="1dp" ns0:layout_height="match_parent" ns0:background="@color/separator" />
+            <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_weight="0.5" ns0:orientation="vertical">
+                <TextView ns0:id="@+id/v2title" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginLeft="25dp" ns0:layout_marginTop="0dp" ns0:layout_marginRight="10dp" ns0:layout_weight="0.1" ns0:gravity="center" ns0:paddingRight="5dp" ns0:text="View1" ns0:textAlignment="center" ns0:textSize="24dp" ns2:autoSizeMaxTextSize="24dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
+                <androidx.recyclerview.widget.RecyclerView ns0:id="@+id/rec2" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_weight="0.2" />
             </LinearLayout>
-
         </LinearLayout>
-
-        <View
-            android:id="@+id/view12"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/separator"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:id="@+id/l3"
-            android:layout_width="match_parent"
-            android:layout_height="121dp"
-            android:orientation="horizontal"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="0.5"
-                android:orientation="vertical"
-                android:paddingLeft="0dp">
-
-                <TextView
-                    android:id="@+id/v3time"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="0.2"
-                    android:maxLines="1"
-                    android:paddingLeft="20dp"
-                    android:text="View1"
-                    android:textSize="24dp"
-                    app:autoSizeMaxTextSize="24dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <TextView
-                    android:id="@+id/v3room"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="0.2"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:paddingLeft="20dp"
-                    android:text="View1"
-                    android:textSize="18dp"
-                    app:autoSizeMaxTextSize="14dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <TextView
-                    android:id="@+id/v3staff"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="0.2"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:paddingLeft="20dp"
-                    android:text="View1"
-                    android:textSize="16dp"
-                    app:autoSizeMaxTextSize="14dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
+        <View ns0:id="@+id/view12" ns0:layout_width="match_parent" ns0:layout_height="1dp" ns0:background="@color/separator" ns0:visibility="gone" />
+        <LinearLayout ns0:id="@+id/l3" ns0:layout_width="match_parent" ns0:layout_height="121dp" ns0:orientation="horizontal" ns0:visibility="gone">
+            <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_weight="0.5" ns0:orientation="vertical" ns0:paddingLeft="0dp">
+                <TextView ns0:id="@+id/v3time" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginTop="10dp" ns0:layout_weight="0.2" ns0:maxLines="1" ns0:paddingLeft="20dp" ns0:text="View1" ns0:textSize="24dp" ns2:autoSizeMaxTextSize="24dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
+                <TextView ns0:id="@+id/v3room" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginTop="10dp" ns0:layout_weight="0.2" ns0:gravity="center_vertical" ns0:maxLines="1" ns0:paddingLeft="20dp" ns0:text="View1" ns0:textSize="18dp" ns2:autoSizeMaxTextSize="14dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
+                <TextView ns0:id="@+id/v3staff" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginTop="10dp" ns0:layout_weight="0.2" ns0:gravity="center_vertical" ns0:maxLines="1" ns0:paddingLeft="20dp" ns0:text="View1" ns0:textSize="16dp" ns2:autoSizeMaxTextSize="14dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
             </LinearLayout>
-
-            <View
-                android:id="@+id/view27"
-                android:layout_width="1dp"
-                android:layout_height="match_parent"
-                android:background="@color/separator" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="0.5"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/v3title"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginLeft="25dp"
-                    android:layout_marginTop="0dp"
-                    android:layout_marginRight="10dp"
-                    android:layout_weight="0.1"
-                    android:gravity="center"
-                    android:paddingRight="5dp"
-                    android:text="View1"
-                    android:textAlignment="center"
-                    android:textSize="24dp"
-                    app:autoSizeMaxTextSize="24dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rec3"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_weight="0.2" />
+            <View ns0:id="@+id/view27" ns0:layout_width="1dp" ns0:layout_height="match_parent" ns0:background="@color/separator" />
+            <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_weight="0.5" ns0:orientation="vertical">
+                <TextView ns0:id="@+id/v3title" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginLeft="25dp" ns0:layout_marginTop="0dp" ns0:layout_marginRight="10dp" ns0:layout_weight="0.1" ns0:gravity="center" ns0:paddingRight="5dp" ns0:text="View1" ns0:textAlignment="center" ns0:textSize="24dp" ns2:autoSizeMaxTextSize="24dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
+                <androidx.recyclerview.widget.RecyclerView ns0:id="@+id/rec3" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_weight="0.2" />
             </LinearLayout>
-
         </LinearLayout>
-
-        <View
-            android:id="@+id/view13"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/separator"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:id="@+id/l4"
-            android:layout_width="match_parent"
-            android:layout_height="121dp"
-            android:orientation="horizontal"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="0.5"
-                android:orientation="vertical"
-                android:paddingLeft="0dp">
-
-                <TextView
-                    android:id="@+id/v4time"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="0.2"
-                    android:maxLines="1"
-                    android:paddingLeft="20dp"
-                    android:text="View1"
-                    android:textSize="24dp"
-                    app:autoSizeMaxTextSize="24dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <TextView
-                    android:id="@+id/v4room"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="0.2"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:paddingLeft="20dp"
-                    android:text="View1"
-                    android:textSize="18dp"
-                    app:autoSizeMaxTextSize="14dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <TextView
-                    android:id="@+id/v4staff"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="0.2"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:paddingLeft="20dp"
-                    android:text="View1"
-                    android:textSize="16dp"
-                    app:autoSizeMaxTextSize="14dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
+        <View ns0:id="@+id/view13" ns0:layout_width="match_parent" ns0:layout_height="1dp" ns0:background="@color/separator" ns0:visibility="gone" />
+        <LinearLayout ns0:id="@+id/l4" ns0:layout_width="match_parent" ns0:layout_height="121dp" ns0:orientation="horizontal" ns0:visibility="gone">
+            <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_weight="0.5" ns0:orientation="vertical" ns0:paddingLeft="0dp">
+                <TextView ns0:id="@+id/v4time" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginTop="10dp" ns0:layout_weight="0.2" ns0:maxLines="1" ns0:paddingLeft="20dp" ns0:text="View1" ns0:textSize="24dp" ns2:autoSizeMaxTextSize="24dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
+                <TextView ns0:id="@+id/v4room" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginTop="10dp" ns0:layout_weight="0.2" ns0:gravity="center_vertical" ns0:maxLines="1" ns0:paddingLeft="20dp" ns0:text="View1" ns0:textSize="18dp" ns2:autoSizeMaxTextSize="14dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
+                <TextView ns0:id="@+id/v4staff" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginTop="10dp" ns0:layout_weight="0.2" ns0:gravity="center_vertical" ns0:maxLines="1" ns0:paddingLeft="20dp" ns0:text="View1" ns0:textSize="16dp" ns2:autoSizeMaxTextSize="14dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
             </LinearLayout>
-
-            <View
-                android:id="@+id/view28"
-                android:layout_width="1dp"
-                android:layout_height="match_parent"
-                android:background="@color/separator" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="0.5"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/v4title"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginLeft="25dp"
-                    android:layout_marginTop="0dp"
-                    android:layout_marginRight="10dp"
-                    android:layout_weight="0.1"
-                    android:gravity="center"
-                    android:paddingRight="5dp"
-                    android:text="View1"
-                    android:textAlignment="center"
-                    android:textSize="24dp"
-                    app:autoSizeMaxTextSize="24dp"
-                    app:autoSizeMinTextSize="1dp"
-                    app:autoSizeStepGranularity="1dp"
-                    app:autoSizeTextType="uniform" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rec4"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_weight="0.2">
+            <View ns0:id="@+id/view28" ns0:layout_width="1dp" ns0:layout_height="match_parent" ns0:background="@color/separator" />
+            <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_weight="0.5" ns0:orientation="vertical">
+                <TextView ns0:id="@+id/v4title" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_marginLeft="25dp" ns0:layout_marginTop="0dp" ns0:layout_marginRight="10dp" ns0:layout_weight="0.1" ns0:gravity="center" ns0:paddingRight="5dp" ns0:text="View1" ns0:textAlignment="center" ns0:textSize="24dp" ns2:autoSizeMaxTextSize="24dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" />
+                <androidx.recyclerview.widget.RecyclerView ns0:id="@+id/rec4" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_weight="0.2">
 
                 </androidx.recyclerview.widget.RecyclerView>
             </LinearLayout>
-
         </LinearLayout>
-
-        <View
-            android:id="@+id/view14"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/separator"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:orientation="horizontal">
-
-            <androidx.appcompat.widget.AppCompatSpinner
-                android:id="@+id/spinner4"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/spinner_button"
-                android:popupBackground="@drawable/spinner_popup"
-                android:spinnerMode="dropdown" />
-
-            <Button
-                android:id="@+id/share5"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:layout_weight="0.5"
-                android:backgroundTint="?attr/p_material_neutral_60"
-                android:capitalize="none"
-                android:maxLines="1"
-                android:paddingLeft="2dp"
-                android:paddingRight="2dp"
-                android:text="Timetable"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="20dp"
-                android:visibility="gone"
-                app:autoSizeMaxTextSize="120dp"
-                app:autoSizeMinTextSize="1dp"
-                app:autoSizeStepGranularity="1dp"
-                app:autoSizeTextType="uniform"
-                app:iconPadding="0dp"
-                app:iconTint="@color/ic_launcher_background"
-                app:iconTintMode="multiply" />
-
-            <Button
-                android:id="@+id/share6"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:layout_marginLeft="5dp"
-                android:layout_weight="0.5"
-                android:backgroundTint="?attr/p_material_neutral_60"
-                android:capitalize="none"
-                android:maxLines="1"
-                android:paddingLeft="2dp"
-                android:paddingRight="2dp"
-                android:text="Forecast"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="20dp"
-                android:visibility="gone"
-                app:autoSizeMaxTextSize="120dp"
-                app:autoSizeMinTextSize="1dp"
-                app:autoSizeStepGranularity="1dp"
-                app:autoSizeTextType="uniform"
-                app:iconPadding="0dp"
-                app:iconTint="@color/ic_launcher_background"
-                app:iconTintMode="multiply" />
-
-            <Button
-                android:id="@+id/share9"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:layout_marginLeft="5dp"
-                android:layout_weight="0.5"
-                android:backgroundTint="?attr/p_material_neutral_60"
-                android:capitalize="none"
-                android:maxLines="1"
-                android:paddingLeft="2dp"
-                android:paddingRight="2dp"
-                android:text="Transit"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="20dp"
-                android:visibility="gone"
-                app:autoSizeMaxTextSize="120dp"
-                app:autoSizeMinTextSize="1dp"
-                app:autoSizeStepGranularity="1dp"
-                app:autoSizeTextType="uniform"
-                app:iconPadding="0dp"
-                app:iconTint="@color/ic_launcher_background"
-                app:iconTintMode="multiply" />
-
+        <View ns0:id="@+id/view14" ns0:layout_width="match_parent" ns0:layout_height="1dp" ns0:background="@color/separator" ns0:visibility="gone" />
+        <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="48dp" ns0:orientation="horizontal">
+            <androidx.appcompat.widget.AppCompatSpinner ns0:id="@+id/spinner4" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:background="@drawable/spinner_button" ns0:popupBackground="@drawable/spinner_popup" ns0:spinnerMode="dropdown" ns0:paddingLeft="16dp" ns0:paddingRight="16dp" />
+            <com.google.android.material.button.MaterialButton ns0:id="@+id/share5" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:layout_gravity="center" ns0:layout_weight="0.5" ns0:backgroundTint="?attr/p_material_neutral_60" ns0:capitalize="none" ns0:maxLines="1" ns0:paddingLeft="2dp" ns0:paddingRight="2dp" ns0:text="Timetable" ns0:textAllCaps="false" ns0:textColor="@color/white" ns0:textSize="20dp" ns0:visibility="gone" ns2:autoSizeMaxTextSize="120dp" ns2:autoSizeMinTextSize="1dp" ns2:autoSizeStepGranularity="1dp" ns2:autoSizeTextType="uniform" ns2:iconPadding="0dp" ns2:iconTint="@color/ic_launcher_background" ns2:iconTintMode="multiply" />
         </LinearLayout>
-
     </LinearLayout>
-
+    <ImageView ns0:id="@+id/imageView" ns0:layout_width="1dp" ns0:layout_height="1dp" ns0:visibility="gone" />
 </androidx.constraintlayout.widget.ConstraintLayout>

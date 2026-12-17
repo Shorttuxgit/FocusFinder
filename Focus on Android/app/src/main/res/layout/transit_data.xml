@@ -24,7 +24,7 @@
             app:autoSizeStepGranularity="1dp"
             app:autoSizeTextType="uniform" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/open_map"
             android:layout_width="48dp"
             android:layout_height="match_parent"

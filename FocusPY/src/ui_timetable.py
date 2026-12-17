@@ -17,6 +17,7 @@ from FocusPY.src.constants import (
 from FocusPY.src.config_manager import load_config, write_to_config, get_config_error
 from FocusPY.src.friend_manager import export_friend_file, import_friend_file, load_friends, delete_friend
 from FocusPY.src.settings import SETTINGS, ACTIONS, SECTION_ORDER
+from FocusPY.src.ui_licenses import show_licenses
 from FocusPY.src.ui_common import make_button, make_dropdown, fit_text
 from FocusPY.src.ui_grades import GradesPanel
 from FocusPY.src.ui_progress import ProgressView
@@ -1129,6 +1130,9 @@ class TimetableWidget:
     def close_options_menu(self):
         if self.options_entry is not None:
             self.close_overlay(self.options_entry)
+
+    def open_licenses(self):
+        show_licenses(self)
 
     # ------------------------------------------------------------------
     # Friends actions

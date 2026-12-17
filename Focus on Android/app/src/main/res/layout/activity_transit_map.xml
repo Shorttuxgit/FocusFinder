@@ -28,12 +28,11 @@
 
         </WebView>
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/exit_map"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:backgroundTint="@color/design_default_color_error"
-            android:backgroundTintMode="add"
             android:gravity="center"
             android:paddingLeft="0dp"
             android:paddingTop="0dp"

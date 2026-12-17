@@ -1,16 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="32dp"
-    android:gravity="center"
-    android:maxLines="1"
-    android:text="Delete a friends timetable data"
-    android:textColor="@color/separator"
-    android:textSize="24dp"
-    app:autoSizeMaxTextSize="32dp"
-    app:autoSizeMinTextSize="1dp"
-    app:autoSizeStepGranularity="1dp"
-    app:autoSizeTextType="uniform">
+<?xml version='1.0' encoding='utf-8'?>
+<TextView xmlns:ns0="http://schemas.android.com/apk/res/android" xmlns:ns1="http://schemas.android.com/apk/res-auto" ns0:layout_width="match_parent" ns0:layout_height="48dp" ns0:gravity="center_vertical" ns0:maxLines="1" ns0:text="Delete a friends timetable data" ns0:textColor="@color/text_primary" ns0:textSize="16sp" ns1:autoSizeMaxTextSize="32dp" ns1:autoSizeMinTextSize="1dp" ns1:autoSizeStepGranularity="1dp" ns1:autoSizeTextType="uniform" ns0:paddingLeft="16dp" ns0:paddingRight="40dp">
 
 </TextView>

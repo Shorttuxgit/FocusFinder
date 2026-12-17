@@ -3488,12 +3488,6 @@ class timetable_view
         };
         var ly : LinearLayoutManager = LinearLayoutManager(rec.context);
         rec.layoutManager = ly;
-        val did = DividerItemDecoration(rec.context, ly.getOrientation());
-        val drw = GradientDrawable();
-        drw.setSize(1, 2);
-        drw.setColor(rec.context.resources.getColor(R.color.separator));
-        did.setDrawable(drw);
-        rec.addItemDecoration(did);
         rec.adapter = adapt;
     }
     fun set_info(ev: timetable_event, s : ArrayList<String>, v : Boolean)
@@ -3514,15 +3508,21 @@ class timetable_view
         when(ev.type)
         {
             "s" -> {
-                layout.setBackgroundColor(cl)
+                layout.background = GradientDrawable().apply {
+                    setColor(cl)
+                    cornerRadius = 14f * rec.resources.displayMetrics.density
+                }
                 vstaff.text = "type: free";
             };
             "e" -> {
-                layout.setBackgroundColor(cel)
+                layout.background = GradientDrawable().apply {
+                    setColor(cel)
+                    cornerRadius = 14f * rec.resources.displayMetrics.density
+                }
                 vstaff.text = "type: exam";
             };
             else -> {
-                layout.setBackgroundColor(Color.TRANSPARENT)
+                layout.background = null
                 vstaff.text = "staff: ${ev.staff}";
             };
         }
@@ -5421,7 +5421,7 @@ class focus_main : AppCompatActivity() {
 
                 if(!cli) {
                     ui_timetable();
-                    load_weather(::ui_timetable_exits);
+                    ui_timetable_exits();
                 }
                 else
                     progress_update_done();
@@ -5583,7 +5583,20 @@ class focus_main : AppCompatActivity() {
         }
         return s;
     }
+    private fun update_timetable_action_bar_date() {
+        val day = date.get(Calendar.DAY_OF_MONTH)
+        val format = when (day % 10) {
+            1 -> if (day in 11..13) sdfmt4 else sdfmt1
+            2 -> if (day in 11..13) sdfmt4 else sdfmt2
+            3 -> if (day in 11..13) sdfmt4 else sdfmt3
+            else -> sdfmt4
+        }
+        val title = format.format(date.time)
+        setTitle(title)
+        supportActionBar?.setDisplayShowTitleEnabled(true)
+    }
     fun update_texts() {
+        update_timetable_action_bar_date();
         val wk = current_week_id();
         var d = date.get(Calendar.DAY_OF_WEEK) - 2;
         var day: timetable_day?;
@@ -6686,7 +6699,10 @@ class focus_main : AppCompatActivity() {
     fun progress_update_done()
     {
         runOnUiThread {
-            current_lesson = 0;
+            val savedProgressLesson = shared_prefs?.getString("progress_selected_lesson", null)
+            current_lesson = savedProgressLesson?.let { saved ->
+                progresses.indexOfFirst { it.lesson_name == saved }.takeIf { it >= 0 }
+            } ?: 0
             val tl_lessons = findViewById<TabLayout>(R.id.tl_lessons);
             tl_lessons.removeAllTabs();
 
@@ -6695,7 +6711,7 @@ class focus_main : AppCompatActivity() {
                 val tab = tl_lessons.newTab();
                 val view = TextView(this);
                 view.text = lesson;
-                view.setTextColor(resources.getColor(R.color.separator, this.theme));
+                view.setTextColor(resources.getColor(R.color.text_secondary, this.theme));
                 TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
                     view, 1, 120, 1, TypedValue.COMPLEX_UNIT_DIP
                 );
@@ -6709,6 +6725,7 @@ class focus_main : AppCompatActivity() {
             {
                 val p = tl_lessons.getTabAt(current_lesson)!!;
                 p.select();
+                (p.customView as? TextView)?.setTextColor(getColor(R.color.accent))
             }
 
             val sf = findViewById<SurfaceView>(R.id.surfaceView);
@@ -6722,12 +6739,11 @@ class focus_main : AppCompatActivity() {
     @SuppressLint("ClickableViewAccessibility")
     fun progress_update()
     {
-        current_lesson = 0;
-        val txt = findViewById<TextView>(R.id.pview1);
-        val dm = create_gregorian().get(Calendar.DAY_OF_MONTH);
-        val sdfmt = day_to_sdfmt(dm);
-        val s = sdfmt.format(create_gregorian().getTime());
-        txt.text = s;
+        setTitle("Progress")
+        val savedProgressLesson = shared_prefs?.getString("progress_selected_lesson", null)
+        current_lesson = savedProgressLesson?.let { saved ->
+            progresses.indexOfFirst { it.lesson_name == saved }.takeIf { it >= 0 }
+        } ?: 0
 
         val btn = findViewById<Button>(R.id.share26);
         btn.setOnClickListener {
@@ -6743,11 +6759,15 @@ class focus_main : AppCompatActivity() {
         tl_lessons.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(p0: TabLayout.Tab?) {
                 current_lesson = tl_lessons.selectedTabPosition;
+                (p0?.customView as? TextView)?.setTextColor(getColor(R.color.accent))
+                progresses.getOrNull(current_lesson)?.let { selected ->
+                    shared_prefs?.edit()?.putString("progress_selected_lesson", selected.lesson_name)?.apply()
+                }
                 progress_draw_graph(true);
             }
 
             override fun onTabUnselected(p0: TabLayout.Tab?) {
-
+                (p0?.customView as? TextView)?.setTextColor(getColor(R.color.text_secondary))
             }
 
             override fun onTabReselected(p0: TabLayout.Tab?) {
@@ -6801,7 +6821,7 @@ class focus_main : AppCompatActivity() {
             val tab = tl_lessons.newTab();
             val view = TextView(this);
             view.text = lesson;
-            view.setTextColor(resources.getColor(R.color.separator, this.theme));
+            view.setTextColor(resources.getColor(R.color.text_secondary, this.theme));
             TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
                 view, 1, 120, 1, TypedValue.COMPLEX_UNIT_DIP
             );
@@ -6815,6 +6835,7 @@ class focus_main : AppCompatActivity() {
         {
             val p = tl_lessons.getTabAt(current_lesson)!!;
             p.select();
+            (p.customView as? TextView)?.setTextColor(getColor(R.color.accent))
         }
 
         val sf = findViewById<SurfaceView>(R.id.surfaceView);
@@ -7919,6 +7940,7 @@ class focus_main : AppCompatActivity() {
     }
     fun flashcards_update()
     {
+        setTitle("Flashcards")
         cache_view?.all_flashcards?.hasActiveObservers()
         try {
             cache_view?.all_flashcards?.removeObserver(flash_observer);
@@ -8659,6 +8681,12 @@ class focus_main : AppCompatActivity() {
 
                 var licence_indxs = Array(licences.size, {0});
                 val strres = SpannableStringBuilder()
+                strres.append("FocusFinder\nCopyright (C) 2026 mipusinit\n\n")
+                strres.append("This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. The full license follows.\n\n")
+                val gpl_start = strres.length
+                strres.append(assets.open("gpl-3.0.txt").bufferedReader().use { it.readText() })
+                strres.setSpan(RelativeSizeSpan(0.8f), gpl_start, strres.length, Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
+                strres.append("\n\nThird-party libraries\n\n")
                 for(licence_idx in licences.indices)
                 {
                     val licence = licences[licence_idx];
@@ -8696,58 +8724,12 @@ class focus_main : AppCompatActivity() {
             }
         }
     }
-    fun settings_topic(id : String, bs : TextView, shp : ArrayList<String>)
-    {
-        assert(news_topics.contains(id));
-        if(shp.contains(id))
-            bs.setBackgroundColor(get_colour_id(this, R.attr.p_material_tertiary_10))
-        else
-            bs.setBackgroundColor(Color.TRANSPARENT);
-
-        bs.setOnClickListener {
-            if(shp.contains(id)) {
-                bs.setBackgroundColor(Color.TRANSPARENT);
-                shp.remove(id);
-            }
-            else {
-                bs.setBackgroundColor(get_colour_id(this, R.attr.p_material_tertiary_10))
-                shp.add(id);
-            }
-
-            val v =shp.joinToString(";");
-            shared_prefs?.edit {
-                putString("news_topics_list", v);
-            }
-        }
-    }
-    fun update_warn(warn_b : LinearLayout)
-    {
-        if(cur_weather_locale != weather_locale || cur_weather != weather)
-            warn_b.visibility = View.VISIBLE;
-        else
-            warn_b.visibility = View.GONE;
-    }
     fun settings_update()
     {
+        setTitle("Settings")
         val ldb = findViewById<Button>(R.id.share23);
         ldb.setOnClickListener {
-            try
-            {
-                val options = GmsBarcodeScannerOptions.Builder()
-                    .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
-                    .enableAutoZoom()
-                    .build();
-
-                val scanner = GmsBarcodeScanning.getClient(this)
-                scanner.startScan().addOnSuccessListener { barcode ->
-                    val data = barcode.rawValue;
-                    load_friend_week_data(data!!);
-                }.addOnCanceledListener {
-                    // fuck you
-                }.addOnFailureListener {
-                    throw Exception("No Google play services, fallback mode enabled");
-                }
-            }catch(e : Exception) {
+            val fallback = {
                 val ii = IntentIntegrator(this);
                 ii.setCameraId(0);
                 ii.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE);
@@ -8755,23 +8737,24 @@ class focus_main : AppCompatActivity() {
                 ii.setOrientationLocked(false);
                 ii.initiateScan();
             }
+            try
+            {
+                val options = GmsBarcodeScannerOptions.Builder()
+                    .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+                    .enableAutoZoom()
+                    .build();
+
+                val scanner = GmsBarcodeScanning.getClient(this, options)
+                scanner.startScan().addOnSuccessListener { barcode ->
+                    barcode.rawValue?.let { load_friend_week_data(it) };
+                }.addOnFailureListener {
+                    // no Google Play services: use the bundled scanner
+                    fallback();
+                }
+            }catch(e : Exception) {
+                fallback();
+            }
         }
-        val v = shared_prefs?.getString("news_topics_list", null)?.split(";") ?: emptyList();
-        val shp = ArrayList(v);
-        settings_topic("Business", findViewById<TextView>(R.id.id_business), shp);
-        settings_topic("Film", findViewById<TextView>(R.id.id_film), shp);
-        settings_topic("Music", findViewById<TextView>(R.id.id_music), shp);
-        settings_topic("Gaming", findViewById<TextView>(R.id.id_gaming), shp);
-        settings_topic("Climate", findViewById<TextView>(R.id.id_climate), shp);
-        settings_topic("Cost of living", findViewById<TextView>(R.id.id_costofliving), shp);
-        settings_topic("Culture", findViewById<TextView>(R.id.id_culture), shp);
-        settings_topic("Disability", findViewById<TextView>(R.id.id_disability), shp);
-        settings_topic("Family & Education", findViewById<TextView>(R.id.id_familyedu), shp);
-        settings_topic("Health", findViewById<TextView>(R.id.id_health), shp);
-        settings_topic("Politics", findViewById<TextView>(R.id.id_politics), shp);
-        settings_topic("Science & Environment", findViewById<TextView>(R.id.id_scienceenv), shp);
-        settings_topic("Social media", findViewById<TextView>(R.id.id_socialmedia), shp);
-        settings_topic("Technology", findViewById<TextView>(R.id.id_technology), shp);
 
         val exb = findViewById<Button>(R.id.share3);
         exb.setOnClickListener {
@@ -8791,62 +8774,10 @@ class focus_main : AppCompatActivity() {
             cache_view?.clear_all();
             do_login();
         }
-        val nsh4 = findViewById<Button>(R.id.nrshare4);
-        nsh4.setOnClickListener {
-            val file = File(filesDir, "images");
-            if(file.exists())
-                Log.println(Log.DEBUG, "del", file.deleteRecursively().toString());
-            cache_view?.clear_all_articles();
-        }
-
         val lcn = findViewById<Button>(R.id.nshare23);
         lcn.setOnClickListener {
             set_ContentView(R.layout.activity_licences);
             licences_update();
-        }
-
-        val tri = findViewById<EditText>(R.id.editTextNumber);
-        tri.setText(transit_refresh.toString());
-
-        tri.setOnEditorActionListener { view, i, event ->
-            if(i == EditorInfo.IME_ACTION_SEARCH ||
-i == EditorInfo.IME_ACTION_DONE ||
-                event != null &&
-                event.getAction() == KeyEvent.ACTION_DOWN &&
-                event.getKeyCode() == KeyEvent.KEYCODE_ENTER) {
-
-                try {
-                    val num = view.text.toString().toInt();
-                    if(num !in 10..100)
-                        throw Exception();
-
-                    with(shared_prefs?.edit()!!)
-                    {
-                        putInt("transit_refresh", num);
-                        apply();
-                    }
-                    transit_refresh = num;
-                } catch (e : Exception)
-                {
-                    AlertDialog.Builder(this).setTitle("Invalid input").setMessage("The refresh rate must be an integer between 10 and 100.").setPositiveButton(android.R.string.ok, null).show();
-                }
-            }
-            false;
-        }
-        val warn_b = findViewById<LinearLayout>(R.id.warning_ll);
-        update_warn(warn_b);
-
-        val wbox = findViewById<CheckBox>(R.id.weather_box);
-        wbox.isChecked = cur_weather;
-        wbox.setOnClickListener {
-            val isc = wbox.isChecked;
-            cur_weather = isc;
-            update_warn(warn_b);
-            with(shared_prefs?.edit()!!)
-            {
-                putBoolean("weather_enabled", isc);
-                apply();
-            }
         }
 
         val fbox = findViewById<CheckBox>(R.id.checkBox2);
@@ -8871,32 +8802,6 @@ i == EditorInfo.IME_ACTION_DONE ||
                 apply();
             }
             share_progress = isc;
-        }
-
-        val vbox = findViewById<CheckBox>(R.id.checkBox76);
-        vbox.isChecked = visibile_busses;
-        vbox.setOnClickListener {
-            val isc = vbox.isChecked;
-            with(shared_prefs?.edit()!!)
-            {
-                putBoolean("visibile_busses", isc);
-                apply();
-            }
-            visibile_busses = isc;
-        }
-
-        val w2box = findViewById<CheckBox>(R.id.checkBox3);
-        w2box.isChecked = cur_weather_locale;
-        w2box.setOnClickListener {
-            val isc = w2box.isChecked;
-            cur_weather_locale = isc;
-            update_warn(warn_b);
-
-            with(shared_prefs?.edit()!!)
-            {
-                putBoolean("weather_locale", isc);
-                apply();
-            }
         }
 
         val spnr = findViewById<Spinner>(R.id.spinner2);
@@ -8947,36 +8852,13 @@ i == EditorInfo.IME_ACTION_DONE ||
     }
     fun initialise_menu_spinner(cur : String, itg : AppCompatSpinner, callback : (() -> Unit)? = null)
     {
-        val c = 6 - (if (!weather) 1 else 0);
-        val items2 : Array<String> = Array<String>(c, {
-            if(weather) {
-                when (it) {
-                    0 -> "Timetable";
-                    1 -> "Forecast";
-                    2 -> "Transit";
-                    3 -> "News";
-                    4 -> "Progress";
-                    5 -> "Flashcards";
-                    else -> "Unknown";
-                }
-            }
-            else
-            {
-                when (it) {
-                    0 -> "Timetable";
-                    1 -> "Transit";
-                    2 -> "News";
-                    3 -> "Progress";
-                    4 -> "Flashcards";
-                    else -> "Unknown";
-                }
-            }
-        });
-        val i = items2.indexOf(cur);
-        itg.setSelection(i);
-        var aa2 = ArrayAdapter<String>(this, R.layout.spinner_main_layout, items2);
-        aa2.setDropDownViewResource(R.layout.spinner_layout);
-        itg.adapter = aa2;
+        // Forecast, Transit and News have been removed from the main navigation.
+        val items2 = arrayOf("Timetable", "Progress", "Flashcards")
+        val i = items2.indexOf(cur).coerceAtLeast(0)
+        val aa2 = ArrayAdapter<String>(this, R.layout.spinner_main_layout, items2)
+        aa2.setDropDownViewResource(R.layout.spinner_layout)
+        itg.adapter = aa2
+        itg.setSelection(i)
         itg.post {
             itg.onItemSelectedListener = object : OnItemSelectedListener {
                 override fun onItemSelected(
@@ -8985,57 +8867,29 @@ i == EditorInfo.IME_ACTION_DONE ||
                     p2: Int,
                     p3: Long
                 ) {
-                    if(p2 == i)
-                        return;
-                    when(p2)
-                    {
-                        items2.indexOf("Timetable") -> {
-                            callback?.invoke();
-                            init_login_nt();
-                            ui_timetable_both();
+                    if (p2 == i) return
+                    when (items2[p2]) {
+                        "Timetable" -> {
+                            callback?.invoke()
+                            init_login_nt()
+                            ui_timetable_both()
                         }
-                        items2.indexOf("Forecast") -> {
-                            callback?.invoke();
-                            set_ContentView(R.layout.activity_weather);
-                            forecast_update();
+                        "Progress" -> {
+                            callback?.invoke()
+                            set_ContentView(R.layout.activity_progress)
+                            progress_update()
                         }
-                        items2.indexOf("Transit") -> {
-                            callback?.invoke();
-                            if(cache_view?.all_stops?.value?.size == 0) {
-                                set_ContentView(R.layout.activity_transit_loader);
-                                transit_loader_update();
-                            }
-                            else
-                            {
-                                // nah
-                                set_ContentView(R.layout.activity_transit);
-                                transit_update();
-                            }
-                        }
-                        items2.indexOf("News") -> {
-                            callback?.invoke();
-                            set_ContentView(R.layout.activity_news);
-                            news_update();
-                        }
-                        items2.indexOf("Progress") -> {
-                            callback?.invoke();
-                            set_ContentView(R.layout.activity_progress);
-                            progress_update();
-                        };
-                        items2.indexOf("Flashcards") -> {
-                            callback?.invoke();
-                            set_ContentView(R.layout.activity_flashcards);
-                            flashcards_update();
+                        "Flashcards" -> {
+                            callback?.invoke()
+                            set_ContentView(R.layout.activity_flashcards)
+                            flashcards_update()
                         }
                     }
                 }
 
-                override fun onNothingSelected(p0: AdapterView<*>?) {
-
-                }
-
+                override fun onNothingSelected(p0: AdapterView<*>?) { }
             }
-            itg.setSelection(i);
+            itg.setSelection(i)
         }
     }
     fun decrement_date(tview : TextView)
@@ -9161,8 +9015,6 @@ i == EditorInfo.IME_ACTION_DONE ||
             var shareb = findViewById<Button>(R.id.share);
             var rref = findViewById<Button>(R.id.share2);
             val itg = findViewById<AppCompatSpinner>(R.id.spinner4);
-            var fcst = findViewById<Button>(R.id.share6);
-            var trs = findViewById<Button>(R.id.share9);
             var spn = findViewById<Spinner>(R.id.spinner);
             spn.setSelection(cur_selced+1);
 
@@ -9174,7 +9026,7 @@ i == EditorInfo.IME_ACTION_DONE ||
                 else
                     "${friends[it-1].person_name}'s timetable";
             });
-            var aa = ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, items);
+            var aa = ArrayAdapter<String>(this, R.layout.spinner_main_layout, items);
             spn.adapter = aa;
             spn.post {
                 spn.onItemSelectedListener = object : OnItemSelectedListener {
@@ -9213,22 +9065,6 @@ i == EditorInfo.IME_ACTION_DONE ||
                 set_ContentView(R.layout.activity_settings);
                 settings_update();
             }
-            fcst.setOnClickListener {
-                set_ContentView(R.layout.activity_weather);
-                forecast_update();
-            }
-            trs.setOnClickListener {
-                if(cache_view?.all_stops?.value?.size == 0) {
-                    set_ContentView(R.layout.activity_transit_loader);
-                    transit_loader_update();
-                }
-                else
-                {
-                    // nah
-                    set_ContentView(R.layout.activity_transit);
-                    transit_update();
-                }
-            }
             if(!b)
                 update_texts();
         }
@@ -9244,11 +9080,6 @@ i == EditorInfo.IME_ACTION_DONE ||
     fun ui_timetable()
     {
         runOnUiThread {
-            val tself = findViewById<TextView>(R.id.person);
-            if(self_person)
-                tself.text = "Your Timetable";
-            else
-                tself.text = "$person_name's Timetable";
             val tview = findViewById<TextView>(R.id.view7);
             val button2 = findViewById<Button>(R.id.button2);
             val button1 = findViewById<Button>(R.id.button);
@@ -9259,12 +9090,6 @@ i == EditorInfo.IME_ACTION_DONE ||
 
             var ly : LinearLayoutManager = LinearLayoutManager(this);
             scv.layoutManager = ly;
-            val did = DividerItemDecoration(this, ly.orientation);
-            val drw = GradientDrawable();
-            drw.setSize(1, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1f, resources.displayMetrics).roundToInt());
-            drw.setColor(resources.getColor(R.color.separator));
-            did.setDrawable(drw);
-            scv.addItemDecoration(did);
             scv.adapter = timetable_day_adapter(this);
 
             var lls = findViewById<View>(R.id.ll_timetable);
@@ -9272,23 +9097,10 @@ i == EditorInfo.IME_ACTION_DONE ||
             var rref = findViewById<Button>(R.id.share2);
             var spn = findViewById<Spinner>(R.id.spinner);
             val itg = findViewById<AppCompatSpinner>(R.id.spinner4);
-            var vsp = findViewById<LinearLayout>(R.id.wther);
-            var fcst = findViewById<Button>(R.id.share6);
-            var trs = findViewById<Button>(R.id.share9);
-            if(!weather)
-                fcst.visibility = View.GONE;
-            else
-                fcst.visibility = View.VISIBLE;
-
             if(hide_friends)
                 spn.visibility = View.GONE;
             else
                 spn.visibility = View.VISIBLE;
-
-            if(hide_friends && !weather)
-                vsp.visibility = View.GONE;
-            else
-                vsp.visibility = View.VISIBLE;
 
             //initialise_menu_spinner("Timetable", itg);
 
@@ -9346,28 +9158,7 @@ i == EditorInfo.IME_ACTION_DONE ||
             rref.setOnClickListener {
                 set_ContentView(R.layout.activity_settings);
                 settings_update();
-            }
-            fcst.setOnClickListener {
-                set_ContentView(R.layout.activity_weather);
-                forecast_update();
-            }
-            trs.setOnClickListener {
-                if(cache_view?.all_stops?.value?.size == 0) {
-                    set_ContentView(R.layout.activity_transit_loader);
-                    transit_loader_update();
-                }
-                else
-                {
-                    // nah
-                    set_ContentView(R.layout.activity_transit);
-                    transit_update();
-                }
             }*/
-            //rref.setOnClickListener {
-            //    cache_view?.clear_all();
-            //    friends.clear();
-            //    do_login();
-            //}
             button2.setOnClickListener {
                 decrement_date(tview);
             }
@@ -10508,6 +10299,46 @@ i == EditorInfo.IME_ACTION_DONE ||
             continue_fcache();
         }
     }
+    /**
+     * Re-anchor a shared weekly timetable to the current calendar week.
+     * The share payload still contains its original two six-day blocks for
+     * compatibility, but the timetable itself is the same every week. Keep
+     * both display slots rolling forward without changing any lesson data.
+     */
+    fun rebase_friend_weekly(friend: timetable_friend)
+    {
+        if(friend.week_starts[0] == null) return;
+
+        val now = create_gregorian();
+        val localDate = java.time.LocalDate.of(
+            now.get(Calendar.YEAR),
+            now.get(Calendar.MONTH) + 1,
+            now.get(Calendar.DAY_OF_MONTH)
+        );
+        val currentMonday = localDate.with(
+            java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)
+        );
+
+        val first = create_gregorian();
+        first.set(currentMonday.year, currentMonday.monthValue - 1, currentMonday.dayOfMonth, 0, 0, 0);
+        first.set(Calendar.MILLISECOND, 0);
+        val second = first.clone() as GregorianCalendar;
+        second.add(Calendar.DATE, 7);
+
+        friend.week_starts[0] = first;
+        friend.week_starts[1] = second;
+
+        // Update date metadata only. The decoded lesson/event contents in all
+        // 12 slots remain exactly as they were in the original share.
+        for(i in 0 until 12)
+        {
+            val day = friend.days[i] ?: continue;
+            val dayDate = (friend.week_starts[i / 6]!!.clone() as GregorianCalendar);
+            dayDate.add(Calendar.DATE, i % 6);
+            day.set_day_id(dayDate);
+        }
+    }
+
     fun load_friend_cache(week: week_cached) : timetable_friend
     {
         init_nullt();
@@ -10550,6 +10381,10 @@ i == EditorInfo.IME_ACTION_DONE ||
     }
     fun load_friend_table(friend: timetable_friend)
     {
+        // The college timetable repeats weekly. Roll its display dates forward
+        // without changing the shared timetable data or share format.
+        rebase_friend_weekly(friend);
+
         val cli = nclear_ui.getAndSet(false);
         if(cli)
             init_nullt();
@@ -10570,11 +10405,9 @@ i == EditorInfo.IME_ACTION_DONE ||
         }
         progresses = friend.progress;
 
-        val greg = create_gregorian();
-        greg.timeInMillis = week_starts[0]!!.timeInMillis;
-
-        greg.set(Calendar.DAY_OF_WEEK, date.get(Calendar.DAY_OF_WEEK));
-        date = greg;
+        // Keep today's date. The rebased week_starts provide the current and
+        // following week's display dates.
+        date = create_gregorian();
 
         for(i in 0 until 12)
         {

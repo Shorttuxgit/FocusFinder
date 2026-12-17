@@ -89,10 +89,11 @@ SETTINGS = (
 ACTIONS = (
     Action("export", "Export my timetable", "Friends", "export_my_timetable_file", requires="friends_system"),
     Action("import", "Import friend timetable", "Friends", "open_add_friend_dialog", requires="friends_system"),
+    Action("licenses", "Licences", "About", "open_licenses"),
 )
 
 # Order sections appear in Options; any other section is added after these
-SECTION_ORDER = ("Display", "Friends")
+SECTION_ORDER = ("Display", "Friends", "About")
 
 # key -> default value, used when config.json is missing or incomplete
 DEFAULTS = {setting.key: setting.default for setting in SETTINGS}

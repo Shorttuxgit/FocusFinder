@@ -39,7 +39,7 @@
             android:layout_height="52dp"
             android:orientation="horizontal">
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/share14"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -58,7 +58,7 @@
                 app:iconTint="@color/ic_launcher_background"
                 app:iconTintMode="multiply" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/share15"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -78,7 +78,7 @@
                 app:iconTint="@color/ic_launcher_background"
                 app:iconTintMode="multiply" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/share17"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -102,7 +102,7 @@
                 app:iconTint="@color/ic_launcher_background"
                 app:iconTintMode="multiply" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/share16"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -141,7 +141,7 @@
                 android:popupBackground="@drawable/spinner_popup"
                 android:spinnerMode="dropdown" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/share11"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -165,7 +165,7 @@
                 app:iconTint="@color/ic_launcher_background"
                 app:iconTintMode="multiply" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/share12"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -190,7 +190,7 @@
                 app:iconTint="@color/ic_launcher_background"
                 app:iconTintMode="multiply" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/share13"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"

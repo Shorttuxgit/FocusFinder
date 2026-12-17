@@ -47,7 +47,7 @@
             android:layout_gravity="bottom"
             android:orientation="vertical">
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/link_url"
                 android:layout_width="48dp"
                 android:layout_height="32dp"

@@ -1,3 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
 
     <style name="Widget.FocusFinder.AppWidget.Container" parent="android:Widget">
@@ -13,5 +14,25 @@
     <style name="spinner_style">
         <item name="android:popupBackground">@drawable/spinner_popup</item>
         <item name="android:background">@drawable/spinner_button</item>
+    </style>
+<style name="Widget.FocusFinder.Button" parent="Widget.MaterialComponents.Button"><item name="cornerRadius">16dp</item><item name="strokeWidth">0dp</item><item name="android:insetTop">0dp</item><item name="android:insetBottom">0dp</item><item name="android:textAllCaps">false</item><item name="android:minHeight">44dp</item><item name="android:paddingLeft">16dp</item><item name="android:paddingRight">16dp</item><item name="android:insetLeft">0dp</item><item name="android:insetRight">0dp</item></style><style name="Widget.FocusFinder.Spinner" parent="Widget.AppCompat.Spinner"><item name="android:background">@drawable/bg_control</item><item name="android:paddingLeft">12dp</item><item name="android:paddingRight">12dp</item><item name="android:popupBackground">@color/card_surface</item></style>
+    <style name="Widget.FocusFinder.PersonSpinner" parent="Widget.AppCompat.Spinner">
+        <item name="android:background">@drawable/spinner_person_button</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">52dp</item>
+        <item name="android:popupBackground">@drawable/spinner_popup</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style name="Widget.FocusFinder.ActionBar" parent="Widget.AppCompat.ActionBar.Solid">
+        <item name="background">@color/appbar_surface</item>
+        <item name="titleTextStyle">@style/TextAppearance.FocusFinder.ActionBar.Title</item>
+        <item name="elevation">0dp</item>
+    </style>
+    <style name="TextAppearance.FocusFinder.ActionBar.Title" parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:textStyle">bold</item>
     </style>
 </resources>
