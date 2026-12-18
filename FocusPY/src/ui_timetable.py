@@ -171,7 +171,7 @@ class TimetableWidget:
         # Configure time format strings based on user preference
         if self.time_format:
             self.formats = "%I"
-            self.isPOM = "%p"
+            self.isPOM = ""
         else:
             self.formats = "%H"
             self.isPOM = ""
