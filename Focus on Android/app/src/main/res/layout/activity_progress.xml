@@ -1,14 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:id="@+id/main" android:layout_width="match_parent" android:layout_height="match_parent" tools:context=".progress" android:background="@color/app_background">
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:id="@+id/main" android:layout_width="match_parent" android:layout_height="match_parent" tools:context=".focus_main" android:background="@color/app_background">
 
     <LinearLayout android:layout_width="0dp" android:layout_height="0dp" android:layout_marginStart="1dp" android:orientation="vertical" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-
-            <Spinner android:id="@+id/pspinner1" android:layout_width="match_parent" android:layout_height="52dp" android:layout_gravity="center" android:layout_weight="1" android:spinnerMode="dialog" style="@style/Widget.FocusFinder.PersonSpinner" />
-
-            <com.google.android.material.button.MaterialButton android:id="@+id/share26" android:layout_width="50dp" android:layout_height="match_parent" android:layout_gravity="center" android:layout_marginLeft="5dp" android:backgroundTint="?attr/p_material_neutral_60" android:capitalize="none" android:paddingLeft="6dp" android:paddingRight="6dp" android:textAllCaps="false" android:textColor="@color/white" android:textSize="20dp" app:icon="@android:drawable/ic_menu_manage" app:iconGravity="textStart" app:iconPadding="0dp" app:iconTint="@color/ic_launcher_background" app:iconTintMode="multiply" />
-        </LinearLayout>
 
         <com.google.android.material.tabs.TabLayout android:id="@+id/tl_lessons" android:layout_width="match_parent" android:layout_height="50dp" android:background="@drawable/bg_card" app:tabIndicatorColor="@color/accent" app:tabSelectedTextColor="@color/accent" app:tabTextColor="@color/text_primary" app:tabMode="fixed" app:tabPaddingStart="1dp" app:tabPaddingEnd="1dp" app:tabPaddingTop="1dp" app:tabPaddingBottom="1dp" />
 
@@ -38,23 +31,11 @@
 
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="horizontal">
 
-                        <ImageView android:id="@+id/imageView5" android:layout_width="wrap_content" android:layout_height="match_parent" app:srcCompat="@android:drawable/ic_notification_overlay" app:tint="@color/separator" />
+                        <ImageView android:id="@+id/imageView5" android:layout_width="wrap_content" android:layout_height="match_parent" app:srcCompat="@android:drawable/ic_notification_overlay" app:tint="#808080" />
 
                         <Space android:layout_width="5dp" android:layout_height="match_parent" />
 
                         <TextView android:id="@+id/textView13" android:layout_width="41dp" android:layout_height="match_parent" android:layout_gravity="left" android:layout_weight="1" android:gravity="left" android:maxLines="1" android:text="Target" app:autoSizeMaxTextSize="120dp" app:autoSizeMinTextSize="1dp" app:autoSizeStepGranularity="1dp" app:autoSizeTextType="uniform" />
-
-                    </LinearLayout>
-
-                    <Space android:layout_width="15dp" android:layout_height="match_parent" />
-
-                    <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="horizontal">
-
-                        <ImageView android:id="@+id/k2imageView5" android:layout_width="wrap_content" android:layout_height="match_parent" app:srcCompat="@android:drawable/ic_notification_overlay" app:tint="#3A624C" />
-
-                        <Space android:layout_width="5dp" android:layout_height="match_parent" />
-
-                        <TextView android:id="@+id/k2textView13" android:layout_width="101dp" android:layout_height="match_parent" android:layout_weight="1" android:maxLines="1" android:text="Predicted Grade" app:autoSizeMaxTextSize="120dp" app:autoSizeMinTextSize="1dp" app:autoSizeStepGranularity="1dp" app:autoSizeTextType="uniform" />
 
                     </LinearLayout>
 
@@ -118,18 +99,6 @@
 
                     <View android:id="@+id/view67" android:layout_width="1dp" android:layout_height="match_parent" android:background="@color/separator" />
 
-                    <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="vertical">
-
-                        <TextView android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_gravity="center" android:layout_weight="1" android:gravity="center" android:text="Predicted Grade" android:textSize="13dp" app:autoSizeMaxTextSize="120dp" app:autoSizeMinTextSize="1dp" app:autoSizeStepGranularity="1dp" app:autoSizeTextType="uniform" />
-
-                        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/separator" />
-
-                        <TextView android:id="@+id/predicted_grade" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_gravity="center" android:layout_weight="0.5" android:gravity="center" android:text="A*" android:textSize="24dp" app:autoSizeMaxTextSize="120dp" app:autoSizeMinTextSize="1dp" app:autoSizeStepGranularity="1dp" app:autoSizeTextType="uniform" />
-
-                    </LinearLayout>
-
-                    <View android:id="@+id/view68" android:layout_width="1dp" android:layout_height="match_parent" android:background="@color/separator" />
-
                     <ImageView android:id="@+id/imageView6" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_weight="1" app:srcCompat="@android:drawable/arrow_down_float" />
 
                 </LinearLayout>
@@ -191,9 +160,9 @@
             </LinearLayout>
         </ScrollView>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="60dp" android:orientation="horizontal" android:layout_marginLeft="10dp" android:layout_marginRight="10dp" android:layout_marginTop="6dp" android:layout_marginBottom="8dp">
 
-            <androidx.appcompat.widget.AppCompatSpinner android:id="@+id/pmspinner" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/spinner_button" android:popupBackground="@drawable/spinner_popup" android:spinnerMode="dropdown" />
+            <androidx.appcompat.widget.AppCompatSpinner android:id="@+id/pmspinner" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/spinner_button" android:popupBackground="@drawable/spinner_popup" android:spinnerMode="dropdown" android:paddingLeft="16dp" android:paddingRight="16dp" />
 
         </LinearLayout>
     </LinearLayout>

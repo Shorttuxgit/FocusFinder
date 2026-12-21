@@ -2,6 +2,8 @@
 # Standard buttons and dropdowns, so every screen looks the same
 # --------------------------------------------------
 
+import tkinter as tk
+
 import customtkinter as ctk
 
 from FocusPY.src.constants import (
@@ -69,3 +71,29 @@ def round_rect(canvas, x1, y1, x2, y2, radius, **options):
         x1, y2, x1, y2 - r, x1, y1 + r, x1, y1,
     ]
     return canvas.create_polygon(points, smooth=True, **options)
+
+
+class TabBar(ctk.CTkFrame):
+    """A row of page tabs in one rounded pill, with the current page highlighted."""
+
+    def __init__(self, parent, names, command, button_width=104):
+        super().__init__(parent, fg_color=BG_CARD, corner_radius=16)
+        self.command = command
+        self.buttons = {}
+
+        for name in names:
+            button = ctk.CTkButton(
+                self, text=name, width=button_width, height=30, corner_radius=12,
+                font=("Arial", 12, "bold"), command=lambda n=name: self.command(n),
+            )
+            button.pack(side=tk.LEFT, padx=3, pady=3)
+            self.buttons[name] = button
+
+        self.set_active(names[0])
+
+    def set_active(self, name):
+        for tab, button in self.buttons.items():
+            if tab == name:
+                button.configure(fg_color=FG_ACCENT, hover_color=ACCENT_HOVER, text_color=BG_DARK)
+            else:
+                button.configure(fg_color="transparent", hover_color=BG_HOVER, text_color=FG_TEXT)

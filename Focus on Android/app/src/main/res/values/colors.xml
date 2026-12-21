@@ -9,9 +9,9 @@
     <color name="white">#FFFFFFFF</color>
     <color name="separator">#FFDDE2EA</color>
     <color name="highlight">#FF5266C9</color>
-    <color name="mprimary_70">#FF5969C8</color>
-    <color name="mneutral_60">#FF747D91</color>
-    <color name="mneutral_v40">#FF596274</color>
+    <color name="mprimary_70">#FF3F51B5</color>
+    <color name="mneutral_60">#FF5B667C</color>
+    <color name="mneutral_v40">#FF3F4859</color>
     <color name="mprimary_10">#FFE8ECFF</color>
     <color name="mtertiary_10">#FFF0EAF8</color>
     <color name="mtertiary_70">#FF76628E</color>
@@ -36,4 +36,5 @@
     <color name="accent_soft">#FFE8ECFF</color>
     <color name="timetable_free_bg">#FFE8ECFF</color>
     <color name="timetable_exam_bg">#FFF0EAF8</color>
+    <color name="control_text">#FFFFFFFF</color>
 </resources>

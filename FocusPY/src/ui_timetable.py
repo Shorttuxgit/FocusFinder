@@ -19,7 +19,7 @@ from FocusPY.src.friend_manager import encode_timetable_string, import_friend_fi
 from FocusPY.src.settings import SETTINGS, ACTIONS, SECTION_ORDER
 from FocusPY.src.ui_licenses import show_licenses
 from FocusPY.src.ui_share import show_share
-from FocusPY.src.ui_common import make_button, make_dropdown, fit_text
+from FocusPY.src.ui_common import make_button, make_dropdown, fit_text, TabBar
 from FocusPY.src.ui_grades import GradesPanel
 from FocusPY.src.ui_progress import ProgressView
 
@@ -122,6 +122,7 @@ class TimetableWidget:
         self.sett_enabled = self.cfg["sett_enabled"]
         self.friends_system_enabled = self.cfg["friends_system"]
         self.progress_enabled = self.cfg["progress_system"]
+        self.flashcards_enabled = self.cfg["flashcards_system"]
         # The theme actually drawn on screen right now. Only switching this needs a restart,
         # so toggling the setting back to match it is a no-op (see apply_setting_light_theme).
         self.active_light_theme = bool(self.cfg["light_theme"])
@@ -288,13 +289,21 @@ class TimetableWidget:
         self.next_btn = make_button(nav_card, "Next Day >>", self.next_day, width=140)
         self.next_btn.pack(side=tk.RIGHT, padx=(0, 10))
 
-        # Bottom toolbar: view switcher dropdown and options button side by side
+        # Bottom bar, in three zones: the timetable picker on the left, the page tabs
+        # in the middle and Options on the right. The two outer columns are kept the
+        # same width, so the tabs stay centred however many there are.
         bottom_frame = ctk.CTkFrame(self.main_container, fg_color="transparent")
         bottom_frame.pack(side=tk.BOTTOM, fill=tk.X, pady=(0, 5))
         self.bottom_frame = bottom_frame
+        bottom_frame.grid_columnconfigure((0, 2), weight=1, uniform="bar")
+        bottom_frame.grid_columnconfigure(1, weight=0)
 
-        bottom_inner = ctk.CTkFrame(bottom_frame, fg_color="transparent")
-        bottom_inner.pack(expand=True, anchor="center")
+        left_zone = ctk.CTkFrame(bottom_frame, fg_color="transparent")
+        left_zone.grid(row=0, column=0, sticky="w")
+        centre_zone = ctk.CTkFrame(bottom_frame, fg_color="transparent")
+        centre_zone.grid(row=0, column=1, padx=8)
+        right_zone = ctk.CTkFrame(bottom_frame, fg_color="transparent")
+        right_zone.grid(row=0, column=2, sticky="e")
 
         # The view dropdown only exists when the friends system is on
         if self.friends_system_enabled:
@@ -302,23 +311,31 @@ class TimetableWidget:
 
             self.view_var = tk.StringVar(value=view_options[0])
             self.view_dropdown = make_dropdown(
-                bottom_inner, view_options, command=self.on_view_selected,
-                variable=self.view_var, width=190, height=36
+                left_zone, view_options, command=self.on_view_selected,
+                variable=self.view_var, width=180, height=36
             )
-            self.view_dropdown.pack(side=tk.LEFT, padx=6)
+            self.view_dropdown.pack(side=tk.LEFT)
 
-        # Progress view button: sits between the dropdown and Options. It only
-        # exists when the progress system is on and grades were found.
-        self.progress_view = None
-        self.progress_view_open = False
-        self.view_btn = None
+        # Page tabs. Progress only exists when the progress system is on and grades
+        # were found; Flashcards only when the flashcards system is on. With neither
+        # there is only the timetable, so no tabs are shown.
+        self.page_names = ["Timetable"]
         if self.progress_enabled and self.my_progress:
-            self.view_btn = make_button(bottom_inner, "Progress", self.toggle_progress_view, width=110)
-            self.view_btn.pack(side=tk.LEFT, padx=6)
+            self.page_names.append("Progress")
+        if self.flashcards_enabled:
+            self.page_names.append("Flashcards")
+
+        self.current_page = "Timetable"
+        self.progress_view = None
+        self.flashcards_view = None
+        self.tab_bar = None
+        if len(self.page_names) > 1:
+            self.tab_bar = TabBar(centre_zone, self.page_names, self.show_page)
+            self.tab_bar.pack()
 
         # The Options button only exists when there is something to show in it
         if self.has_options():
-            make_button(bottom_inner, "Options", self.open_options_menu, width=110).pack(side=tk.LEFT, padx=6)
+            make_button(right_zone, "Options", self.open_options_menu, width=100).pack(side=tk.RIGHT)
 
         # The toolbar is packed first so it stays at the bottom; the page fills the rest
         self.timetable_page.pack(fill=tk.BOTH, expand=True)
@@ -689,9 +706,9 @@ class TimetableWidget:
             self.grades_panel.set_visible(visible)
 
     # ------------------------------------------------------------------
-    # Switching between the timetable and the Progress view.
-    # The Progress view itself lives in ui_progress.py and is only created
-    # the first time the Progress button is pressed, so it costs nothing at start-up.
+    # Switching between pages (Timetable, Progress, Flashcards), using the tabs in
+    # the bottom bar. Each page other than the timetable is only created the
+    # first time its tab is pressed, so it costs nothing at start-up.
     # ------------------------------------------------------------------
 
     def on_view_selected(self, choice):
@@ -699,30 +716,46 @@ class TimetableWidget:
         self.show_timetable_page()
         self.switch_timetable_view(choice)
 
-    def toggle_progress_view(self):
-        # The Progress button switches between the two screens
-        if self.progress_view_open:
-            self.show_timetable_page()
-        else:
-            self.show_progress_page()
+    def page_widget(self, name):
+        """The screen for a page, created the first time it is needed."""
+        if name == "Progress":
+            if self.progress_view is None:
+                self.progress_view = ProgressView(self.root, self.main_container, self.my_progress)
+            return self.progress_view
 
-    def show_progress_page(self):
-        if self.progress_view is None:
-            self.progress_view = ProgressView(self.root, self.main_container, self.my_progress)
+        if name == "Flashcards":
+            if self.flashcards_view is None:
+                from FocusPY.src.ui_flashcards import FlashcardsView      # only loaded when opened
+                self.flashcards_view = FlashcardsView(self.root, self.main_container, self)
+            return self.flashcards_view
 
-        self.timetable_page.pack_forget()
-        self.progress_view.show()
-        self.view_btn.configure(text="Timetable")
-        self.progress_view_open = True
+        return None
 
-    def show_timetable_page(self):
-        if not self.progress_view_open:
+    def show_page(self, name):
+        if name == self.current_page or name not in self.page_names:
             return
 
-        self.progress_view.hide()
-        self.timetable_page.pack(fill=tk.BOTH, expand=True)
-        self.view_btn.configure(text="Progress")
-        self.progress_view_open = False
+        # Put the page that is on screen away
+        if self.current_page == "Timetable":
+            self.timetable_page.pack_forget()
+        else:
+            self.page_widget(self.current_page).hide()
+
+        # Bring the new one in
+        if name == "Timetable":
+            self.timetable_page.pack(fill=tk.BOTH, expand=True)
+        else:
+            self.page_widget(name).show()
+
+        self.current_page = name
+        if self.tab_bar is not None:
+            self.tab_bar.set_active(name)
+
+    def show_timetable_page(self):
+        self.show_page("Timetable")
+
+    def show_progress_page(self):
+        self.show_page("Progress")
 
     # ------------------------------------------------------------------
     # Timetable data
@@ -884,8 +917,12 @@ class TimetableWidget:
         # Escape closes the top-most overlay, or else leaves the Progress view
         if self._overlays:
             self.close_overlay(self._overlays[-1])
-        elif self.progress_view_open:
-            self.show_timetable_page()
+        elif self.current_page != "Timetable":
+            # A page can handle Escape itself (the Flashcards page steps back out of
+            # studying or editing); otherwise Escape returns to the timetable
+            page = self.page_widget(self.current_page)
+            if not (hasattr(page, "on_escape") and page.on_escape()):
+                self.show_timetable_page()
 
     def show_toast(self, message, is_error=False):
         # Small auto-dismissing banner for quick confirmations

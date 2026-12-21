@@ -20,7 +20,6 @@
 
 package com.glorboflorbo.focusfinder
 
-import android.Manifest
 import android.animation.Animator
 import android.animation.AnimatorInflater
 import android.annotation.SuppressLint
@@ -42,7 +41,6 @@ import android.content.res.Configuration
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
@@ -53,15 +51,11 @@ import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.PorterDuff
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.PictureDrawable
-import android.location.Location
-import android.location.LocationManager
 import android.media.MediaMetadata
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.net.Uri
 import android.nfc.NdefMessage
 import android.nfc.NdefRecord
@@ -71,16 +65,13 @@ import android.nfc.cardemulation.CardEmulation
 import android.nfc.cardemulation.HostApduService
 import android.nfc.tech.Ndef
 import android.os.Bundle
-import android.os.CountDownTimer
-import android.os.Looper
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
 import android.os.Parcelable
 import android.provider.OpenableColumns
-import android.text.Html
+import android.text.Editable
 import android.text.Layout
 import android.text.Layout.Alignment
-import android.text.Spannable
 import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -88,7 +79,6 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
-import android.text.style.ImageSpan
 import android.text.style.LeadingMarginSpan
 import android.text.style.LineBackgroundSpan
 import android.text.style.LineHeightSpan
@@ -96,24 +86,20 @@ import android.text.style.MetricAffectingSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.ReplacementSpan
 import android.text.style.StyleSpan
-import android.text.style.URLSpan
 import android.util.Log
 import android.util.TypedValue
 import android.util.Xml
 import android.view.GestureDetector
 import android.view.Gravity
-import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
-import android.webkit.WebResourceRequest
 import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -128,12 +114,12 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.SearchView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ColorInt
@@ -145,7 +131,6 @@ import androidx.appcompat.widget.ContentFrameLayout
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.edit
 import androidx.core.graphics.drawable.toBitmap
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.scale
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withScale
@@ -190,9 +175,6 @@ import androidx.room.concurrent.AtomicInt
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.vectordrawable.graphics.drawable.VectorDrawableCompat
-import com.caverock.androidsvg.SVG
-import com.google.android.gms.location.FusedLocationProviderClient
-import com.google.android.gms.location.LocationServices
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.tabs.TabLayout
 import com.google.gson.Gson
@@ -214,14 +196,11 @@ import org.json.JSONTokener
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlSerializer
 import java.io.ByteArrayOutputStream
-import java.io.File
-import java.io.InterruptedIOException
 import java.io.ObjectOutputStream
 import java.io.Serializable
 import java.io.StringWriter
 import java.lang.Integer.min
 import java.math.BigInteger
-import java.net.URL
 import java.nio.ByteBuffer
 import java.text.SimpleDateFormat
 import java.time.ZonedDateTime
@@ -236,11 +215,9 @@ import java.util.Timer
 import java.util.TimerTask
 import java.util.concurrent.Executors
 import java.util.concurrent.Semaphore
-import java.util.concurrent.TimeUnit
 import java.util.stream.Collectors
 import java.util.zip.Deflater
 import java.util.zip.Inflater
-import javax.net.ssl.HttpsURLConnection
 import kotlin.concurrent.thread
 import kotlin.math.abs
 import kotlin.math.absoluteValue
@@ -249,22 +226,6 @@ import kotlin.math.roundToInt
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
 
-val news_topics = mapOf(
-    "Business" to "https://feeds.bbci.co.uk/news/business/rss.xml",
-    "Cost of living" to "https://feeds.bbci.co.uk/news/topics/cljev4jz3pjt/rss.xml",
-    "Culture" to "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml",
-    "Film" to "https://feeds.bbci.co.uk/news/topics/cg41ylwvgjyt/rss.xml",
-    "Gaming" to "https://feeds.bbci.co.uk/news/topics/c008ql15vdxt/rss.xml",
-    "Music" to "https://feeds.bbci.co.uk/news/topics/cz4pr2gd872t/rss.xml",
-    "Family & Education" to "https://feeds.bbci.co.uk/news/education/rss.xml",
-    "Health" to "https://feeds.bbci.co.uk/news/health/rss.xml",
-    "Politics" to "https://feeds.bbci.co.uk/news/politics/rss.xml",
-    "Science & Environment" to "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
-    "Climate" to "https://feeds.bbci.co.uk/news/topics/cmj34zmwm1zt/rss.xml",
-    "Technology" to "https://feeds.bbci.co.uk/news/technology/rss.xml",
-    "Social media" to "https://feeds.bbci.co.uk/news/topics/c207p54m4pdt/rss.xml",
-    "Disability" to "https://feeds.bbci.co.uk/news/disability/rss.xml",
-);
 fun xml_tag_read_text(parser: XmlPullParser) : String
 {
     var res = "";
@@ -289,325 +250,6 @@ fun xml_skip(parser : XmlPullParser)
             di++;
         else if(ev == XmlPullParser.END_TAG)
             di--;
-    }
-}
-class focus_news
-{
-    companion object {
-        fun html_item_body(item: String, data: String, class_: String, id: String = ""): String {
-            val proto = "<$item$id class=\"$class_\"";
-            if (data.indexOf(proto) < 0)
-                return "";
-            val ist =
-                data.substring(data.indexOf(proto) + 10 + item.length + class_.length + id.length);
-            var di = 1;
-            var off = 0;
-            var ist_view = ist;
-            while (di > 0) {
-                val iy = ist_view.indexOf("<$item");
-                val ix = ist_view.indexOf("</$item");
-                if (iy < ix && iy >= 0) {
-                    off += iy + 1 + item.length;
-                    di++;
-                } else if (ix >= 0) {
-                    off += ix + 2 + item.length;
-                    di--;
-                } else {
-                    return "";
-                }
-                ist_view = ist.substring(off);
-            }
-            return ist.substring(0, off - 2 - item.length);
-        }
-        data class split_arr(val id : String, val class_ : String);
-        fun split_html_id(
-            item: String,
-            data: String,
-            splits : List<split_arr>
-        ): Array<Triple<String, Int, Int>>{
-            val gilod = ArrayList<Triple<String, Int, Int>>();
-            //val gil = ArrayList<Int>();
-
-            for(vi in splits.indices) {
-                val v = splits[vi];
-                val ist = data.split("<$item ${v.id}");
-                val si: Array<String> = ist.drop(1).toTypedArray();
-                var isofar = ist[0].length + 2 + item.length + v.id.length;
-                for (body in si) {
-                    val body_norm = "<$item class=\"${v.class_}\"" + body;
-                    val ab = html_item_body(item, body_norm, v.class_);
-                    val adddot = Triple(ab, isofar, vi);
-                    val comp = compareBy(Triple<String, Int, Int>::second);
-                    val idx = gilod.binarySearch(adddot, comp);
-                    if(idx < 0)
-                        gilod.add(-(idx+1), adddot);
-                    else
-                        gilod.add(idx, adddot);
-                    //gil.add(isofar);
-                    isofar += body.length + 2 + item.length + v.id.length;
-                }
-            }
-            return gilod.toTypedArray();
-        }
-        fun fetch_image(suri : String) : ByteArray {
-            val uri = URL(suri);
-            val data : ByteArray;
-            with(uri.openConnection() as HttpsURLConnection)
-            {
-                setRequestProperty(
-                    "User-Agent",
-                    "Mozilla/5.0 (Android 17; Mobile; rv:160.0) Gecko/160.0 Firefox/160.0"
-                );
-                val _t = responseCode;
-                Log.println(Log.DEBUG, "lg", "code $_t for $suri");
-                data = getInputStream().readBytes();
-            }
-            return data;
-        }
-        fun fetch_html_body(suri: String): String {
-            val uri = URL(suri);
-            val data: String;
-            with(uri.openConnection() as HttpsURLConnection)
-            {
-                setRequestProperty(
-                    "User-Agent",
-                    "Mozilla/5.0 (Android 17; Mobile; rv:160.0) Gecko/160.0 Firefox/160.0"
-                );
-                val _t = responseCode;
-                Log.println(Log.DEBUG, "lg", "code $_t for $suri");
-                val reader = getInputStream().bufferedReader();
-                data = reader.readText();
-            }
-            return data;
-        }
-        fun article_summary(suri: String, images : ArrayList<String>, file : File): Pair<String, String> {
-            val data: String = fetch_html_body(suri);
-
-            val items = split_html_id(
-                "div",
-                data,
-                listOf(
-                    split_arr("data-block=\"text\" class=\"ssrcss-vxwoax-ComponentWrapper e1aon0op1\"",
-                        "ssrcss-vxwoax-ComponentWrapper e1aon0op1"),
-                    split_arr("data-block=\"image\" class=\"ssrcss-l7emlr-ComponentWrapper e1aon0op1\"",
-                        "ssrcss-l7emlr-ComponentWrapper e1aon0op1"),
-                    split_arr("data-block=\"subheadline\" class=\"ssrcss-vxwoax-ComponentWrapper e1aon0op1\"",
-                        "ssrcss-vxwoax-ComponentWrapper e1aon0op1"),
-                )
-            )
-            var sum = "";
-            var body = "";
-            //val iof = data.indexOf("ssrcss-94r6ik-Stack e1y4nx260");
-            //val iof2 = data.indexOf("ssrcss-1pfbb52-TopicListHeaderWrapper etw6iwl0");
-            items.forEachIndexed { index, item_pair ->
-                val item = item_pair.first;
-                when(item_pair.third)
-                {
-                    0 -> {
-                        val bold = split_html_id(
-                            "p",
-                            item,
-                            listOf(
-                                split_arr("class=\"ssrcss-1q0x1qg-Paragraph e1jhz7w10\"",
-                                    "ssrcss-1q0x1qg-Paragraph e1jhz7w10"),
-                            )
-                        )
-                        bold.forEachIndexed { i, s1_pair ->
-                            val s1 = s1_pair.first;
-                            if(sum != "")
-                            {
-                                body += s1.drop(1).replace("<span class=\"visually-hidden ssrcss-i2z2ig-VisuallyHidden e16en2lz0\">, <!-- -->external</span>", "") + "<br><br>";
-                                return@forEachIndexed;
-                            }
-                            val a1 = s1.split("<b>");
-                            if (a1.size <= 1)
-                                return@forEachIndexed;
-                            sum = Html.fromHtml(s1.drop(1), Html.FROM_HTML_MODE_COMPACT).toString();
-                        }
-                    }
-                    1 -> {
-                        val captions = split_html_id(
-                            "p",
-                            item,
-                            listOf(split_arr("class=\"ssrcss-1q0x1qg-Paragraph e1jhz7w10\"", "ssrcss-1q0x1qg-Paragraph e1jhz7w10"))
-                        );
-                        val img_html = Html.fromHtml(item.drop(1), Html.FROM_HTML_MODE_COMPACT);
-                        val sp = SpannableString(img_html);
-                        val img_spans = sp.getSpans(0, sp.length, ImageSpan::class.java)
-                        if(img_spans.size <= 0)
-                            return@forEachIndexed;
-                        val image_span = img_spans[0];
-                        if(!images.contains(image_span.source))
-                        {
-                            val src = image_span.source!!;
-                            val data = fetch_image(src);
-                            images.add(image_span.source!!);
-                            val source = src.split("/").drop(3).joinToString("/");
-                            val file = File(file, source);
-                            Log.println(Log.DEBUG, "create", "${file}");
-                            file.parentFile?.mkdirs();
-                            file.createNewFile();
-                            file.writeBytes(data);
-                            Log.println(Log.DEBUG, "source", "data : ${data.size}, source $source");
-                        }
-                        val desc : String = if(captions.isNotEmpty())
-                            "<p><i><small>${captions[0].first.drop(1)}</small></i></p>";
-                        else
-                            "";
-                        val html = "<img src=\"${image_span.source}\">${desc}<br><br>";
-                        body += html;
-                    }
-                    2 -> {
-                        if(sum == "")
-                            return@forEachIndexed;
-                        body += "<h2>" + Html.fromHtml(item.drop(1), Html.FROM_HTML_MODE_COMPACT).toString() + "</h2>";
-                    }
-                }
-            }
-
-            if(items.isEmpty())
-            {
-                val mitems = split_html_id(
-                    "div",
-                    data,
-                    listOf(
-                        split_arr("data-block=\"text\" class=\"ssrcss-1sp09lk-ComponentWrapper e1aon0op1\"",
-                            "ssrcss-1sp09lk-ComponentWrapper e1aon0op1"),
-                        split_arr("data-block=\"image\" class=\"ssrcss-bcrzx2-ComponentWrapper e1aon0op1\"",
-                            "ssrcss-bcrzx2-ComponentWrapper e1aon0op1"),
-                    )
-                );
-                mitems.forEachIndexed { index, item_pair ->
-                    val item = item_pair.first;
-                    if(item_pair.third != 0)
-                        return@forEachIndexed;
-                    val bold = split_html_id(
-                        "p",
-                        item,
-                        listOf(
-                            split_arr("class=\"ssrcss-1q0x1qg-Paragraph e1jhz7w10\"",
-                        "ssrcss-1q0x1qg-Paragraph e1jhz7w10"),
-
-                        )
-                    );
-                    bold.forEachIndexed { i, s1_pair ->
-                        val s1 = s1_pair.first;
-                        if(sum != "")
-                        {
-                            body += s1.drop(1) + "<br><br>";
-                            return@forEachIndexed;
-                        }
-                        val a1 = s1.split("<b>");
-                        if (a1.size <= 1)
-                            return@forEachIndexed;
-                        sum = Html.fromHtml(s1.drop(1), Html.FROM_HTML_MODE_COMPACT).toString();
-                    }
-                }
-            }
-            /*val bold = split_html_id(
-                "p",
-                data,
-                "class=\"ssrcss-1q0x1qg-Paragraph e1jhz7w10\" data-block=\"text\"",
-                "ssrcss-1q0x1qg-Paragraph e1jhz7w10"
-            );
-            
-            bold.first.forEachIndexed { i, s1 ->
-                val i1 = bold.second[i];
-
-                if(iof in 1..<i1 || iof2 in 1..i1) {
-                    Log.println(Log.DEBUG, "fin", "this is off");
-                    return@forEachIndexed;
-                }
-
-                if(i > 0 && i < (bold.second.size-1)) {
-                    val ix = data.indexOf("<figcaption", bold.second[i-1]);
-                    val iy = data.indexOf("</figcaption", i1);
-                    if(ix < i1 && iy < bold.second[i+1] && ix >= 0 && iy >= 0) {
-                        Log.println(Log.DEBUG, "exit", "inside figcaption => $s1 is ${ix}, ${iy}, ${bold.second[i+1]}, ${i1}");
-                        return@forEachIndexed;
-                    }
-                }
-
-                if(sum != "" && !s1.contains("This video can not be played"))
-                {
-                    body += s1.drop(1) + "<br><br>";
-                    return@forEachIndexed;
-                }
-                val a1 = s1.split("<b>");
-                if (a1.size <= 1)
-                    return@forEachIndexed;
-                sum = Html.fromHtml(s1.drop(1), Html.FROM_HTML_MODE_COMPACT).toString();
-            }*/
-            return Pair(body, sum);
-        }
-        fun topic_read_entry(parser : XmlPullParser, arr : ArrayList<news_article>, topic : String, today : Long, on_load : () -> Unit, images : ArrayList<String>, file : File)
-        {
-            parser.require(XmlPullParser.START_TAG, null, "item");
-            var title = "";
-            var uri = "";
-            var desc = "";
-            var pub_date = "";
-            while(parser.next() != XmlPullParser.END_TAG)
-            {
-                if(parser.eventType != XmlPullParser.START_TAG)
-                    continue;
-                when(parser.name)
-                {
-                    "title" -> title = xml_read_tag(parser, "title");
-                    "link" -> uri = xml_read_tag(parser, "link");
-                    "description" -> desc = xml_read_tag(parser, "description");
-                    "pubDate" -> pub_date = xml_read_tag(parser, "pubDate");
-                    else -> xml_skip(parser);
-                }
-            }
-            // so none of those fucking news "articles" which are actually just videos come through
-            if(title != "" && uri != "" && uri.contains("articles"))
-            {
-                val body : String;
-                val summary : String;
-                article_summary(uri, images, file).let { r -> body = r.first; summary = r.second };
-                on_load();
-                arr.add(news_article(title, summary, uri, topic, today, pub_date, body));
-            }
-        }
-        fun topic_articles(topic : String, cap : Int = Int.MAX_VALUE, on_load : () -> Unit, images : ArrayList<String>, file : File) : Array<news_article>
-        {
-            Log.println(Log.DEBUG, "news_topics", "topic $topic");
-            val suri = news_topics[topic]!!;
-            val data : String = fetch_html_body(suri);
-
-            val greg = create_gregorian();
-            var today = greg.timeInMillis/1000/60/60/24;
-            if(greg.get(Calendar.HOUR_OF_DAY) < 7)
-                today--;
-
-            val is_ = data.byteInputStream()
-            val news_array = ArrayList<news_article>();
-            val _n = is_.use {
-                is_ ->
-                val parser = Xml.newPullParser();
-                parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
-                parser.setInput(is_, null)
-                parser.nextTag();
-
-                parser.require(XmlPullParser.START_TAG, null, "rss");
-                while(parser.next() != XmlPullParser.START_TAG);
-                parser.require(XmlPullParser.START_TAG, null, "channel");
-                while (parser.next() != XmlPullParser.END_TAG) {
-                    if(parser.eventType != XmlPullParser.START_TAG)
-                        continue;
-
-                    if(parser.name == "item")
-                        topic_read_entry(parser, news_array, topic, today, on_load, images, file);
-                    else
-                        xml_skip(parser);
-
-                    if(news_array.size >= cap)
-                        break;
-                }
-            }
-            return news_array.toTypedArray();
-        }
     }
 }
 enum class flashcard_maths_id
@@ -1424,7 +1066,9 @@ class flashcard_deck_xml
             text_splits.forEachIndexed { index, text ->
                 if(text.third == null)
                 {
-                    serialise_brtext(data, text.second.drop(skip_n), text_splits.getOrNull(index+1));
+                    val drop_n = skip_n;
+                    skip_n = 0;
+                    serialise_brtext(data, text.second.drop(drop_n), text_splits.getOrNull(index+1));
                     return@forEachIndexed;
                 }
                 val span = text.third!!;
@@ -1446,6 +1090,7 @@ class flashcard_deck_xml
                         data.endTag(null, "entry");
                         if((span.end_idx+1) >= list_end) {
                             data.endTag(null, "list");
+                            in_list = false;
                             skip_n = 1;
                         }
                     }
@@ -1595,7 +1240,6 @@ class flashcard_deck_xml
     }
 }
 // funny spelling lol
-var visibile_busses = true;
 val special_busses = arrayOf(
     "424", "24", "425", "601", "602", "603", "604", "605", "609",
     "606", "607", "608", "618", "610", "611", "612", "613", "622",
@@ -1662,6 +1306,21 @@ class base94
             return if(bytes.isNotEmpty() && bytes[0].toInt() == 0) bytes.copyOfRange(1, bytes.size) else bytes;
         }
     }
+}
+private const val clock_prefs_name = "focusfinder_widget";
+private const val clock_24h_key = "time_24h";
+/** True when times are shown as 13:05, false when shown as 1:05 (no AM/PM). */
+fun use_24h_time(ctx : Context) : Boolean =
+    ctx.getSharedPreferences(clock_prefs_name, Context.MODE_PRIVATE).getBoolean(clock_24h_key, true)
+fun set_24h_time(ctx : Context, use_24h : Boolean)
+{
+    ctx.getSharedPreferences(clock_prefs_name, Context.MODE_PRIVATE).edit().putBoolean(clock_24h_key, use_24h).apply();
+}
+/** Display-only clock format. Serialised timetable data always stays HH:mm. */
+fun format_clock(ctx : Context, cal : GregorianCalendar) : String
+{
+    val pattern = if(use_24h_time(ctx)) "HH:mm" else "h:mm";
+    return SimpleDateFormat(pattern, Locale.getDefault()).format(cal.time);
 }
 fun gregorians_today() : Long
 {
@@ -2464,33 +2123,6 @@ data class week_cached
 {
     @PrimaryKey(autoGenerate = true) var cache_id : Int = 0;
 }
-data class bus_stop_filter_list
-(
-    val bus_id : List<String>,
-)
-
-@Entity
-data class bus_stop_ids
-(
-    @PrimaryKey val stop_id : String,
-    @ColumnInfo val readable_name : String,
-    @ColumnInfo val filter : bus_stop_filter_list,
-)
-
-@Entity
-data class news_article
-(
-    @ColumnInfo val title : String,
-    @ColumnInfo val summary : String,
-    @ColumnInfo val uri : String,
-    @ColumnInfo val topic : String,
-    @ColumnInfo val day_cached: Long,
-    @ColumnInfo val pub_date : String,
-    @ColumnInfo val body : String,
-)
-{
-    @PrimaryKey(autoGenerate = true) var article_id : Int = 0;
-}
 enum class span_type
 {
     FLASHCARD_SPAN_IMAGE,
@@ -2543,6 +2175,329 @@ data class flashcard_id(
     val deck_name : String,
     val card_entry : Int,
 );
+// ---------------------------------------------------------------------------
+// Flashcard deck creator support
+// ---------------------------------------------------------------------------
+/** Inline picture inside a card editor. The picture itself lives in the deck's SVG resources under res_id. */
+class card_image_span(d : android.graphics.drawable.Drawable, val res_id : String) :
+    android.text.style.ImageSpan(d, android.text.style.ImageSpan.ALIGN_BOTTOM)
+/** Inline maths expression (maths DSL source) inside a card editor, drawn as a small chip. */
+class card_maths_span(val source : String, val data : String) : android.text.style.ReplacementSpan()
+{
+    private val label : String = if(source.trim().length > 28) source.trim().take(27) + "…" else source.trim();
+    override fun getSize(paint : Paint, text : CharSequence?, start : Int, end : Int, fm : Paint.FontMetricsInt?) : Int
+        = (paint.measureText("∑ " + label) + paint.textSize).toInt();
+    override fun draw(canvas : Canvas, text : CharSequence?, start : Int, end : Int, x : Float, top : Int, y : Int, bottom : Int, paint : Paint)
+    {
+        val w = paint.measureText("∑ " + label) + paint.textSize;
+        val bg = Paint(paint);
+        bg.color = 0x33808080;
+        canvas.drawRoundRect(RectF(x, top.toFloat(), x + w, bottom.toFloat()), 12f, 12f, bg);
+        canvas.drawText("∑ " + label, x + paint.textSize / 2f, y.toFloat(), paint);
+    }
+}
+/** Paragraph marker for bullet / numbered lists in a card editor. */
+class card_list_span(val ordered : Boolean, val margin : Int) : android.text.style.LeadingMarginSpan
+{
+    override fun getLeadingMargin(first : Boolean) : Int = margin;
+    override fun drawLeadingMargin(c : Canvas, p : Paint, x : Int, dir : Int, top : Int, baseline : Int, bottom : Int,
+                                   text : CharSequence, start : Int, end : Int, first : Boolean, layout : android.text.Layout?)
+    {
+        if(!first) return;
+        var label = "•";
+        if(ordered && text is Spanned)
+        {
+            var n = 1;
+            var ps = start;
+            while(ps > 0)
+            {
+                var q = ps - 1;
+                while(q > 0 && text[q - 1] != '\n') q--;
+                if(card_list_kind(text, q) != 2) break;
+                n++;
+                ps = q;
+            }
+            label = "$n.";
+        }
+        c.drawText(label, x + dir * margin * 0.15f, baseline.toFloat(), p);
+    }
+}
+/** 0 = normal paragraph, 1 = bullet item, 2 = numbered item, for the paragraph starting at ps. */
+fun card_list_kind(text : Spanned, ps : Int) : Int
+{
+    for(sp in text.getSpans(0, text.length, card_list_span::class.java))
+    {
+        if(text.getSpanStart(sp) <= ps && text.getSpanEnd(sp) > ps)
+            return if(sp.ordered) 2 else 1;
+    }
+    return 0;
+}
+/** Bit 1 = bold, bit 2 = italic, for the character at i. */
+fun card_style_flags(text : Spanned, i : Int) : Int
+{
+    var f = 0;
+    for(sp in text.getSpans(i, i + 1, StyleSpan::class.java))
+        f = f or (sp.style and 3);
+    return f;
+}
+data class built_rich_text(val text : String, val spans : List<flashcard_span>, val images : Set<String>)
+/**
+ * Converts an editor's contents into the deck format: plain text plus STYLE / POINT / IMAGE / MATHS spans,
+ * laid out exactly the way flashcard_deck_xml.parse_hypertext produces them.
+ */
+fun build_rich_text(ed : Spanned) : built_rich_text
+{
+    val src = ed.toString();
+    data class para(val start : Int, val end : Int, val list : Int);
+    val paras = ArrayList<para>();
+    var ps = 0;
+    while(true)
+    {
+        val nl = src.indexOf('\n', ps);
+        val pe = if(nl < 0) src.length else nl;
+        paras.add(para(ps, pe, card_list_kind(ed, ps)));
+        if(nl < 0) break;
+        ps = nl + 1;
+    }
+    fun blank(q : para) = src.substring(q.start, q.end).isBlank();
+    var first = 0;
+    var last = paras.size - 1;
+    while(first <= last && paras[first].list == 0 && blank(paras[first])) first++;
+    while(last >= first && blank(paras[last])) last--;
+    val kept = ArrayList<para>();
+    for(i in first..last)
+        if(!(paras[i].list != 0 && blank(paras[i]))) kept.add(paras[i]);
+    if(kept.isEmpty()) return built_rich_text("", emptyList(), emptySet());
+
+    data class item(val start : Int, val end : Int, val ordered : Boolean);
+    val out = StringBuilder();
+    val flags = ArrayList<Int>();
+    val spans = ArrayList<flashcard_span>();
+    val images = HashSet<String>();
+    val groups = ArrayList<ArrayList<item>>();
+    var cur : ArrayList<item>? = null;
+    var cur_kind = 0;
+
+    for((idx, q) in kept.withIndex())
+    {
+        var a = q.start;
+        var b = q.end;
+        while(a < b && src[a].isWhitespace()) a++;
+        while(b > a && src[b - 1].isWhitespace()) b--;
+        val out_start = out.length;
+        for(i in a until b)
+        {
+            val ch = src[i];
+            if(ch == '\uFFFC')
+            {
+                if(q.list != 0) continue;
+                val img = ed.getSpans(i, i + 1, card_image_span::class.java).firstOrNull();
+                val mth = ed.getSpans(i, i + 1, card_maths_span::class.java).firstOrNull();
+                if(img != null)
+                {
+                    spans.add(flashcard_span(out.length, out.length + 1, span_type.FLASHCARD_SPAN_IMAGE, "0;0;${img.res_id}"));
+                    images.add(img.res_id);
+                    out.append('i'); flags.add(0);
+                }
+                else if(mth != null)
+                {
+                    spans.add(flashcard_span(out.length, out.length + 1, span_type.FLASHCARD_SPAN_MATHS, mth.data));
+                    out.append('m'); flags.add(0);
+                }
+                continue;
+            }
+            out.append(ch);
+            flags.add(if(q.list == 0) card_style_flags(ed, i) else 0);
+        }
+        val out_end = out.length;
+        if(q.list != 0)
+        {
+            if(cur == null || cur_kind != q.list)
+            {
+                cur = ArrayList();
+                groups.add(cur);
+                cur_kind = q.list;
+            }
+            cur.add(item(out_start, out_end, q.list == 2));
+        }
+        else
+        {
+            cur = null;
+            cur_kind = 0;
+        }
+        if(q.list != 0 || idx < kept.size - 1)
+        {
+            out.append('\n');
+            flags.add(0);
+        }
+    }
+
+    for(g in groups)
+    {
+        val startl = g.first().start;
+        val endl = g.last().end + 1;
+        for((n, entry) in g.withIndex())
+            spans.add(flashcard_span(entry.start, entry.end, span_type.FLASHCARD_SPAN_POINT, "${entry.ordered};$n;$startl;$endl"));
+    }
+
+    // bold / italic runs, never including newlines, placeholders or edge spaces
+    var i = 0;
+    while(i < flags.size)
+    {
+        val f = flags[i];
+        if(f == 0 || out[i] == '\n') { i++; continue; }
+        var j = i;
+        while(j < flags.size && flags[j] == f && out[j] != '\n') j++;
+        var a = i;
+        var b = j;
+        while(a < b && out[a] == ' ') a++;
+        while(b > a && out[b - 1] == ' ') b--;
+        if(b > a)
+            spans.add(flashcard_span(a, b, span_type.FLASHCARD_SPAN_STYLE, "${(f and 1) != 0};${(f and 2) != 0}"));
+        i = j;
+    }
+    spans.sortBy { it.start_idx };
+    return built_rich_text(out.toString(), spans.toList(), images);
+}
+/** Renders an SVG resource (as stored in a deck) to a drawable no wider than max_w pixels. */
+fun svg_resource_to_drawable(res : android.content.res.Resources, svg_text : String, max_w : Int) : android.graphics.drawable.Drawable?
+{
+    return try {
+        val svg = com.caverock.androidsvg.SVG.getFromString(svg_text);
+        var w = svg.documentWidth;
+        var h = svg.documentHeight;
+        if(w <= 0f || h <= 0f)
+        {
+            val vb = svg.documentViewBox;
+            if(vb != null) { w = vb.width(); h = vb.height(); }
+            else { w = 300f; h = 300f; }
+        }
+        val scale = minOf(1f, max_w.toFloat() / w);
+        val bw = (w * scale).toInt().coerceAtLeast(1);
+        val bh = (h * scale).toInt().coerceAtLeast(1);
+        val bmp = android.graphics.Bitmap.createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888);
+        svg.renderToCanvas(Canvas(bmp), RectF(0f, 0f, bw.toFloat(), bh.toFloat()));
+        val d = android.graphics.drawable.BitmapDrawable(res, bmp);
+        d.setBounds(0, 0, bw, bh);
+        d
+    } catch(e : Exception) {
+        Log.e("svg", "Unable to render image resource", e);
+        null
+    }
+}
+data class card_image_data(val svg : String, val thumb : android.graphics.Bitmap)
+
+/** JavaScript string literal (quotes, backslashes, newlines and $ all safely escaped). */
+fun js_quote(value : String) : String = org.json.JSONObject.quote(value)
+
+/** Clicks the "sign in with Google" button on the Focus login page. */
+fun google_login_button_js() : String = """
+(function() {
+  var el = document.getElementsByClassName("group relative flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-gray-700 shadow-xs transition-all duration-200 hover:border-gray-300 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2")[0];
+  if (!el) {
+    var all = document.querySelectorAll("a,button");
+    for (var i = 0; i < all.length; i++) {
+      if (/google/i.test((all[i].textContent || "") + (all[i].href || ""))) { el = all[i]; break; }
+    }
+  }
+  if (el) el.click();
+})();
+"""
+
+/** Picks the saved account on Google's account chooser. */
+fun google_account_chooser_js(username : String) : String = """
+(function() {
+  var user = __USER__.toLowerCase();
+  var d = document.querySelectorAll("div[data-button-type='multipleChoiceIdentifier'], [data-identifier]");
+  for (var i = 0; i < d.length; i++) {
+    var id = (d[i].getAttribute("data-identifier") || "").toLowerCase();
+    if (id == user) { d[i].click(); break; }
+  }
+})();
+""".replace("__USER__", js_quote(username))
+
+/**
+ * Types the saved email / password into Google's sign-in pages.
+ * Runs once per page, waits for the real (visible) field instead of relying on keyboard focus,
+ * fires the input events Google's page listens for, and never submits the password more than twice.
+ */
+fun google_signin_js(username : String, password : String) : String = """
+(function() {
+  if (window.__ffSignin) return;
+  window.__ffSignin = true;
+  var USER = __USER__;
+  var PASS = __PASS__;
+  function visible(el) {
+    return !!el && !el.disabled && el.offsetParent !== null && el.getClientRects().length > 0;
+  }
+  function setValue(el, v) {
+    var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+    el.focus();
+    setter.call(el, v);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  function clickNext(kind) {
+    var b = document.querySelector("#" + kind + "Next button") || document.querySelector("#" + kind + "Next");
+    if (!b) {
+      var buttons = document.querySelectorAll("button");
+      for (var i = 0; i < buttons.length; i++) {
+        if ((buttons[i].textContent || "").trim() == "Next") { b = buttons[i]; break; }
+      }
+    }
+    if (b) b.click();
+  }
+  var confirmDone = false;
+  var continueDone = false;
+  var userDone = false;
+  var tries = 0;
+  function step() {
+    tries++;
+    if (tries > 60) return;
+    var pw = document.querySelector("input[type='password']:not([name='hiddenPassword']):not([aria-hidden='true'])");
+    if (visible(pw)) {
+      var n = parseInt(window.localStorage.getItem("ff_pw_attempts") || "0");
+      if (n >= 2) return;
+      window.localStorage.setItem("ff_pw_attempts", String(n + 1));
+      setValue(pw, PASS);
+      setTimeout(function() { clickNext("password"); }, 400);
+      return;
+    }
+    if (/confirmidentifier/.test(window.location.href) && !confirmDone) {
+      confirmDone = true;
+      clickNext("identifier");
+    }
+    var id = document.querySelector("input#identifierId, input[name='identifier'], input[type='email']");
+    if (visible(id) && !userDone) {
+      userDone = true;
+      setValue(id, USER);
+      setTimeout(function() { clickNext("identifier"); }, 400);
+    }
+    if (!continueDone && !visible(id)) {
+      var fields = document.querySelectorAll("input:not([type='hidden']):not([type='checkbox']):not([type='radio'])");
+      var anyField = false;
+      for (var f = 0; f < fields.length; f++) { if (visible(fields[f])) { anyField = true; break; } }
+      if (!anyField) {
+        var cands = document.querySelectorAll("button, [role='button'], input[type='submit'], a");
+        for (var c = 0; c < cands.length; c++) {
+          var label = (cands[c].textContent || cands[c].value || "").trim();
+          if (/^continue$/i.test(label) && visible(cands[c])) {
+            var clicks = parseInt(window.localStorage.getItem("ff_continue_clicks") || "0");
+            if (clicks >= 3) break;
+            window.localStorage.setItem("ff_continue_clicks", String(clicks + 1));
+            continueDone = true;
+            cands[c].click();
+            break;
+          }
+        }
+      }
+    }
+    setTimeout(step, 500);
+  }
+  step();
+})();
+""".replace("__USER__", js_quote(username)).replace("__PASS__", js_quote(password))
+
 @Entity
 data class flashcard_deck(
     @PrimaryKey var deck_name : String,
@@ -2578,14 +2533,6 @@ class week_list_converter
     fun week_list_to_json(wlist : week_day_list): String = Gson().toJson(wlist)
     @TypeConverter
     fun json_to_week_list(str : String): week_day_list = Gson().fromJson(str,week_day_list::class.java)
-}
-
-class bus_filter_list_converter
-{
-    @TypeConverter
-    fun bus_filter_list_to_json(wlist : bus_stop_filter_list): String = Gson().toJson(wlist)
-    @TypeConverter
-    fun json_to_bus_filter_list(str : String): bus_stop_filter_list = Gson().fromJson(str,bus_stop_filter_list::class.java)
 }
 
 class string_list_converter
@@ -2632,10 +2579,6 @@ interface week_dao
 {
     @Query("SELECT * FROM week_cached")
     fun get_all() : LiveData<List<week_cached>>;
-    @Query("SELECT * FROM bus_stop_ids")
-    fun get_all_stops() : LiveData<List<bus_stop_ids>>;
-    @Query("SELECT * FROM news_article")
-    fun get_all_articles() : LiveData<List<news_article>>;
     @Query("SELECT * FROM week_cached WHERE week_id IN (:week_ids)")
     fun get_by_week(week_ids : IntArray) : List<week_cached>;
     @Query("SELECT * FROM flashcard_deck")
@@ -2644,20 +2587,12 @@ interface week_dao
     @Insert
     suspend fun insert_week(vararg week_days : week_cached);
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert_stop(vararg stops: bus_stop_ids);
-    @Insert
-    suspend fun insert_articles(vararg articles : news_article);
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert_decks(vararg decks : flashcard_deck);
 
     @Delete
     suspend fun delete_week(week_day : week_cached);
     @Query("DELETE FROM week_cached")
     suspend fun delete_all();
-    @Query("DELETE FROM bus_stop_ids")
-    suspend fun delete_all_stops();
-    @Query("DELETE FROM news_article")
-    suspend fun delete_all_articles();
     @Query("DELETE FROM week_cached WHERE name = :name AND is_main = 0")
     suspend fun delete_of(name : String);
     /**
@@ -2669,25 +2604,19 @@ interface week_dao
         delete_of(friend.name);
         insert_week(friend);
     }
-    @Query("DELETE FROM bus_stop_ids WHERE stop_id = :id")
-    suspend fun delete_stop(id : String);
     @Query("DELETE FROM flashcard_deck WHERE deck_name = :deck_name")
     suspend fun delete_deck(deck_name : String);
-    @Query("UPDATE bus_stop_ids SET `filter` = :filter WHERE stop_id = :stop_id")
-    suspend fun update_bus_filter(filter : bus_stop_filter_list, stop_id : String);
 }
-const val current_version = 29;
+const val current_version = 30;
 var delete_flashcard_prefs = false;
 var on_delete : (() -> Unit)? = null;
-data class db_chng(val version : Int, val wc_change : Boolean, val bsi_change : Boolean, val na_change : Boolean, val fd_change : Boolean)
+data class db_chng(val version : Int, val wc_change : Boolean, val fd_change : Boolean)
 {
     fun migration() : Migration
     {
         val m = object : Migration(version, version+1) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 if(wc_change) db.delete("week_cached", null, null);
-                if(bsi_change) db.delete("bus_stop_ids", null, null);
-                if(na_change) db.delete("news_article", null, null);
                 if(fd_change) {
                     db.delete("flashcard_deck", null, null)
                     delete_flashcard_prefs = true;
@@ -2698,12 +2627,20 @@ data class db_chng(val version : Int, val wc_change : Boolean, val bsi_change : 
     }
 }
 val changes_database = arrayOf(
-    db_chng(26, false, false, false, true).migration(),
-    db_chng(27, false, false, false, true).migration(),
-    db_chng(28, false, false, false, true).migration(),
+    db_chng(26, false, true).migration(),
+    db_chng(27, false, true).migration(),
+    db_chng(28, false, true).migration(),
+    // The news and transit features were removed: drop their tables but keep
+    // every timetable and flashcard the user already has.
+    object : Migration(29, 30) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("DROP TABLE IF EXISTS `bus_stop_ids`");
+            db.execSQL("DROP TABLE IF EXISTS `news_article`");
+        }
+    },
 )
-@TypeConverters(value = [week_list_converter::class, bus_filter_list_converter::class, string_list_converter::class, progress_converters::class, flashcard_converter::class])
-@Database(entities = [week_cached::class, bus_stop_ids::class, news_article::class, flashcard_deck::class], version = current_version, exportSchema = false)
+@TypeConverters(value = [week_list_converter::class, string_list_converter::class, progress_converters::class, flashcard_converter::class])
+@Database(entities = [week_cached::class, flashcard_deck::class], version = current_version, exportSchema = false)
 abstract class week_database : RoomDatabase()
 {
     abstract fun get_week_dao() : week_dao;
@@ -2737,32 +2674,20 @@ abstract class week_database : RoomDatabase()
 class week_repo(private val dao : week_dao)
 {
     val weeks = dao.get_all();
-    val stops = dao.get_all_stops();
-    val articles = dao.get_all_articles();
     val flashcards = dao.get_all_flashcards();
     suspend fun insert(todo: week_cached) = dao.insert_week(todo);
-    suspend fun insert_stop(id : bus_stop_ids) = dao.insert_stop(id);
-    suspend fun insert_article(art : news_article) = dao.insert_articles(art);
     suspend fun insert_deck(deck : flashcard_deck) = dao.insert_decks(deck);
     suspend fun delete_all() = dao.delete_all();
-    suspend fun delete_all_stops() = dao.delete_all_stops();
-    suspend fun delete_all_articles() = dao.delete_all_articles();
     suspend fun delete_week(week : week_cached) = dao.delete_week(week);
     suspend fun delete_of(name : String) = dao.delete_of(name);
     suspend fun replace_friend(friend : week_cached) = dao.replace_friend(friend);
-    suspend fun delete_stop(id : String) = dao.delete_stop(id);
     suspend fun delete_deck(deck : String) = dao.delete_deck(deck);
-    suspend fun update_bus_filter(new_filter : List<String>, id : String) = dao.update_bus_filter(
-        bus_stop_filter_list
-    (new_filter), id);
 }
 
 class week_view(application: Application) : AndroidViewModel(application)
 {
     private val caches : week_repo;
     val all_weeks : LiveData<List<week_cached>>
-    val all_stops : LiveData<List<bus_stop_ids>>;
-    val all_articles : LiveData<List<news_article>>;
     val all_flashcards : LiveData<List<flashcard_deck>>;
 
     init
@@ -2770,31 +2695,17 @@ class week_view(application: Application) : AndroidViewModel(application)
         val dao = week_database.get_database(application).get_week_dao();
         caches = week_repo(dao);
         all_weeks = caches.weeks;
-        all_stops = caches.stops;
-        all_articles = caches.articles;
         all_flashcards = caches.flashcards;
     }
 
     fun insert(week : week_cached) = viewModelScope.launch {
         caches.insert(week);
     }
-    fun insert_stop(stop : bus_stop_ids) = viewModelScope.launch {
-        caches.insert_stop(stop);
-    }
-    fun insert_article(art : news_article) = viewModelScope.launch {
-        caches.insert_article(art);
-    }
     fun insert_deck(deck : flashcard_deck) = viewModelScope.launch {
         caches.insert_deck(deck);
     }
     fun clear_all() = viewModelScope.launch {
         caches.delete_all()
-    }
-    fun clear_all_stops() = viewModelScope.launch {
-        caches.delete_all_stops();
-    }
-    fun clear_all_articles() = viewModelScope.launch {
-        caches.delete_all_articles();
     }
     fun delete(week : week_cached) = viewModelScope.launch {
         caches.delete_week(week);
@@ -2807,419 +2718,6 @@ class week_view(application: Application) : AndroidViewModel(application)
     }
     fun delete_deck(deck : String) = viewModelScope.launch {
         caches.delete_deck(deck);
-    }
-    fun delete_stop(stop : String) = viewModelScope.launch {
-        caches.delete_stop(stop);
-    }
-    fun update_bus_filter(new_filter : List<String>, id : String) = viewModelScope.launch {
-        caches.update_bus_filter(new_filter, id);
-    }
-}
-fun init_timerecycler(adapt : RecyclerView.Adapter<timetable_adapter.ViewHolder>, rec : RecyclerView)
-{
-    var ly : LinearLayoutManager = LinearLayoutManager(rec.context);
-    rec.layoutManager = ly;
-    val did = DividerItemDecoration(rec.context, ly.getOrientation());
-    val drw = GradientDrawable();
-    drw.setSize(1, 2);
-    drw.setColor(rec.context.resources.getColor(R.color.separator));
-    did.setDrawable(drw);
-    rec.addItemDecoration(did);
-    rec.adapter = adapt;
-}
-class transit_dep_adapter : RecyclerView.Adapter<transit_dep_adapter.ViewHolder>
-{
-    var infl : LayoutInflater;
-    var ctx : Context;
-    var stop : focus_main.bus_stop = focus_main.bus_stop("", emptyList(), emptyList(), emptyList(),
-        ArrayList(), "");
-    var flist = emptyList<focus_main.bus_stop_departure>();
-    var list_s = emptyList<focus_main.bus_stop_departure>();
-    constructor(c : Context)
-    {
-        ctx = c;
-        infl = LayoutInflater.from(ctx);
-    }
-
-    fun set_stop(b : focus_main.bus_stop)
-    {
-        stop = b;
-        list_s = stop.stop_deps.filter {
-            stop.filter.indexOf(it.name) >= 0 || stop.filter.isEmpty();
-        }
-        flist = list_s.filter {
-            it.name in special_busses
-        };
-        super.notifyDataSetChanged();
-        //if(stop.stop_deps.size > 0)
-        //    super.notifyItemRangeInserted(0, stop.stop_deps.size);
-    }
-
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int
-    ): ViewHolder {
-        val vw = infl.inflate(R.layout.transit_dep_data, parent, false);
-        return ViewHolder(vw);
-    }
-
-    override fun onBindViewHolder(
-        holder: ViewHolder,
-        position: Int
-    ) {
-        val list = if(visibile_busses) list_s else flist;
-        val item: focus_main.bus_stop_departure = list[position];
-        if(item.name in special_busses)
-            holder.hold.setBackgroundColor(get_colour_id(ctx, R.attr.p_material_primary_10));
-        else
-            holder.hold.setBackgroundColor(Color.TRANSPARENT);
-        holder.bus.text = item.name;
-        holder.desc.text = item.desc;
-        val t = if(item.arrival == "Due") "Now" else item.arrival;
-        holder.due.text = t;
-    }
-
-    override fun getItemCount(): Int {
-        if(visibile_busses)
-            return list_s.size;
-        else
-            return flist.size;
-    }
-    inner class ViewHolder : RecyclerView.ViewHolder {
-        val bus : TextView;
-        val desc : TextView;
-        val due : TextView;
-        val hold : LinearLayout;
-        //val bs_d_adapt : timetable_adapter;
-
-        constructor(iv : View) : super(iv) {
-            bus = iv.findViewById<TextView>(R.id.bd_bus);
-            desc = iv.findViewById<TextView>(R.id.bd_desc);
-            due = iv.findViewById<TextView>(R.id.bd_due);
-            hold = iv.findViewById<LinearLayout>(R.id.bd_view);
-        }
-    }
-
-}
-abstract class transit_onclick
-{
-    abstract fun onClickId(stop : focus_main.bus_stop, id : Int);
-}
-class transit_adapter(val onclick : transit_onclick, val view : week_view, val ctx : Context, val infl : LayoutInflater = LayoutInflater.from(ctx)) :
-    RecyclerView.Adapter<transit_adapter.ViewHolder>()
-{
-    var list : ArrayList<focus_main.bus_stop> = ArrayList<focus_main.bus_stop>();
-    var flist = ArrayList<focus_main.bus_stop>();
-    /*fun clear_stops()
-    {
-        val l_ = list.size;
-        val fl = flist.size;
-        list.clear();
-        flist.clear();
-
-        if(fl <= 0 && (!visibile_busses || l_ <= 0))
-            return;
-
-        if(visibile_busses)
-            super.notifyItemRangeRemoved(0, l_);
-        else
-            super.notifyItemRangeRemoved(0, fl);
-    }*/
-
-    fun change_stop(stop : focus_main.bus_stop, i : Int)
-    {
-        if(i >= list.size)
-            return add_stop(stop);
-        Log.println(Log.DEBUG, "update", "updating ${list[i].stop_name} with ${stop.stop_name} diff ${list[i].stop_deps.size} ${stop.stop_deps.size}");
-        val ix = flist.indexOf(list[i]);
-        val act = focus_main.bus_stop(stop.stop_name, stop.stop_busses, stop.stopf_busses, stop.stop_deps, list[i].filter, stop.stop_id);
-        if(ix >= 0)
-            flist[ix] = act;
-        list[i] = act;
-
-        if(visibile_busses)
-            super.notifyItemChanged(i);
-        else if(ix >= 0)
-            super.notifyItemChanged(ix);
-    }
-
-    fun add_stop(stop : focus_main.bus_stop)
-    {
-        list.add(stop);
-        if(stop.stopf_busses.size > 0)
-        {
-            flist.add(stop);
-            super.notifyItemInserted(list.size-1);
-        }
-        else if(visibile_busses)
-            super.notifyItemInserted(list.size-1);
-    }
-
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int
-    ): ViewHolder {
-        val vw = infl.inflate(R.layout.transit_data, parent, false);
-        return ViewHolder(vw);
-    }
-
-    override fun onBindViewHolder(
-        holder: ViewHolder,
-        position: Int
-    ) {
-        val _list = if(visibile_busses) list else flist;
-        val item: focus_main.bus_stop = _list[position];
-        holder.tv.text = item.stop_name;
-        holder.bs_b_adapt.t_list.clear();
-        val __list = if(visibile_busses) item.stop_busses else item.stopf_busses;
-        holder.bs_b_adapt.t_list.addAll(__list);
-        holder.bs_b_adapt.filter_list = item.filter.clone() as ArrayList<String>;
-        holder.bs_b_adapt.notifyDataSetChanged();
-
-        holder.bs_d_adapt.set_stop(item);
-        holder.idx = position;
-        holder.mapb.setOnClickListener {
-            onclick.onClickId(item, position);
-        }
-    }
-
-    override fun getItemCount(): Int {
-        return if(visibile_busses) list.size else flist.size;
-    }
-    abstract class transit_ontouch : RecyclerView.OnItemTouchListener
-    {
-        abstract val n : Int;
-        abstract val cap : Int;
-        override fun onInterceptTouchEvent(
-            rv: RecyclerView,
-            e: MotionEvent
-        ): Boolean {
-            if(n < cap)
-                return false;
-            val action = e.action;
-            when (action) {
-                MotionEvent.ACTION_MOVE -> rv.parent.requestDisallowInterceptTouchEvent(true);
-            }
-            return false;
-        }
-
-        override fun onTouchEvent(
-            rv: RecyclerView,
-            e: MotionEvent
-        ) {
-        }
-
-        override fun onRequestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {
-        }
-    }
-    inner class ViewHolder : RecyclerView.ViewHolder {
-        val tv : TextView;
-        val bs_b : RecyclerView;
-        val bs_b_adapt : timetable_adapter;
-
-        val bs_d : RecyclerView;
-        val bs_d_adapt : transit_dep_adapter;
-        var idx : Int? = null;
-        val mapb : Button;
-
-        constructor(iv : View) : super(iv) {
-            tv = iv.findViewById<TextView>(R.id.bs_name);
-            bs_b = iv.findViewById<RecyclerView>(R.id.bs_busses);
-            mapb = iv.findViewById<Button>(R.id.open_map);
-
-            bs_b_adapt = object : timetable_adapter(false, ctx) {
-                override fun on_item_click(item : Int) {
-                    val i_dx = idx ?: return;
-                    val _list = if(visibile_busses) list else flist;
-                    val item_ = _list[i_dx];
-                    val bus_n = t_list[item];
-                    val fi = item_.filter.indexOf(bus_n);
-                    if(fi >= 0)
-                        item_.filter.remove(bus_n);
-                    else
-                        item_.filter.add(bus_n);
-                    bs_d_adapt.set_stop(item_);
-                    bs_b_adapt.filter_list = item_.filter.clone() as ArrayList<String>;
-                    bs_b_adapt.notifyDataSetChanged();
-                    view.update_bus_filter(item_.filter.toList(), item_.stop_id);
-                    //list[item]
-                }
-            };
-
-            bs_b.addOnItemTouchListener(object : transit_ontouch()
-            {
-                override val n: Int
-                    get() = bs_b_adapt.t_list.size;
-                override val cap : Int = 8;
-            })
-            init_timerecycler(bs_b_adapt, bs_b);
-
-            bs_d = iv.findViewById<RecyclerView>(R.id.bs_deps);
-
-            bs_d_adapt = transit_dep_adapter(ctx);
-
-            bs_d.addOnItemTouchListener(object : transit_ontouch()
-            {
-                override val n: Int
-                    get() = if(visibile_busses) bs_d_adapt.list_s.size else bs_d_adapt.flist.size;
-                override val cap : Int = 5;
-            })
-
-            var ly : LinearLayoutManager = LinearLayoutManager(ctx);
-            bs_d.layoutManager = ly;
-            val did = DividerItemDecoration(ctx, ly.getOrientation());
-            val drw = GradientDrawable();
-            drw.setSize(1, 2);
-            drw.setColor(ctx.resources.getColor(R.color.separator));
-            did.setDrawable(drw);
-            bs_d.addItemDecoration(did);
-            bs_d.adapter = bs_d_adapt;
-        }
-    }
-}
-class article_adapter : RecyclerView.Adapter<article_adapter.ViewHolder>
-{
-    var infl : LayoutInflater;
-    var ctx : Context;
-    var list : List<news_article>;
-    constructor(c : Context, v : List<news_article>)
-    {
-        ctx = c;
-        infl = LayoutInflater.from(ctx);
-        list = v;
-    }
-
-    fun change_topic(nv : List<news_article>)
-    {
-        list = nv;
-        super.notifyDataSetChanged();
-    }
-
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int
-    ): ViewHolder {
-        val vw = infl.inflate(R.layout.article_layout, parent, false);
-        return ViewHolder(vw);
-    }
-
-    override fun onBindViewHolder(
-        holder: ViewHolder,
-        position: Int
-    ) {
-        holder.expanded = false;
-        val art = list[position];
-        holder.art_body.autoLinkMask = 0;
-        holder.art_body.movementMethod = LinkMovementMethod.getInstance();
-        val si = Html.fromHtml(art.body, Html.FROM_HTML_MODE_LEGACY, object : Html.ImageGetter {
-            override fun getDrawable(source: String): Drawable? {
-                val source_act = "images/" + source.split("/").drop(3).joinToString("/");
-                val file = File(ctx.filesDir, source_act);
-                Log.println(Log.DEBUG, "try decoding", "file ${file.toString()}, ${file.exists()}");
-                if(!file.isFile || !file.exists())
-                    return null;
-
-                Log.println(Log.DEBUG, "decoding", "file ${file.toString()}");
-
-                val bitmap = BitmapFactory.decodeFile(file.toString());
-
-                val how = bitmap.height.toFloat() / bitmap.width.toFloat();
-                val width = ctx.resources.displayMetrics.widthPixels;
-                val height = width * how;
-                Log.println(Log.DEBUG, "w", "${bitmap.width}, ${bitmap.height}, ${width}, ${height}");
-                val drawable = bitmap.scale(width, height.roundToInt(), false).toDrawable(ctx.resources);
-
-                Log.println(Log.DEBUG, "idth", "${width}")
-                drawable.setBounds(0, 0, width, height.roundToInt());
-                return drawable;
-            }
-        }, null);
-        val sp = SpannableString(si);
-        for(url_span in sp.getSpans(0, sp.length, URLSpan::class.java))
-        {
-            val uri = url_span.url
-            if(!uri.startsWith("/"))
-                continue;
-            val new_uri = "https://www.bbc.co.uk" + uri;
-
-            val st = si.getSpanStart(url_span);
-            val en = si.getSpanEnd(url_span);
-            sp.removeSpan(url_span);
-
-            val uri_span = URLSpan(new_uri);
-            sp.setSpan(uri_span, st, en, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        for(rel_span in sp.getSpans(0, sp.length, RelativeSizeSpan::class.java))
-        {
-            if(rel_span.sizeChange < 1)
-                continue;
-            val st = si.getSpanStart(rel_span);
-            val en = si.getSpanEnd(rel_span);
-            sp.removeSpan(rel_span);
-
-            val r_span = RelativeSizeSpan(rel_span.sizeChange*1.5f);
-            sp.setSpan(r_span, st, en, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        for(image_span in sp.getSpans(0, sp.length, ImageSpan::class.java))
-        {
-            Log.println(Log.DEBUG, "image_span: ", "${image_span.source}, ${image_span.drawable}, ${image_span.drawable.minimumWidth}, ${image_span.drawable.minimumHeight}");
-        }
-        holder.art_body.text = "";
-        holder.art_body.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f);
-        holder.art_body.text = sp;
-
-        holder.vsep.visibility = View.GONE;
-        holder.art_body.visibility = View.GONE;
-        holder.art_exp.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, android.R.drawable.arrow_down_float);
-
-        holder.art_name.text = art.title;
-        holder.art_date.text = "Published on ${art.pub_date}";
-        holder.art_sum.text = art.summary;
-        holder.art_uri.setOnClickListener {
-            val browser_launch = Intent(Intent.ACTION_VIEW, art.uri.toUri());
-            ctx.startActivity(browser_launch);
-        }
-        holder.art_exp.setOnClickListener {
-            holder.expanded = !holder.expanded;
-            if(holder.expanded)
-            {
-                holder.vsep.visibility = View.VISIBLE;
-                holder.art_body.visibility = View.VISIBLE;
-                holder.art_exp.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, android.R.drawable.arrow_up_float);
-            }
-            else
-            {
-                holder.vsep.visibility = View.GONE;
-                holder.art_body.visibility = View.GONE;
-                holder.art_exp.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, android.R.drawable.arrow_down_float);
-            }
-        }
-    }
-
-    override fun getItemCount(): Int {
-        return list.size;
-    }
-    inner class ViewHolder : RecyclerView.ViewHolder {
-        val art_name : TextView;
-        val art_date : TextView;
-        val art_sum : TextView;
-        val art_uri : Button;
-        val art_body : TextView;
-        val vsep : View;
-        val art_exp : Button;
-        var expanded = false;
-        //val bs_d_adapt : timetable_adapter;
-
-        @SuppressLint("ClickableViewAccessibility")
-        constructor(iv : View) : super(iv) {
-            art_name = iv.findViewById<TextView>(R.id.art_name);
-            art_date = iv.findViewById<TextView>(R.id.art_date);
-            art_sum = iv.findViewById<TextView>(R.id.art_sum);
-            art_uri = iv.findViewById<Button>(R.id.link_url);
-            art_body = iv.findViewById<TextView>(R.id.art_body);
-            vsep = iv.findViewById<View>(R.id.view48);
-            art_exp = iv.findViewById<Button>(R.id.button4);
-        }
     }
 }
 abstract class timetable_adapter(val hf : Boolean, val ctx : Context, var filter_list : ArrayList<String> = ArrayList(), val infl : LayoutInflater = LayoutInflater.from(ctx)) :
@@ -3506,7 +3004,6 @@ class timetable_view
     var layout : LinearLayout;
     var rec : RecyclerView;
     var adapt : timetable_adapter;
-    var sdfmt : SimpleDateFormat = SimpleDateFormat("HH:mm");
     constructor(vt : TextView, vr : TextView, vs : TextView, vtl : TextView, l : LinearLayout, r : RecyclerView)
     {
         vstaff = vs;
@@ -3526,11 +3023,9 @@ class timetable_view
     }
     fun set_info(ev: timetable_event, s : ArrayList<String>, v : Boolean)
     {
-        var str_b = sdfmt.format(ev.time_start.getTime());
-        var str_a = sdfmt.format(ev.time_end.getTime());
-        var str_c = "$str_b - $str_a";
-
-        vtime.text = str_c;
+        val str_b = format_clock(rec.context, ev.time_start);
+        val str_a = format_clock(rec.context, ev.time_end);
+        vtime.text = "$str_b - $str_a";
 
         vroom.text = "room: ${ev.room}";
         vtitle.text = "${ev.title}";
@@ -3756,86 +3251,6 @@ abstract class gesture_swipe : View.OnTouchListener
     abstract fun onDoubleClick(e : MotionEvent);
     abstract fun onClick(e : MotionEvent);
 }
-class weather_view(var visibility : TextView, var precipitation : TextView, var time : TextView, var icon : ImageView, var temp : TextView)
-{
-    var sdfmt = SimpleDateFormat("HH:mm");
-    fun render(wh: weather_hour)
-    {
-        visibility.text = "${wh.visibility.toInt()} m";
-        precipitation.text = String.format("%.2f mm", wh.rainp);
-        time.text = sdfmt.format(wh.time.time);
-        icon.setImageDrawable(wh.wdraw);
-        temp.text = "${wh.temp}°C";
-    }
-}
-class weather_hour
-{
-    var temp : Double;
-    var rainp : Double;
-    var wdraw : Drawable;
-    var is_day : Boolean;
-    var wcode : Int;
-    var visibility : Double;
-    var time : GregorianCalendar;
-    constructor(t : Double, wb : Drawable, ranp : Double, is_dy : Boolean, wc : Int, v : Double, t2 : GregorianCalendar)
-    {
-        temp = t;
-        wdraw = wb;
-        rainp = ranp;
-        is_day = is_dy;
-        wcode = wc;
-        visibility = v;
-        time = t2;
-    }
-    fun is_raining() : Boolean
-    {
-        return (rainp > 0.01);
-    }
-}
-class weather_day
-{
-    var min_temp : Double;
-    var max_temp : Double;
-    var wdraw : Drawable?;
-    var rainp : Double;
-    var is_day : Boolean;
-    var today : Boolean;
-
-    var time = arrayOfNulls<weather_hour>(16-8 + 1);
-    constructor()
-    {
-        min_temp = 0.0;
-        max_temp = 0.0;
-        wdraw = null;
-        rainp = 0.0;
-        is_day = false;
-        today = false;
-    }
-
-    fun initialise(td : Boolean, isd : Boolean, fc: focus_main)//mt : Double, mxt : Double, wb : Drawable, ranp : Double, is_dy : Boolean, t : Boolean)
-    {
-        //val wb = fc.weather_hours_to_draw(time);
-        val (wb, mt, mxt, ranp) = fc.weather_hours_to_data(time);
-        min_temp = mt;
-        max_temp = mxt;
-        wdraw = wb;
-        rainp = ranp;
-        if(td)
-            is_day = isd;
-        today = td;
-    }
-    fun add_wentry(wh : weather_hour, hour : Int)
-    {
-        if(hour < 8 || hour > 16)
-            return;
-        val nh = hour - 8;
-        time[nh] = wh;
-    }
-    fun is_raining() : Boolean
-    {
-        return (rainp > 0.01);
-    }
-}
 var current_share_name : String? = null;
 var current_share : String? = null;
 var current_nmsg : ByteArray? = null;
@@ -3993,7 +3408,6 @@ class timetable_friend
     var person_name : String;
     var week_id : Int;
     var day_time : Long;
-    var progress = ArrayList<focus_progress_lesson>();
 
     constructor(name : String, wid : Int, dt : Long)
     {
@@ -4020,26 +3434,7 @@ class timetable_friend
             wlist.day_list += wd;
         }
 
-        return week_cached(this.week_id, this.day_time, this.person_name, false, wlist, wslist.toList(), this.progress);
-    }
-}
-class transit_array_adapter(val ctx: Context, val layout: Int, val items : ArrayList<bus_stop_ids>, val items_string : ArrayList<String> =
-    ArrayList<String>(items.map {
-        bus -> bus.readable_name;
-    }.toList())
-) : ArrayAdapter<String>(ctx, layout, items_string) {
-
-    fun update_items(new_items : ArrayList<bus_stop_ids>)
-    {
-        items.clear();
-        items.addAll(new_items);
-
-        items_string.clear();
-        items_string.addAll(new_items.map {
-            bus -> bus.readable_name
-        });
-
-        super.notifyDataSetChanged();
+        return week_cached(this.week_id, this.day_time, this.person_name, false, wlist, wslist.toList(), emptyList());
     }
 }
 class focus_nfc_reader(val act : focus_main) : NfcAdapter.ReaderCallback
@@ -5231,7 +4626,6 @@ class barstyle_span(val centre : Boolean, val bar_height : Float) : LineBackgrou
 var hce_supported = false;
 class focus_main : AppCompatActivity() {
     var date: GregorianCalendar = create_gregorian();
-    var cookies: String? = null;
     var sdfmt4: SimpleDateFormat = SimpleDateFormat("EEEE, d'th' MMMM yyyy");
     var sdfmt3: SimpleDateFormat = SimpleDateFormat("EEEE, d'rd' MMMM yyyy");
     var sdfmt2: SimpleDateFormat = SimpleDateFormat("EEEE, d'nd' MMMM yyyy");
@@ -5240,9 +4634,7 @@ class focus_main : AppCompatActivity() {
     var fc_sdf = SimpleDateFormat("dd/MM/yy");
     var week_starts = arrayOfNulls<GregorianCalendar>(2);
     var days = arrayOfNulls<timetable_day>(12);
-    var wdays = arrayOfNulls<weather_day>(14);
     //var views = arrayOfNulls<timetable_view>(4);
-    var wviews = arrayOfNulls<weather_view>(9);
     var lbody: String? = null;
     var lbody_2 : String? = null;
     var progresses = ArrayList<focus_progress_lesson>();
@@ -5251,41 +4643,23 @@ class focus_main : AppCompatActivity() {
     var person_name: String? = null;
     var self_person: Boolean = false;
     var nulltimetable_day: timetable_day? = null;
-    var weather_cached = AtomicBoolean(false);
     var cache_view: week_view? = null;
-    var fusedLocationClient: FusedLocationProviderClient? = null;
-    var longt: Double = 0.0;
-    var latt: Double = 0.0;
     var friends = ArrayList<timetable_friend>();
     var cur_selced = -1;
     var unloaded: AtomicBoolean = AtomicBoolean(true);
-    var bus_stopped = Semaphore(-1);
-    var bus_data = Semaphore(-1);
-    var news_sem = Semaphore(-1);
     var flash_sem = Semaphore(-1);
-    var nclear_ui = AtomicBoolean(false);
     var current_lesson = 0;
 
     // bus_stopped : AtomicBoolean = AtomicBoolean(false);
     var shared_prefs: SharedPreferences? = null;
     var widget_prefs : SharedPreferences? = null;
-    var weather: Boolean = true;
-    var cur_weather : Boolean = true;
     var hide_friends: Boolean = false;
-    var weather_locale = false;
-    var share_progress = false;
-    var cur_weather_locale = false;
-    var dweather_hash = Hashtable<Int, Drawable>();
-    var current_temp: Double = 0.0;
-    var mod_count: AtomicInt = AtomicInt(0);
     //var nmod_count : AtomicInt = AtomicInt(0);
     val alive_sem = Semaphore(-1);
-    var transit_refresh = 30;
     var nfc_adapter: NfcAdapter? = null;
     val share_version = 4;
     val progress_version = 1;
     var try_login = false;
-    var news_expect : AtomicInt = AtomicInt(0);
     var timetable_expect : AtomicInt = AtomicInt(-1);
     var export_deck_lambda : (() -> flashcard_deck)? = null;
     val export_flashcards = registerForActivityResult(ActivityResultContracts.CreateDocument("application/xml"), {
@@ -5334,42 +4708,6 @@ class focus_main : AppCompatActivity() {
 
         flashcards_loaded(decks);
     }
-    val article_observer : Observer<List<news_article>> = Observer { articles ->
-        val v = news_expect.get();
-        if(v > 0 && v != articles.size)
-            return@Observer;
-        //if(nmod_count.updateAndGet { i -> if(i>0)i-1 else i; } > 0)
-        //    return@Observer;
-        if(!news_sem.tryAcquire())
-            return@Observer;
-
-        val greg = create_gregorian();
-        var today = greg.timeInMillis/1000/60/60/24;
-        if(greg.get(Calendar.HOUR_OF_DAY) < 7)
-            today--;
-        val bool = articles.any { it.day_cached == today };
-        if(!bool)
-            news_thread();
-        else
-            news_load(articles);
-    }
-    val stop_observer: Observer<List<bus_stop_ids>> = Observer { cur_view ->
-        val stop_ac = acquire_stop();
-        if (stop_ac == 0)
-            return@Observer
-        if (stop_ac == 1) {
-            if (mod_count.getAndUpdate { i ->
-                    if (i > 0) i - 1 else i;
-                } > 0)
-                bus_data.release();
-            else
-                transit_do_thread(cur_view);
-        } else if (stop_ac == 2) {
-            runOnUiThread {
-                transit_update_list(cur_view);
-            }
-        }
-    }
     val cache_observer: Observer<List<week_cached>> = Observer<List<week_cached>> { week_caches ->
 
         val v = timetable_expect.get();
@@ -5394,7 +4732,6 @@ class focus_main : AppCompatActivity() {
             //if (hour_m < 8 || (hour_m == 8 && minu <= 45))
             //    week_day--;
 
-            val cli = nclear_ui.getAndSet(false);
             var tc: week_cached? = null;
             var t = false;
 
@@ -5415,10 +4752,7 @@ class focus_main : AppCompatActivity() {
             if (!t)
                 load_webview();
             else if (tc != null) {
-                if(cli)
-                    init_nullt()
-                else
-                    init_login();
+                init_login();
                 val week = tc;
                 self_person = true;
                 person_name = week.name;
@@ -5463,12 +4797,8 @@ class focus_main : AppCompatActivity() {
                 //timetable_widget_data.clear();
                 //timetable_widget_data.addAll(days.filterNotNull());
 
-                if(!cli) {
-                    ui_timetable();
-                    ui_timetable_exits();
-                }
-                else
-                    progress_update_done();
+                ui_timetable();
+                ui_timetable_exits();
             }
         }
     }
@@ -5540,14 +4870,6 @@ class focus_main : AppCompatActivity() {
         );
     }
 
-    fun acquire_stop(): Int {
-        if (!bus_stopped.tryAcquire()) {
-            if (!bus_data.tryAcquire())
-                return 0;
-            return 1;
-        }
-        return 2;
-    }
     fun week_id_of(greg : GregorianCalendar) : Int
     {
         var wk = 0;
@@ -5672,48 +4994,8 @@ class focus_main : AppCompatActivity() {
             );
         }
         adapt.notifyDataSetChanged();
-        update_weather_day();
     }
 
-    fun update_weather_day() {
-        val wk = current_week_id();
-        var d = date.get(Calendar.DAY_OF_WEEK) - 2;
-        if (d < 0)
-            d = 6;
-        var weekd = wdays[d + wk*7];
-        if (weekd == null || !weather) {
-            var iview = findViewById<ImageView>(R.id.imageView);
-            iview.visibility = View.GONE;
-            var weahter = findViewById<TextView>(R.id.weahter);
-            weahter.visibility = View.GONE;
-            return;
-        }
-        //if(weekd.is_raining() || !weekd.is_day)
-        //    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-        //else
-        //    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-        var weahter = findViewById<TextView>(R.id.weahter);
-        weahter.visibility = View.VISIBLE;
-        var sst: String = "";
-        if (weekd.today) {
-            if (weekd.is_raining())
-                sst += "Rain, ";
-            if (weekd.is_day)
-                sst += "Day";
-            else
-                sst += "Night";
-        } else if (weekd.is_raining())
-            sst += "Rain";
-        sst += String.format(
-            " (${weekd.min_temp}°C - ${weekd.max_temp}°C) at %.1f,%.1f",
-            latt,
-            longt
-        );
-        weahter.text = sst;
-        var iview = findViewById<ImageView>(R.id.imageView);
-        iview.visibility = View.VISIBLE;
-        iview.setImageDrawable(weekd.wdraw);
-    }
     fun bytearray_to_string(ba : ByteArray) :String
     {
         return ba.toString(Charsets.UTF_8);
@@ -5851,10 +5133,6 @@ class focus_main : AppCompatActivity() {
         }
         val v = (base94.timetable_atlas[share_version]).toString();
         final.append(v);
-        if(share_progress && progresses.size > 0) {
-            val v2 = (base94.timetable_atlas[progress_version]).toString();
-            final.append(v2);
-        }
         final.append("^");
         final.append(sl.joinToString("~"));
         //final.append(date.timeInMillis/1000/60/60/24);
@@ -5923,34 +5201,6 @@ class focus_main : AppCompatActivity() {
             val event = days[i+6]!!.test_describe_cmpr(pday, sar, tar, rar, nulltimetable_day);
             final.append(event);
             final.append("^");
-        }
-
-        if(share_progress && progresses.size > 0)
-        {
-            val prset = ArrayList<String>();
-            for(prog in progresses)
-            {
-                for(exm in prog.exams) {
-                    prset.add(exm.exam_name);
-                    prset.add(exm.exam_year);
-                }
-            }
-
-            val pset = prset.toSet();
-            val par = pset.toTypedArray();
-
-            for (i in 0 until pset.size) {
-                val s = par[i];
-                final.append(s);
-                final.append("~");
-            }
-            final.append("^");
-
-            progresses.forEach { progress ->
-                val str = progress.describe(sar, par);
-                final.append(str);
-                final.append("^");
-            }
         }
 
         var output: String = final.toString();
@@ -6088,48 +5338,6 @@ class focus_main : AppCompatActivity() {
         Log.println(Log.DEBUG, "tg", "uncompressed day: ${final.toString()}");
     }
 
-    fun forecast_update_texts() {
-        val tview = findViewById<TextView>(R.id.view8);
-        var dm = date.get(Calendar.DAY_OF_MONTH);
-        val sdfmt = day_to_sdfmt(dm);
-        val s = sdfmt.format(date.getTime());
-        tview.text = s;
-
-        var weahter = findViewById<TextView>(R.id.weahter2);
-        weahter.visibility = View.VISIBLE;
-        var sst: String = "";
-        sst += String.format("Currently ${current_temp}°C at %.1f,%.1f", latt, longt);
-        weahter.text = sst;
-
-        val wk = current_week_id();
-        var d = date.get(Calendar.DAY_OF_WEEK) - 2;
-        if (d < 0)
-            d = 6;
-        var weekd = wdays[d + wk*7];
-        if (weekd == null) {
-            var iview = findViewById<ImageView>(R.id.imageView2);
-            iview.visibility = View.GONE;
-
-            val shw = findViewById<ScrollView>(R.id.scroll_view3);
-            shw.visibility = View.GONE;
-            val lln = findViewById<LinearLayout>(R.id.ll_nodata);
-            lln.visibility = View.VISIBLE;
-
-            return;
-        }
-        val shw = findViewById<ScrollView>(R.id.scroll_view3);
-        shw.visibility = View.VISIBLE;
-        val lln = findViewById<LinearLayout>(R.id.ll_nodata);
-        lln.visibility = View.GONE;
-
-        var iview = findViewById<ImageView>(R.id.imageView2);
-        iview.visibility = View.VISIBLE;
-        iview.setImageDrawable(weekd.wdraw);
-
-        for (i in 0 until 9) {
-            wviews[i]!!.render(weekd.time[i]!!);
-        }
-    }
 
     fun day_to_sdfmt(dm: Int): SimpleDateFormat {
         var sdfmt = when (dm % 10) {
@@ -6144,191 +5352,6 @@ class focus_main : AppCompatActivity() {
         return sdfmt;
     }
 
-    fun wview_clear(wview: WebView) {
-        wview.clearHistory();
-        wview.clearCache(true);
-        wview.loadUrl("about:blank");
-        wview.onPause();
-        wview.pauseTimers();
-    }
-    fun news_reload()
-    {
-        cache_view?.all_articles?.hasActiveObservers()
-        try {
-            cache_view?.all_articles?.removeObserver(article_observer);
-        } catch (e: Exception) {
-        }
-        news_sem.release();
-        cache_view?.all_articles?.observe(this, article_observer);
-    }
-    fun news_thread()
-    {
-        val topics_str = shared_prefs?.getString("news_topics_list", null);
-        val topics = if(topics_str.isNullOrEmpty()) emptyList() else topics_str.split(';');
-        runOnUiThread {
-            val txt = findViewById<TextView>(R.id.nview1);
-            val dm = create_gregorian().get(Calendar.DAY_OF_MONTH);
-            val sdfmt = day_to_sdfmt(dm);
-            val s = sdfmt.format(create_gregorian().getTime());
-            txt.text = s;
-
-            findViewById<LinearLayout>(R.id.news_view).visibility = View.GONE;
-            if(topics.isEmpty())
-            {
-                findViewById<LinearLayout>(R.id.news_loading).visibility = View.GONE;
-                findViewById<LinearLayout>(R.id.news_error).visibility = View.VISIBLE;
-                initialise_menu_spinner("News", findViewById<AppCompatSpinner>(R.id.mspinner2));
-                return@runOnUiThread;
-            }
-            findViewById<LinearLayout>(R.id.news_loading).visibility = View.VISIBLE;
-            findViewById<LinearLayout>(R.id.news_error).visibility = View.GONE;
-
-            val prog = findViewById<ProgressBar>(R.id.progressBar2);
-            prog.max = topics.size * 5;
-        }
-        Log.println(Log.DEBUG, "topics", "$topics_str and $topics");
-        if(topics.isEmpty())
-            return;
-        var _th : Thread? = null;
-        val th = thread(isDaemon = true, start = false) {
-            cache_view?.clear_all_articles();
-            val images = ArrayList<String>();
-            val file = File(filesDir, "images");
-            if(file.exists())
-                file.deleteRecursively();
-            file.mkdir()
-            topics.forEachIndexed { i, topic ->
-                runOnUiThread {
-                    findViewById<ProgressBar>(R.id.progressBar2).progress = i*5;
-                    val tex = findViewById<TextView>(R.id.nview2);
-                    tex.text = "Loading topic $topic";
-                }
-                val articles = focus_news.topic_articles(topic, 5, {
-                    runOnUiThread {
-                        findViewById<ProgressBar>(R.id.progressBar2).progress += 1;
-                    }
-                }, images, file);
-                for (article in articles) {
-                    Log.println(Log.DEBUG, "Got", "Article called ${article.title}");
-                    Log.println(Log.DEBUG, "Summary", article.summary);
-                    news_expect.incrementAndGet();
-                    cache_view?.insert_article(article);
-                }
-            }
-            runOnUiThread {
-                news_reload();
-            }
-        }
-        _th = th;
-        _th.start();
-    }
-    fun news_load(articles_raw : List<news_article>)
-    {
-        val articles = articles_raw.toList();
-        runOnUiThread {
-            val txt = findViewById<TextView>(R.id.nview1);
-            val dm = create_gregorian().get(Calendar.DAY_OF_MONTH);
-            val sdfmt = day_to_sdfmt(dm);
-            val s = sdfmt.format(create_gregorian().getTime());
-            txt.text = s;
-
-            findViewById<LinearLayout>(R.id.news_loading).visibility = View.GONE;
-            findViewById<LinearLayout>(R.id.news_view).visibility = View.VISIBLE;
-            findViewById<LinearLayout>(R.id.news_error).visibility = View.GONE;
-
-            val btn = findViewById<Button>(R.id.share24);
-            btn.setOnClickListener {
-                set_ContentView(R.layout.activity_settings);
-                settings_update();
-            }
-
-            val inf = findViewById<Button>(R.id.share25);
-            inf.setOnClickListener {
-                AlertDialog.Builder(this).setTitle("News Information").setMessage("Tells you the news of today.\nRecaches at 7:00 AM every day.\nProvided by BBC news.").setPositiveButton(android.R.string.ok, null).show();
-            }
-            initialise_menu_spinner("News", findViewById<AppCompatSpinner>(R.id.mspinner));
-        }
-        val unique_topics_al = ArrayList<String>();
-        Log.println(Log.DEBUG, "loading", "loading news");
-        for(article in articles)
-        {
-            Log.println(Log.DEBUG, "Got", "Article called ${article.title}");
-            Log.println(Log.DEBUG, "Summary", article.summary);
-            unique_topics_al.add(article.topic);
-        }
-        val unique_topics = unique_topics_al.distinct().sortedWith(
-            compareBy(String.CASE_INSENSITIVE_ORDER, { it })
-        );
-        runOnUiThread {
-            var current_pos = 0;
-            var current_articles = articles.filter { it.topic == unique_topics[current_pos] }
-            val adapt = article_adapter(this, current_articles);
-            val rec = findViewById<RecyclerView>(R.id.articles_view);
-            var ly : LinearLayoutManager = LinearLayoutManager(this);
-            rec.layoutManager = ly;
-            rec.adapter = adapt;
-
-
-            val spn = findViewById<Spinner>(R.id.spinner5);
-            val aa = ArrayAdapter<String>(this, R.layout.spinner_main_layout, unique_topics);
-            aa.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            spn.adapter = aa;
-            spn.post {
-                spn.onItemSelectedListener = object : OnItemSelectedListener {
-                    override fun onItemSelected(parent: AdapterView<*>?, selc: View?, pos: Int, id: Long) {
-                        if(current_pos == pos)
-                            return;
-                        current_pos = pos;
-                        current_articles = articles.filter { it.topic == unique_topics[current_pos] }
-                        adapt.change_topic(current_articles);
-                    }
-
-                    override fun onNothingSelected(parent: AdapterView<*>?) {
-                        return;
-                    }
-                }
-                spn.setSelection(current_pos);
-            }
-        }
-    }
-    fun news_update()
-    {
-        //news_thread();
-        news_expect.set(0);
-        news_reload();
-    }
-    data class line_info(val b : Float, val yi : Float, val mx : Float, val my : Float)
-    fun line_of_best_fit(exams : ArrayList<focus_progress_exam>, gi : Int, fx : (Int) -> Float, fy : (Int) -> Float) : line_info
-    {
-        var sx = 0f;
-        var sy = 0f;
-        var sxiy = 0f;
-        var sx2 = 0f;
-        val n=exams.size;
-        for (i in 0 until n)
-        {
-            val ex = exams[i];
-            val grade = focus_progress_lesson.grade_id(gi, ex.grade);
-            val x = fx(i);
-            val y = fy(grade);
-            sx += x;
-            sy += y;
-            sx2 += x*x;
-            sxiy += y*x;
-        }
-        val sxy = sxiy - (sx*sy)/n;
-        val sxx = sx2 - (sx*sx)/n;
-
-        val mx = sx/n.toFloat();
-        val my = sy/n.toFloat();
-        val b : Float;
-        if(sxx == 0f)
-            b = 0f;
-        else
-            b = sxy/sxx;
-        val yi = (-mx) * b + my;
-        return line_info(b, yi, mx, my);
-    }
     inner class surfaceview_graph(
         sv : SurfaceView
     ) : SurfaceHolder.Callback
@@ -6363,11 +5386,6 @@ class focus_main : AppCompatActivity() {
             style = Paint.Style.FILL;
         }
 
-        val g_paint : Paint = Paint().apply {
-            setARGB(255, 0x3A, 0x62, 0x4C);
-            style = Paint.Style.STROKE;
-            pathEffect = DashPathEffect(floatArrayOf(5f, 5f, 5f, 5f), 0f);
-        }
         override fun surfaceChanged(
             p0: SurfaceHolder,
             p1: Int,
@@ -6389,7 +5407,6 @@ class focus_main : AppCompatActivity() {
                 val pady = 50f * px;
                 fg_paint.textSize = 25f * px;
                 hg_paint.strokeWidth = 3f * px;
-                g_paint.strokeWidth = 3f * px;
                 canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
                 //canvas.drawLine(0f, canvas.height-1f, canvas.width.toFloat(), canvas.height-1f, fg_paint);
                 canvas.drawRect(padx, (canvas.height-20f*px-pady), canvas.width.toFloat()-padx, canvas.height-18f*px-pady, fg_paint);
@@ -6457,39 +5474,6 @@ class focus_main : AppCompatActivity() {
                         canvas.drawLine(prx+1f * px+padx, pry, x+1f * px+padx, py, hg_paint);
                     }
                 }
-
-                val lbf = line_of_best_fit(exms, lesson.grading_id, {
-                    //val w = if (n == 1) width / 2 else ((width*it) / (n-1));
-                    //val x = w * px + 80f * px;
-                    //x + padx;
-                    it+1f;
-                }, {
-                    //canvas.height - (canvas.height / (ny+1f)) * (it+1f);
-                    ny-it.toFloat();
-                }).let { line_info(it.b, it.yi, it.mx, it.my) };
-
-                val trfx = {
-                    v : Float ->
-                    val w = if (n == 1) ((width*(v-1f)) / (1f)); else ((width*(v-1f)) / (n-1));
-                    80f * px + w + padx;
-                }
-                val trfy = {
-                    v : Float ->
-                    ((canvas.height-pady) / (ny+1f)) * (ny-v+1f);
-                }
-
-                val tx = trfx(lbf.mx);
-                val ty = trfy(lbf.my);
-                val xb : Float = trfy((-1f * lbf.b + lbf.yi));
-
-                val xrb : Float = trfy(((n+10f) * lbf.b + lbf.yi));
-
-                Log.println(Log.DEBUG, "xa1", "${1 * lbf.b + lbf.yi}, ${lbf.b}, ${lbf.yi}, ${xb}, ${xrb}, ${trfx(-1f)}");
-
-                canvas.withClip(padx, 18f*px, canvas.width-padx, (canvas.height-pady)-18f*px, {
-                    canvas.drawLine(trfx(-1f), xb, trfx(n+10f), xrb, g_paint);
-                    //canvas.drawCircle(tx, ty, 5f, hg_paint);
-                })
             }
             sh.unlockCanvasAndPost(canvas);
         }
@@ -6651,24 +5635,6 @@ class focus_main : AppCompatActivity() {
         ));*/
         val exms = lesson.exams;
 
-        val lbf = line_of_best_fit(exms, lesson.grading_id, {
-            //val w = if (n == 1) width / 2 else ((width*it) / (n-1));
-            //val x = w * px + 80f * px;
-            //x + padx;
-            it+1f;
-        }, {
-            //canvas.height - (canvas.height / (ny+1f)) * (it+1f);
-            ny-it.toFloat();
-        });
-
-        val xbf : Float = ((exms.size + 1f) * lbf.b + lbf.yi);
-        val xb : Int = xbf.roundToInt();
-        Log.println(Log.DEBUG, "xb", "${xb} ${ny-xb} ${ny-xb+1} ${xbf}");
-        val grade = focus_progress_lesson.grade_from_id(lesson.grading_id, (ny-xb).coerceIn(0,
-            focus_progress_lesson.grades[lesson.grading_id].size));
-
-        findViewById<TextView>(R.id.predicted_grade).text = grade;
-
         if(exms.isNotEmpty())
         {
             // TableLayouts are fucking awful
@@ -6740,46 +5706,6 @@ class focus_main : AppCompatActivity() {
             findViewById<HorizontalScrollView>(R.id.hsv_raw).visibility = View.GONE;
         }
     }
-    fun progress_update_done()
-    {
-        runOnUiThread {
-            val savedProgressLesson = shared_prefs?.getString("progress_selected_lesson", null)
-            current_lesson = savedProgressLesson?.let { saved ->
-                progresses.indexOfFirst { it.lesson_name == saved }.takeIf { it >= 0 }
-            } ?: 0
-            val tl_lessons = findViewById<TabLayout>(R.id.tl_lessons);
-            tl_lessons.removeAllTabs();
-
-            for(p in progresses) {
-                val lesson = p.lesson_name;
-                val tab = tl_lessons.newTab();
-                val view = TextView(this);
-                view.text = lesson;
-                view.setTextColor(resources.getColor(R.color.text_secondary, this.theme));
-                TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-                    view, 1, 120, 1, TypedValue.COMPLEX_UNIT_DIP
-                );
-                view.gravity = Gravity.CENTER;
-                view.maxLines = 2;
-                tab.customView = view;
-                tl_lessons.addTab(tab);
-            }
-
-            if(progresses.size > 0)
-            {
-                val p = tl_lessons.getTabAt(current_lesson)!!;
-                p.select();
-                (p.customView as? TextView)?.setTextColor(getColor(R.color.accent))
-            }
-
-            val sf = findViewById<SurfaceView>(R.id.surfaceView);
-            if(progresses.isNotEmpty())
-                progress_draw_graph(true);
-            else {
-                findViewById<ScrollView>(R.id.scroll_data).visibility = View.GONE;
-            }
-        }
-    }
     @SuppressLint("ClickableViewAccessibility")
     fun progress_update()
     {
@@ -6788,14 +5714,6 @@ class focus_main : AppCompatActivity() {
         current_lesson = savedProgressLesson?.let { saved ->
             progresses.indexOfFirst { it.lesson_name == saved }.takeIf { it >= 0 }
         } ?: 0
-
-        val btn = findViewById<Button>(R.id.share26);
-        btn.setOnClickListener {
-            set_ContentView(R.layout.activity_settings);
-            settings_update();
-        }
-
-        val spn = findViewById<Spinner>(R.id.pspinner1);
 
         val tl_lessons = findViewById<TabLayout>(R.id.tl_lessons);
         tl_lessons.removeAllTabs();
@@ -6887,35 +5805,6 @@ class focus_main : AppCompatActivity() {
             progress_draw_graph(false);
         else {
             findViewById<ScrollView>(R.id.scroll_data).visibility = View.GONE;
-        }
-
-        val items : Array<String> = Array<String>(friends.size+1, {
-            if(it == 0)
-                "Your timetable";
-            else
-                "${friends[it-1].person_name!!}'s timetable";
-        });
-        var aa = ArrayAdapter<String>(this, R.layout.spinner_main_layout, items);
-        aa.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spn.adapter = aa;
-        spn.post {
-            spn.onItemSelectedListener = object : OnItemSelectedListener {
-                override fun onItemSelected(parent: AdapterView<*>?, selc: View?, pos: Int, id: Long) {
-                    if((pos-1) == cur_selced)
-                        return;
-                    nclear_ui.set(true);
-                    if(pos == 0)
-                        do_login();
-                    else
-                        load_friend_table(friends[pos-1]);
-                    Log.println(Log.DEBUG, "tga", "pos: $pos");
-                }
-
-                override fun onNothingSelected(parent: AdapterView<*>?) {
-                    return;
-                }
-            }
-            spn.setSelection(cur_selced+1);
         }
 
         initialise_menu_spinner("Progress", findViewById<AppCompatSpinner>(R.id.pmspinner));
@@ -7251,7 +6140,7 @@ class focus_main : AppCompatActivity() {
         return sb.trim().toString() to spans.toList();
     }
     data class opers_styling_context(var bar_depth : Int, var centred : Boolean);
-    fun update_flashcard(flashcard : flashcard_entry, answer : Boolean)
+    fun update_flashcard(flashcard : flashcard_entry, answer : Boolean, fctx : flashcard_context? = null)
     {
         val text = findViewById<TextView>(R.id.textView29);
         val textd = if(answer) flashcard.answer else flashcard.question;
@@ -7284,6 +6173,18 @@ class focus_main : AppCompatActivity() {
                     style;
                 }
                 span_type.FLASHCARD_SPAN_IMAGE -> {
+                    val img_id = span.data.split(";").getOrNull(2);
+                    val deck_res = fctx?.decks?.find { it.deck_name == flashcard.id.deck_name }?.svg_resources?.list;
+                    val svg_text = if(img_id != null) deck_res?.get(img_id) else null;
+                    if(svg_text != null)
+                    {
+                        val avail = (text.width - text.paddingLeft - text.paddingRight).takeIf { it > 0 }
+                            ?: (resources.displayMetrics.widthPixels - (64 * resources.displayMetrics.density).toInt());
+                        val d = svg_resource_to_drawable(resources, svg_text, avail);
+                        if(d != null)
+                            spannable.setSpan(android.text.style.ImageSpan(d, android.text.style.ImageSpan.ALIGN_BOTTOM),
+                                span.start_idx + incr, span.end_idx + incr, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    }
                     continue;
                 }
 
@@ -7602,7 +6503,7 @@ class focus_main : AppCompatActivity() {
 
         var card = if(list != null) list[ids[current_card]] else fctx.todays[ids[current_card]];
 
-        update_flashcard(card, answer);
+        update_flashcard(card, answer, fctx);
 
         val oa = AnimatorInflater.loadAnimator(this, R.animator.flip_start);
         oa.setTarget(flv)
@@ -7618,7 +6519,7 @@ class focus_main : AppCompatActivity() {
 
             override fun onAnimationEnd(animation: Animator) {
                 oae.start();
-                update_flashcard(card, answer);
+                update_flashcard(card, answer, fctx);
             }
 
             override fun onAnimationRepeat(animation: Animator) {
@@ -7846,6 +6747,428 @@ class focus_main : AppCompatActivity() {
         }
         update_overall_stats(fctx, delta, d1, d2, d3, d4, d5, cnt);
     }
+    var card_image_picked : ((android.net.Uri) -> Unit)? = null;
+    val pick_card_image = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if(uri != null) card_image_picked?.invoke(uri);
+    }
+
+    /** Paragraph start offsets covered by the selection [a, b]. */
+    fun card_para_starts(e : CharSequence, a : Int, b : Int) : List<Int>
+    {
+        val res = ArrayList<Int>();
+        var ps = a;
+        while(ps > 0 && e[ps - 1] != '\n') ps--;
+        val last = if(b > a) b - 1 else b;
+        while(true)
+        {
+            res.add(ps);
+            val nl = e.indexOf('\n', ps);
+            if(nl < 0 || nl + 1 > last) break;
+            ps = nl + 1;
+        }
+        return res;
+    }
+    fun card_selection(ed : EditText) : Pair<Int, Int>
+    {
+        val a = ed.selectionStart.coerceAtLeast(0);
+        val b = ed.selectionEnd.coerceAtLeast(0);
+        return Pair(minOf(a, b), maxOf(a, b));
+    }
+    fun card_has_list(e : Spanned, a : Int, b : Int) : Boolean
+        = card_para_starts(e, a, b).any { card_list_kind(e, it) != 0 };
+    fun card_strip_styles(e : Editable, a : Int, b : Int)
+    {
+        for(sp in e.getSpans(a, b, StyleSpan::class.java))
+        {
+            val st = e.getSpanStart(sp);
+            val en = e.getSpanEnd(sp);
+            val sty = sp.style;
+            e.removeSpan(sp);
+            if(st < a) e.setSpan(StyleSpan(sty), st, a, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if(en > b) e.setSpan(StyleSpan(sty), b, en, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+    }
+    fun card_toggle_style(ed : EditText, flag : Int)
+    {
+        val e = ed.text;
+        val (a, b) = card_selection(ed);
+        if(a == b)
+        {
+            Toast.makeText(this, "Select some text first.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if(card_has_list(e, a, b))
+        {
+            Toast.makeText(this, "Bold and italic aren't available inside lists.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        val all = (a until b).all { e[it] == '\n' || e[it] == '\uFFFC' || (card_style_flags(e, it) and flag) != 0 };
+        for(sp in e.getSpans(a, b, StyleSpan::class.java))
+        {
+            val st = e.getSpanStart(sp);
+            val en = e.getSpanEnd(sp);
+            val sty = sp.style;
+            e.removeSpan(sp);
+            if(st < a) e.setSpan(StyleSpan(sty), st, a, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if(en > b) e.setSpan(StyleSpan(sty), b, en, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            val inner = if(all) (sty and flag.inv()) else sty;
+            if(inner != 0) e.setSpan(StyleSpan(inner), maxOf(st, a), minOf(en, b), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        if(!all) e.setSpan(StyleSpan(flag), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
+    fun card_toggle_list(ed : EditText, ordered : Boolean)
+    {
+        val e = ed.text;
+        val (a, b) = card_selection(ed);
+        val want = if(ordered) 2 else 1;
+        val starts = card_para_starts(e, a, b);
+        val margin = (30 * resources.displayMetrics.density).toInt();
+        val all_same = starts.all { card_list_kind(e, it) == want };
+        if(!all_same)
+        {
+            for(ps in starts)
+            {
+                val nl = e.indexOf('\n', ps);
+                val pe = if(nl < 0) e.length else nl;
+                if(e.substring(ps, pe).contains('\uFFFC'))
+                {
+                    Toast.makeText(this, "Take images and maths out of a line before making it a list.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            }
+        }
+        for(ps in starts)
+        {
+            val nl = e.indexOf('\n', ps);
+            val pe = if(nl < 0) e.length else nl;
+            for(sp in e.getSpans(0, e.length, card_list_span::class.java))
+            {
+                val st = e.getSpanStart(sp);
+                val en = e.getSpanEnd(sp);
+                if(st <= ps && en > ps)
+                {
+                    e.removeSpan(sp);
+                    if(st < ps) e.setSpan(card_list_span(sp.ordered, sp.margin), st, ps, Spanned.SPAN_INCLUSIVE_INCLUSIVE);
+                    if(en > pe + 1) e.setSpan(card_list_span(sp.ordered, sp.margin), pe + 1, en, Spanned.SPAN_INCLUSIVE_INCLUSIVE);
+                }
+            }
+            if(!all_same)
+            {
+                card_strip_styles(e, ps, pe);
+                e.setSpan(card_list_span(ordered, margin), ps, pe, Spanned.SPAN_INCLUSIVE_INCLUSIVE);
+            }
+        }
+    }
+    fun card_insert_marker(ed : EditText, span : Any) : Boolean
+    {
+        val e = ed.text;
+        val (a, b) = card_selection(ed);
+        if(card_has_list(e, a, b))
+        {
+            Toast.makeText(this, "Images and maths can't go inside a list.", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        e.replace(a, b, "\uFFFC");
+        e.setSpan(span, a, a + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        ed.setSelection(a + 1);
+        return true;
+    }
+    fun card_maths_dialog(ed : EditText)
+    {
+        val density = resources.displayMetrics.density;
+        val box = LinearLayout(this);
+        box.orientation = LinearLayout.VERTICAL;
+        val pad = (20 * density).toInt();
+        box.setPadding(pad, (8 * density).toInt(), pad, 0);
+
+        val help = TextView(this);
+        help.text = "Write the expression, using the buttons for templates. Put a value inside each pair of braces, like %over{ 1 }{ 2 }.";
+        help.textSize = 13f;
+        box.addView(help);
+
+        val field = EditText(this);
+        field.hint = "e.g. x = %over{ 1 }{ 2 }";
+        field.minHeight = (56 * density).toInt();
+        box.addView(field);
+
+        val templates = listOf(
+            "a/b" to "%over{  }{  }", "√" to "%sqrt{  }", "xⁿ" to "%pow{  }{  }", "xₙ" to "%subs{  }",
+            "±" to "+-", "≤" to "%lte", "≥" to "%gte", "<" to "%lt", ">" to "%gt", "×" to "%cross",
+            "σ" to "%lsigma", "ρ" to "%rho", "∈" to "%belongs", "ℝ" to "%real", "∪" to "%union", "∩" to "%intersect",
+        );
+        val scroller = HorizontalScrollView(this);
+        val row = LinearLayout(this);
+        row.orientation = LinearLayout.HORIZONTAL;
+        for((label, text) in templates)
+        {
+            val btn = Button(this);
+            btn.text = label;
+            btn.setAllCaps(false);
+            btn.minWidth = (52 * density).toInt();
+            btn.setOnClickListener {
+                val at = field.selectionStart.coerceAtLeast(0);
+                field.text.insert(at, "$text ");
+                field.requestFocus();
+            }
+            row.addView(btn);
+        }
+        scroller.addView(row);
+        box.addView(scroller);
+
+        val dlg = AlertDialog.Builder(this).setTitle("Insert maths").setView(box)
+            .setPositiveButton("Insert", null).setNegativeButton("Cancel", null).show();
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val src = field.text.toString().trim();
+            if(src.isEmpty())
+            {
+                field.error = "Type an expression first";
+                return@setOnClickListener;
+            }
+            val data = try {
+                val ops = flashcard_deck_maths.parse_maths_text(src);
+                if(ops.isEmpty()) null else flashcard_maths_op.serialise(ops);
+            } catch(e : Exception) {
+                null;
+            }
+            if(data == null)
+            {
+                field.error = "That expression couldn't be read";
+                return@setOnClickListener;
+            }
+            if(card_insert_marker(ed, card_maths_span(src, data)))
+                dlg.dismiss();
+        }
+    }
+    /** Shrinks a picked image and wraps it as an SVG resource (what the deck format stores images as). */
+    fun card_prepare_image(uri : android.net.Uri, thumb_px : Int) : card_image_data?
+    {
+        val bounds = android.graphics.BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) };
+        if(bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+        var max_side = 1024;
+        while(true)
+        {
+            val opts = android.graphics.BitmapFactory.Options();
+            opts.inSampleSize = Integer.highestOneBit(maxOf(1, maxOf(bounds.outWidth, bounds.outHeight) / max_side));
+            var bmp = contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) } ?: return null;
+            val big = maxOf(bmp.width, bmp.height);
+            if(big > max_side)
+            {
+                val sc = max_side.toFloat() / big;
+                bmp = android.graphics.Bitmap.createScaledBitmap(bmp, (bmp.width * sc).toInt().coerceAtLeast(1), (bmp.height * sc).toInt().coerceAtLeast(1), true);
+            }
+            val png = bmp.hasAlpha();
+            val bos = java.io.ByteArrayOutputStream();
+            bmp.compress(if(png) android.graphics.Bitmap.CompressFormat.PNG else android.graphics.Bitmap.CompressFormat.JPEG, 82, bos);
+            val b64 = android.util.Base64.encodeToString(bos.toByteArray(), android.util.Base64.NO_WRAP);
+            if(b64.length > 350000 && max_side > 256)
+            {
+                max_side = (max_side * 0.75).toInt();
+                continue;
+            }
+            val w = bmp.width;
+            val h = bmp.height;
+            val mime = if(png) "image/png" else "image/jpeg";
+            val svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"$w\" height=\"$h\" viewBox=\"0 0 $w $h\"><image width=\"$w\" height=\"$h\" xlink:href=\"data:$mime;base64,$b64\"/></svg>";
+            val ts = minOf(1f, thumb_px.toFloat() / maxOf(w, h));
+            val thumb = android.graphics.Bitmap.createScaledBitmap(bmp, (w * ts).toInt().coerceAtLeast(1), (h * ts).toInt().coerceAtLeast(1), true);
+            return card_image_data(svg, thumb);
+        }
+    }
+
+    /** Deck creator: formatted questions and answers, saved in the same format as imported decks. */
+    fun flashcards_create(fctx : flashcard_context)
+    {
+        setTitle("Create deck")
+        val density = resources.displayMetrics.density
+        val scroll = findViewById<ScrollView>(R.id.create_scroll)
+        val name_field = findViewById<EditText>(R.id.deck_name_input)
+        val card_list = findViewById<LinearLayout>(R.id.create_cards)
+        val add_button = findViewById<Button>(R.id.add_card_button)
+        val save_button = findViewById<Button>(R.id.save_deck_button)
+        val cancel_button = findViewById<Button>(R.id.cancel_deck_button)
+        val deck_resources = LinkedHashMap<String, String>()
+        var focused : EditText? = null
+
+        fun editor_of(row : View, question : Boolean) : EditText
+            = row.findViewById<EditText>(if(question) R.id.card_question_input else R.id.card_answer_input)
+        fun renumber()
+        {
+            for(i in 0 until card_list.childCount)
+                card_list.getChildAt(i).findViewById<TextView>(R.id.card_number).text = "Card ${i + 1}"
+        }
+        fun add_row(focus : Boolean) : View
+        {
+            val row = layoutInflater.inflate(R.layout.item_create_card, card_list, false)
+            for(question in listOf(true, false))
+            {
+                val ed = editor_of(row, question)
+                ed.setOnFocusChangeListener { _, has -> if(has) focused = ed }
+            }
+            row.findViewById<View>(R.id.remove_card_button).setOnClickListener {
+                if(card_list.childCount <= 1)
+                {
+                    editor_of(row, true).setText("")
+                    editor_of(row, false).setText("")
+                }
+                else
+                {
+                    card_list.removeView(row)
+                    renumber()
+                }
+            }
+            card_list.addView(row)
+            renumber()
+            if(focus)
+            {
+                editor_of(row, true).requestFocus()
+                scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+            }
+            return row
+        }
+        fun leave()
+        {
+            set_ContentView(R.layout.activity_flashcards)
+            flashcards_resume(fctx)
+        }
+        fun has_content() : Boolean
+        {
+            if(name_field.text.toString().isNotBlank()) return true
+            for(i in 0 until card_list.childCount)
+            {
+                val row = card_list.getChildAt(i)
+                if(editor_of(row, true).text.isNotBlank() || editor_of(row, false).text.isNotBlank()) return true
+            }
+            return false
+        }
+        fun target() : EditText?
+        {
+            val f = focused
+            if(f == null || !f.isAttachedToWindow)
+            {
+                Toast.makeText(this, "Tap a question or answer first.", Toast.LENGTH_SHORT).show()
+                return null
+            }
+            return f
+        }
+
+        add_row(false)
+        add_button.setOnClickListener { add_row(true) }
+
+        findViewById<Button>(R.id.fmt_bold).setOnClickListener { target()?.let { card_toggle_style(it, Typeface.BOLD) } }
+        findViewById<Button>(R.id.fmt_italic).setOnClickListener { target()?.let { card_toggle_style(it, Typeface.ITALIC) } }
+        findViewById<Button>(R.id.fmt_bullets).setOnClickListener { target()?.let { card_toggle_list(it, false) } }
+        findViewById<Button>(R.id.fmt_numbers).setOnClickListener { target()?.let { card_toggle_list(it, true) } }
+        findViewById<Button>(R.id.fmt_maths).setOnClickListener { target()?.let { card_maths_dialog(it) } }
+        findViewById<Button>(R.id.fmt_image).setOnClickListener {
+            val ed = target() ?: return@setOnClickListener
+            card_image_picked = { uri ->
+                lifecycleScope.launch {
+                    val prepared = try {
+                        withContext(Dispatchers.IO) { card_prepare_image(uri, (220 * density).toInt()) }
+                    } catch(e : Exception) {
+                        Log.e("deck", "Unable to read image", e)
+                        null
+                    }
+                    if(prepared == null)
+                    {
+                        Toast.makeText(this@focus_main, "Couldn't read that image.", Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
+                    if(!ed.isAttachedToWindow) return@launch
+                    val used = deck_resources.values.sumOf { it.length }
+                    if(used + prepared.svg.length > 1200000)
+                    {
+                        Toast.makeText(this@focus_main, "This deck has too many images. Remove one first.", Toast.LENGTH_LONG).show()
+                        return@launch
+                    }
+                    var n = deck_resources.size + 1
+                    while(deck_resources.containsKey("img$n")) n++
+                    val id = "img$n"
+                    val d = android.graphics.drawable.BitmapDrawable(resources, prepared.thumb)
+                    d.setBounds(0, 0, prepared.thumb.width, prepared.thumb.height)
+                    if(card_insert_marker(ed, card_image_span(d, id)))
+                        deck_resources[id] = prepared.svg
+                }
+            }
+            pick_card_image.launch("image/*")
+        }
+
+        cancel_button.setOnClickListener {
+            if(!has_content())
+            {
+                leave()
+                return@setOnClickListener
+            }
+            AlertDialog.Builder(this).setTitle("Discard this deck?")
+                .setMessage("Anything you have typed will be lost.")
+                .setPositiveButton("Discard") { _, _ -> leave() }
+                .setNegativeButton("Keep editing", null).show()
+        }
+
+        save_button.setOnClickListener {
+            val name = name_field.text.toString().trim()
+            if(name.isEmpty())
+            {
+                name_field.error = "Give your deck a name"
+                name_field.requestFocus()
+                return@setOnClickListener
+            }
+            if(fctx.decks.any { it.deck_name.equals(name, true) })
+            {
+                name_field.error = "You already have a deck with this name"
+                name_field.requestFocus()
+                return@setOnClickListener
+            }
+
+            val cards = ArrayList<flashcard_entry>()
+            val used_images = HashSet<String>()
+            for(i in 0 until card_list.childCount)
+            {
+                val row = card_list.getChildAt(i)
+                val qb = build_rich_text(editor_of(row, true).text)
+                val ab = build_rich_text(editor_of(row, false).text)
+                if(qb.text.isEmpty() && ab.text.isEmpty()) continue
+                if(qb.text.isEmpty() || ab.text.isEmpty())
+                {
+                    Toast.makeText(this, "Card ${i + 1} needs both a question and an answer.", Toast.LENGTH_SHORT).show()
+                    row.requestFocus()
+                    scroll.post { scroll.requestChildFocus(row, row) }
+                    return@setOnClickListener
+                }
+                used_images.addAll(qb.images)
+                used_images.addAll(ab.images)
+                cards.add(flashcard_entry(
+                    qb.text, ab.text,
+                    row.findViewById<CheckBox>(R.id.card_answer_centred).isChecked,
+                    row.findViewById<CheckBox>(R.id.card_question_centred).isChecked,
+                    0, flashcard_id(name, cards.size), -1, qb.spans, ab.spans
+                ))
+            }
+            if(cards.isEmpty())
+            {
+                Toast.makeText(this, "Add at least one flashcard.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val resources_out = deck_resources.filterKeys { it in used_images }
+            val deck = flashcard_deck(name, "", flashcard_list(cards.toList()), true, emptyList(), svg_resource_list(resources_out))
+
+            // Same as importing a deck: add its cards to the daily stack.
+            for(card in cards)
+            {
+                fctx.stacks.stacks[0].cards.add(card.id)
+                fctx.todays.add(card)
+            }
+            update_stacks(fctx.stacks)
+            cache_view?.insert_deck(deck)
+            fctx.decks.add(deck)
+
+            Toast.makeText(this, "Saved \"$name\" (${cards.size} cards)", Toast.LENGTH_SHORT).show()
+            leave()
+        }
+    }
     fun flashcards_resume(fctx : flashcard_context)
     {
         runOnUiThread {
@@ -7871,6 +7194,12 @@ class focus_main : AppCompatActivity() {
                     fctx.decks.add(it);
                 };
                 import_flashcards.launch(arrayOf("*/*"));
+            }
+
+            val create_button = findViewById<Button>(R.id.sbutton7);
+            create_button.setOnClickListener {
+                set_ContentView(R.layout.activity_create_deck);
+                flashcards_create(fctx);
             }
 
             val todays_btn = findViewById<Button>(R.id.button5);
@@ -7993,662 +7322,9 @@ class focus_main : AppCompatActivity() {
         flash_sem.release();
         cache_view?.all_flashcards?.observe(this, flash_observer);
     }
-    fun transit_update_list(cur_view: List<bus_stop_ids>) {
-        val spnr = findViewById<Spinner>(R.id.spinner3);
-        if (spnr.adapter != null) {
-            val aa = spnr.adapter as transit_array_adapter;
-            val items: ArrayList<bus_stop_ids> = ArrayList<bus_stop_ids>(cur_view.size + 1);
-            for (i in 0 until cur_view.size + 1) {
-                if (i == cur_view.size)
-                    items.add(
-                        bus_stop_ids(
-                            "",
-                            "Delete a bus stop",
-                            bus_stop_filter_list(emptyList())
-                        )
-                    );
-                else
-                    items.add(
-                        bus_stop_ids(
-                            cur_view[i].stop_id,
-                            cur_view[i].readable_name,
-                            cur_view[i].filter
-                        )
-                    );
-            }
-            aa.update_items(items);
-            spnr.setSelection(cur_view.size);
-        } else {
-            val items: ArrayList<bus_stop_ids> = ArrayList<bus_stop_ids>(cur_view.size + 1);
-            for (i in 0 until cur_view.size + 1) {
-                if (i == cur_view.size)
-                    items.add(
-                        bus_stop_ids(
-                            "",
-                            "Delete a bus stop",
-                            bus_stop_filter_list(emptyList())
-                        )
-                    );
-                else
-                    items.add(
-                        bus_stop_ids(
-                            cur_view[i].stop_id,
-                            cur_view[i].readable_name,
-                            cur_view[i].filter
-                        )
-                    );
-            }
-            var aa = transit_array_adapter(this, R.layout.spinner_main_layout, items);
-            aa.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            spnr.adapter = aa;
-            spnr.setSelection(cur_view.size);
-
-            spnr.post {
-                spnr.onItemSelectedListener = object : OnItemSelectedListener {
-                    override fun onItemSelected(
-                        p0: AdapterView<*>?,
-                        p1: View?,
-                        p2: Int,
-                        p3: Long
-                    ) {
-                        if (p2 == aa.items.size - 1)
-                            return;
-
-                        spnr.setSelection(aa.items.size - 1);
-
-                        val stop_id = aa.items[p2].stop_id;
-
-                        aa.items.removeAt(p2);
-                        aa.items_string.removeAt(p2);
-
-                        aa.notifyDataSetChanged();
-
-                        spnr.setSelection(aa.items.size - 1);
-
-                        val len = aa.items.size - 1;
-                        cache_view?.delete_stop(stop_id);
-                        Log.println(Log.DEBUG, "len: $len", "data");
-                        if (len == 0) {
-                            bus_stopped.acquire();
-                            set_ContentView(R.layout.activity_transit_loader);
-                            transit_loader_update();
-                        }
-                    }
-
-                    override fun onNothingSelected(p0: AdapterView<*>?) {
-
-                    }
-                }
-            }
-        }
-        bus_stopped.release();
-    }
-
-    fun init_map(stop: bus_stop) {
-        val webview = findViewById<WebView>(R.id.mapview);
-        webview.onResume();
-        webview.resumeTimers();
-        webview.settings.javaScriptEnabled = true;
-        webview.settings.domStorageEnabled = true;
-
-        val ex = findViewById<Button>(R.id.exit_map);
-        ex.setOnClickListener {
-            wview_clear(webview);
-            if (cache_view?.all_stops?.value?.size == 0) {
-                set_ContentView(R.layout.activity_transit_loader);
-                transit_loader_update();
-            } else {
-                // nah
-                set_ContentView(R.layout.activity_transit);
-                transit_update();
-            }
-        }
 
 
-        webview.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(
-                view: WebView,
-                request: WebResourceRequest
-            ): Boolean {
-                return false;
-            }
-        }
-        webview.loadUrl("https://www.bluestarbus.co.uk/live/${stop.stop_id}");
-    }
 
-    inner class transit_map(val th: Thread, val ct: CountDownTimer) : transit_onclick() {
-        override fun onClickId(stop: bus_stop, id: Int) {
-            th.interrupt();
-            ct.cancel();
-            alive_sem.acquire();
-            bus_stopped.acquire();
-
-            set_ContentView(R.layout.activity_transit_map);
-
-            init_map(stop);
-
-            //init_login_nt();
-            //ui_timetable();
-        }
-
-    }
-
-    fun transit_update_post(th: Thread, ct: CountDownTimer) {
-        val exb = findViewById<Button>(R.id.share18);
-        exb.setOnClickListener {
-            th.interrupt();
-            ct.cancel();
-            alive_sem.acquire();
-            bus_stopped.acquire();
-            init_login_nt();
-            ui_timetable_both();
-        }
-
-        initialise_menu_spinner("Transit", findViewById<AppCompatSpinner>(R.id.spinner7), {
-            th.interrupt();
-            ct.cancel();
-            alive_sem.acquire();
-            bus_stopped.acquire();
-        })
-
-        var fcst = findViewById<Button>(R.id.share19);
-
-        if (!weather)
-            fcst.visibility = View.GONE;
-        else
-            fcst.visibility = View.VISIBLE;
-        fcst.setOnClickListener {
-            th.interrupt();
-            ct.cancel();
-            alive_sem.acquire();
-            bus_stopped.acquire();
-            set_ContentView(R.layout.activity_weather);
-            forecast_update();
-        }
-
-        val addn = findViewById<Button>(R.id.share21);
-        addn.setOnClickListener {
-            th.interrupt();
-            ct.cancel();
-            alive_sem.acquire();
-            bus_stopped.acquire();
-            set_ContentView(R.layout.activity_transit_loader);
-            transit_loader_update();
-        }
-
-        var set = findViewById<Button>(R.id.share22);
-        set.setOnClickListener {
-            th.interrupt();
-            ct.cancel();
-            alive_sem.acquire();
-            bus_stopped.acquire();
-            set_ContentView(R.layout.activity_settings);
-            settings_update();
-        }
-
-        cache_view?.all_stops?.hasActiveObservers()
-        try {
-            cache_view?.all_stops?.removeObserver(stop_observer);
-        } catch (e: Exception) {
-        }
-        bus_stopped.release();
-        cache_view?.all_stops?.observe(this, stop_observer);
-    }
-    fun fetch_bus_stop(stop_id : String) : String? {
-        val stop_url : String = "https://www.bluestarbus.co.uk/stops/$stop_id";
-        val url = URL(stop_url);
-        Log.println(Log.DEBUG, "tg", "url: ${url.toURI()}");
-        var url_res : String? = null;
-        with(url.openConnection() as HttpsURLConnection)
-        {
-            setRequestProperty("User-Agent", "curl/7.81.0");
-            val _t = responseCode;
-            Log.println(Log.DEBUG, "lg", "code $_t for bus stop");
-            val reader = getInputStream().bufferedReader();
-            var line: String = reader.readText();
-            url_res = line;
-        }
-        return url_res;
-    }
-    fun transit_item_body(s_i : String, s : String, c : String) : String
-    {
-        val name = s.substring(s.indexOf("<$s_i class=\"$c\"") + 10 + s_i.length + c.length);
-        val name_end = name.substring(name.indexOf(">") + 1);
-        val name_data = name_end.substring(0, name_end.indexOf("</$s_i>"));
-        return name_data;
-    }
-    fun transit_h1_body(s : String, c : String) : String
-    {
-        return transit_vs(transit_item_body("h1", s, c));
-    }
-    fun transit_ol_body(s : String, c : String) : String
-    {
-        return transit_item_body("ol", s, c);
-    }
-    fun transit_vs(s : String) : String
-    {
-        return s.replace("\\s+".toRegex(), " ").lines().joinToString("").trim();
-    }
-    data class bus_stop_departure(val name : String, val desc : String, val arrival : String);
-    data class bus_stop(val stop_name : String, val stop_busses : List<String>, val stopf_busses : List<String>, val stop_deps : List<bus_stop_departure>, val filter : ArrayList<String>, val stop_id : String);
-    fun transit_do_thread(data_live : List<bus_stop_ids>)
-    {
-        val datac = data_live.toList();
-        var _th : Thread? = null;
-        var ct : CountDownTimer? = null;
-        val th = thread(isDaemon = true, start = false) {
-            Log.println(Log.DEBUG, "len", "l ${datac.size}");
-
-            runOnUiThread {
-                val pb = findViewById<ProgressBar>(R.id.progressBar);
-                pb.max = transit_refresh*100;
-                ct = object : CountDownTimer((transit_refresh*1000).toLong(), 10) {
-                    override fun onFinish() {
-                        this.start();
-                    }
-
-                    override fun onTick(p0: Long) {
-                        pb.progress = (p0 / 10).toInt();
-                    }
-
-                };
-                ct.start();
-                transit_update_post(_th!!, ct);
-                val adapt = transit_adapter(transit_map(_th!!, ct), cache_view!!, this);
-                val ta = findViewById<RecyclerView>(R.id.rec_transit);
-                var ly : LinearLayoutManager = LinearLayoutManager(ta.context);
-                ta.layoutManager = ly;
-                val did = DividerItemDecoration(ta.context, ly.getOrientation());
-                val drw = GradientDrawable();
-                drw.setSize(1, 2);
-                drw.setColor(ta.context.resources.getColor(R.color.separator));
-                did.setDrawable(drw);
-                ta.addItemDecoration(did);
-                ta.adapter = adapt;
-            }
-
-            while(true) {
-
-                var _i : Boolean = false;
-                /*runOnUiThread {
-                    val ta = findViewById<RecyclerView>(R.id.rec_transit);
-                    val adapt = ta.adapter as transit_adapter;
-                    adapt.clear_stops();
-                }*/
-                //val stops: ArrayList<bus_stop> = ArrayList<bus_stop>();
-                for (i in 0 until datac.size) {
-                    //Log.println(Log.DEBUG, "fetch", "data i $i");
-                    try {
-                        val deps: ArrayList<bus_stop_departure> = ArrayList<bus_stop_departure>();
-                        val busses: ArrayList<String> = ArrayList<String>();
-                        val fbusses = ArrayList<String>();
-                        val data = fetch_bus_stop(datac[i].stop_id)!!;
-                        val name_data = transit_h1_body(data, "place-info-banner__name");
-
-                        Log.println(Log.DEBUG, "name", "stop name : $name_data");
-
-                        val pstops_list =
-                            data.substring(data.indexOf("place-info-banner__block-list"));
-                        val astops_list = pstops_list.substring(pstops_list.indexOf(">") + 1);
-
-                        val stops_list = astops_list.split("<div class=\"line-block__contents\">");
-                        Log.println(Log.DEBUG, "stops_list cnt : ", "${stops_list.size}");
-                        for (s in stops_list.stream().skip(1)) {
-                            val stop_data =
-                                s.substring(0, s.indexOf("</div>")).replace("\n", " ").trim();
-                            Log.println(Log.DEBUG, "stop has", "stop $stop_data");
-                            busses.add(stop_data);
-                            if (stop_data in special_busses)
-                                fbusses.add(stop_data);
-                        }
-
-                        if (data.indexOf("There are no departures available for this stop at the moment.") < 0) {
-                            val depb = transit_ol_body(data, "departure-board");
-                            val depb_list = depb.split("departure-board__item");
-
-                            for (s in depb_list.stream().skip(1)) {
-                                val entry = s.substring(s.indexOf(">") + 1);
-
-                                val name = transit_item_body("div", entry, "single-visit__name");
-                                val desc =
-                                    transit_item_body("div", entry, "single-visit__description");
-                                val arriv_body =
-                                    transit_item_body("div", entry, "single-visit__arrival-time");
-
-                                var arriv =
-                                    arriv_body.substring(arriv_body.indexOf("<div class=\"single-visit__arrival-time__cell\">") + 46);
-
-                                var cancelled = false;
-                                try {
-                                    val cicon =
-                                        transit_item_body("div", entry, "single-visit__icon");
-                                    cancelled = cicon.contains("Cancelled");
-                                } catch (e: Exception) {
-                                }
-
-                                if (cancelled) arriv = "Cancelled";
-                                deps.add(bus_stop_departure(name, desc, arriv));
-                                Log.println(
-                                    Log.DEBUG,
-                                    "data",
-                                    "bus $name desc $desc arrival time $arriv"
-                                )
-                            }
-                        }
-
-                        val bstop = bus_stop(name_data, busses.toList(), fbusses, deps.toList(), ArrayList(datac[i].filter.bus_id), datac[i].stop_id);
-
-                        runOnUiThread {
-                            val ta = findViewById<RecyclerView>(R.id.rec_transit);
-                            val adapt = ta.adapter as transit_adapter;
-                            adapt.change_stop(bstop, i);
-                            //adapt.add_stop(bstop);
-                        }
-                        //Log.println(Log.DEBUG, "data", data);
-                    } catch (e: Exception) {
-                        if(e is InterruptedException || e is InterruptedIOException) {
-                            _i = true;
-                            break;
-                        }
-                        Log.println(Log.DEBUG, "err", "${e.message}, ${e.printStackTrace()}");
-                    }
-                }
-                if(_i)
-                    break;
-                try {
-                    runOnUiThread {
-                        ct!!.cancel();
-                        ct.start();
-                    }
-                    Thread.sleep((transit_refresh * 1000).toLong());
-                } catch (e: Exception) {
-                    if(e is InterruptedException || e is InterruptedIOException)
-                        break;
-                }
-            }
-            alive_sem.release();
-            Log.println(Log.DEBUG, "alive", "interrupted");
-        };
-        _th = th;
-        th.start();
-    }
-    fun transit_update()
-    {
-        val text_v16 = findViewById<TextView>(R.id.view16);
-        var dm = create_gregorian().get(Calendar.DAY_OF_MONTH);
-        val sdfmt = day_to_sdfmt(dm);
-        val s = sdfmt.format(create_gregorian().getTime());
-        text_v16.text = s;
-
-        //transit_update_post();
-        try {
-            cache_view?.all_stops?.removeObserver(stop_observer);
-        }catch(e : Exception) {}
-        Log.println(Log.DEBUG, "busdata", "release");
-        bus_data.release();
-        cache_view?.all_stops?.observe(this, stop_observer);
-        //bus_data.release();
-    }
-    fun transit_loader_update()
-    {
-        val webview = findViewById<WebView>(R.id.wviewt);
-        webview.onResume();
-        webview.resumeTimers();
-        webview.settings.javaScriptEnabled = true;
-        webview.settings.domStorageEnabled = true;
-        val exb = findViewById<Button>(R.id.share11);
-        exb.setOnClickListener {
-            wview_clear(webview);
-            init_login_nt();
-            ui_timetable_both();
-        }
-
-        initialise_menu_spinner("Transit", findViewById<AppCompatSpinner>(R.id.spinner6), {
-            wview_clear(webview);
-        });
-
-        var fcst = findViewById<Button>(R.id.share12);
-
-        if(!weather)
-            fcst.visibility = View.GONE;
-        else
-            fcst.visibility = View.VISIBLE;
-        fcst.setOnClickListener {
-            wview_clear(webview);
-            set_ContentView(R.layout.activity_weather);
-            forecast_update();
-        }
-
-        var back = findViewById<Button>(R.id.share14);
-        back.setOnClickListener {
-            webview.goBack();
-        }
-        var fwd = findViewById<Button>(R.id.share16);
-        fwd.setOnClickListener {
-            webview.goForward();
-        }
-        var selc = findViewById<Button>(R.id.share17)
-        selc.setOnClickListener {
-            var url_s = webview.url;
-            if(url_s == null)
-            {
-                AlertDialog.Builder(this).setTitle("URL Error").setMessage("No URL was able to be recieved, please reload the transit page.").setPositiveButton(android.R.string.ok, null).show();
-                return@setOnClickListener;
-            }
-            if(url_s.startsWith("https://www.bluestarbus.co.uk/stops/") == false)
-            {
-                AlertDialog.Builder(this).setTitle("Wrong URL").setMessage("The current URL was formatted incorrectly. Did you follow the steps for choosing a bus stop correctly?").setPositiveButton(android.R.string.ok, null).show();
-                return@setOnClickListener;
-            }
-            Log.println(Log.DEBUG, "rl", "$url_s");
-            url_s = url_s.removePrefix("https://www.bluestarbus.co.uk/stops/");
-            val idx = url_s.indexOf('/');
-            if(idx >= 0)
-                url_s = url_s.substring(0, idx-1);
-
-            Log.println(Log.DEBUG, "rl", "stop id $url_s");
-            webview?.evaluateJavascript("(function(){let return_val = \"\"; try { const welcome_string = document.getElementsByClassName(\"place-info-banner__name\")[0].textContent.trim(); return_val = welcome_string; } catch(e) {} return return_val;})();", object : ValueCallback<String?> {
-                override fun onReceiveValue(p0: String?) {
-                    var ustring = JSONTokener(p0).nextValue() as String;
-                    ustring = ustring.replace("\\s+".toRegex(), " ").lines().joinToString("").trim();
-                    Log.println(Log.DEBUG, "recname", "rec ${p0} real ${ustring}");
-                    //fi.handle_user(p0!!);
-                    mod_count.addAndGet(1);
-                    cache_view?.insert_stop(bus_stop_ids(url_s, ustring, bus_stop_filter_list(emptyList())));
-                    runOnUiThread {
-                        set_ContentView(R.layout.activity_transit);
-                        transit_update();
-                    }
-                }
-            });
-        }
-
-        var info = findViewById<Button>(R.id.share15)
-        info.setOnClickListener {
-            AlertDialog.Builder(this).setTitle("Information").setMessage("Select a bus stop and press departures. Once a bus stop is selected, press the button \"SELECTED\"").setPositiveButton(android.R.string.ok, null).show();
-            //Toast.makeText(this, "Select a bus stop and press departures. Once a bus stop is selected, press the button \"SELECTED\"", Toast.LENGTH_LONG).show();
-        }
-        webview.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(
-                view: WebView,
-                request: WebResourceRequest
-            ): Boolean {
-                view.loadUrl(request.url.toString());
-                return false;
-            }
-        }
-        webview.loadUrl("https://www.bluestarbus.co.uk/explore?center=${latt}%2C${longt}&zoom=16.24");
-    }
-    fun forecast_dadvance()
-    {
-        val wk = current_week_id();
-        if (date.get(Calendar.DAY_OF_WEEK) != Calendar.SUNDAY || wk != 1) {
-            if(date.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
-            {
-                date.timeInMillis = week_starts[wk+1]!!.timeInMillis;
-                date.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-            }
-            else date.add(Calendar.DATE, 1);
-            forecast_update_texts();
-        }
-    }
-    fun forecast_ddecr()
-    {
-        val wk = current_week_id();
-        if (date.get(Calendar.DAY_OF_WEEK) != Calendar.MONDAY || wk != 0) {
-            if(date.get(Calendar.DAY_OF_WEEK) == Calendar.MONDAY)
-            {
-                date.timeInMillis = week_starts[wk-1]!!.timeInMillis;
-                date.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-            }
-            else date.add(Calendar.DATE, -1);
-            forecast_update_texts();
-        }
-    }
-    fun forecast_wstart()
-    {
-        if(date.get(Calendar.DAY_OF_WEEK) == Calendar.MONDAY)
-        {
-            val wk = current_week_id();
-            if(wk > 0)
-                date.timeInMillis = week_starts[wk-1]!!.timeInMillis;
-        }
-        date.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-        forecast_update_texts();
-    }
-    fun forecast_wend()
-    {
-        if(date.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY)
-        {
-            val wk = current_week_id();
-            if(wk < 1)
-                date.timeInMillis = week_starts[wk+1]!!.timeInMillis;
-        }
-        date.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-        forecast_update_texts();
-    }
-    fun forecast_wreset()
-    {
-        val tst = create_gregorian();
-        val wk = week_id_of(tst);
-        date.timeInMillis = week_starts[wk]!!.timeInMillis;
-        date.set(Calendar.DAY_OF_WEEK, tst.get(Calendar.DAY_OF_WEEK));
-        forecast_update_texts();
-    }
-    @SuppressLint("ClickableViewAccessibility")
-    fun forecast_update()
-    {
-        wviews[0] = weather_view(findViewById<TextView>(R.id.wvdata1), findViewById<TextView>(R.id.wpdata1), findViewById<TextView>(R.id.wddata1), findViewById<ImageView>(R.id.wicon1), findViewById<TextView>(R.id.wtdata1));
-        wviews[1] = weather_view(findViewById<TextView>(R.id.wvdata2), findViewById<TextView>(R.id.wpdata2), findViewById<TextView>(R.id.wddata2), findViewById<ImageView>(R.id.wicon2), findViewById<TextView>(R.id.wtdata2));
-        wviews[2] = weather_view(findViewById<TextView>(R.id.wvdata3), findViewById<TextView>(R.id.wpdata3), findViewById<TextView>(R.id.wddata3), findViewById<ImageView>(R.id.wicon3), findViewById<TextView>(R.id.wtdata3));
-        wviews[3] = weather_view(findViewById<TextView>(R.id.wvdata4), findViewById<TextView>(R.id.wpdata4), findViewById<TextView>(R.id.wddata4), findViewById<ImageView>(R.id.wicon4), findViewById<TextView>(R.id.wtdata4));
-        wviews[4] = weather_view(findViewById<TextView>(R.id.wvdata5), findViewById<TextView>(R.id.wpdata5), findViewById<TextView>(R.id.wddata5), findViewById<ImageView>(R.id.wicon5), findViewById<TextView>(R.id.wtdata5));
-        wviews[5] = weather_view(findViewById<TextView>(R.id.wvdata6), findViewById<TextView>(R.id.wpdata6), findViewById<TextView>(R.id.wddata6), findViewById<ImageView>(R.id.wicon6), findViewById<TextView>(R.id.wtdata6));
-        wviews[6] = weather_view(findViewById<TextView>(R.id.wvdata7), findViewById<TextView>(R.id.wpdata7), findViewById<TextView>(R.id.wddata7), findViewById<ImageView>(R.id.wicon7), findViewById<TextView>(R.id.wtdata7));
-        wviews[7] = weather_view(findViewById<TextView>(R.id.wvdata8), findViewById<TextView>(R.id.wpdata8), findViewById<TextView>(R.id.wddata8), findViewById<ImageView>(R.id.wicon8), findViewById<TextView>(R.id.wtdata8));
-        wviews[8] = weather_view(findViewById<TextView>(R.id.wvdata9), findViewById<TextView>(R.id.wpdata9), findViewById<TextView>(R.id.wddata9), findViewById<ImageView>(R.id.wicon9), findViewById<TextView>(R.id.wtdata9));
-
-        val rref = findViewById<Button>(R.id.ashare2);
-        rref.setOnClickListener {
-            set_ContentView(R.layout.activity_settings);
-            settings_update();
-        }
-
-        initialise_menu_spinner("Forecast", findViewById<AppCompatSpinner>(R.id.spinner8));
-
-        val ainfo = findViewById<Button>(R.id.ainfo);
-        val button2 = findViewById<Button>(R.id.abutton2);
-        val button1 = findViewById<Button>(R.id.abutton);
-        val button3 = findViewById<Button>(R.id.abutton3);
-        var scv = findViewById<ScrollView>(R.id.scroll_view3);
-        val lln = findViewById<LinearLayout>(R.id.ll_nodata);
-
-        val exb = findViewById<Button>(R.id.share7);
-        exb.setOnClickListener {
-            init_login_nt();
-            ui_timetable_both();
-        }
-
-        ainfo.setOnClickListener {
-            AlertDialog.Builder(this).setTitle("Forecast Information").setMessage("The forecast temperature is not actual temperature, but rather apparent temperature as that is a more useful measure of temperature.").setPositiveButton(android.R.string.ok, null).show();
-        }
-
-        val trs = findViewById<Button>(R.id.share10);
-        trs.setOnClickListener {
-            if(cache_view?.all_stops?.value?.size == 0) {
-                set_ContentView(R.layout.activity_transit_loader);
-                transit_loader_update();
-            }
-            else
-            {
-                // nah
-                set_ContentView(R.layout.activity_transit);
-                transit_update();
-            }
-        }
-
-        button2.setOnClickListener {
-            forecast_ddecr();
-        }
-        button1.setOnClickListener {
-            forecast_dadvance();
-        }
-        button3.setOnClickListener {
-            forecast_wreset();
-        }
-
-        lln.setOnTouchListener(object : gesture_swipe(this) {
-            override fun onClick(e: MotionEvent) {
-                if(e.x < scv.width/8)
-                    forecast_ddecr();
-                else if(e.x > (scv.width*7) / 8)
-                    forecast_dadvance();
-            }
-            override fun onSwipeRight() {
-                forecast_ddecr();
-            }
-
-            override fun onDoubleClick(e : MotionEvent) {
-                if(e.x < scv.width/8)
-                    return forecast_wstart();
-                else if(e.x > (scv.width*7)/8)
-                    return forecast_wend();
-                else
-                    return forecast_wreset();
-            }
-
-            override fun onSwipeLeft() {
-                forecast_dadvance();
-            }
-        })
-
-        scv.setOnTouchListener(object : gesture_swipe(this) {
-            override fun onClick(e: MotionEvent) {
-                if(e.x < scv.width/8)
-                    forecast_ddecr();
-                else if(e.x > (scv.width*7) / 8)
-                    forecast_dadvance();
-            }
-            override fun onSwipeRight() {
-                forecast_ddecr();
-            }
-
-            override fun onDoubleClick(e : MotionEvent) {
-                if(e.x < scv.width/8)
-                    return forecast_wstart();
-                else if(e.x > (scv.width*7)/8)
-                    return forecast_wend();
-                else
-                    return forecast_wreset();
-            }
-
-            override fun onSwipeLeft() {
-                forecast_dadvance();
-            }
-        })
-
-        forecast_update_texts();
-    }
     data class licence_ent(val name : String, val uri :String, val body : String, val deps : ArrayList<licenced_dep>);
     data class licenced_dep(val project : String, val devs : List<String>, val year : String)
     fun licences_update()
@@ -8836,16 +7512,11 @@ class focus_main : AppCompatActivity() {
             hide_friends = isc;
         }
 
-        val sbox = findViewById<CheckBox>(R.id.checkBox78);
-        sbox.isChecked = share_progress;
-        sbox.setOnClickListener {
-            val isc = sbox.isChecked;
-            with(shared_prefs?.edit()!!)
-            {
-                putBoolean("share_progress", isc);
-                apply();
-            }
-            share_progress = isc;
+        val tbox = findViewById<CheckBox>(R.id.checkBox24h);
+        tbox.isChecked = use_24h_time(this);
+        tbox.setOnClickListener {
+            set_24h_time(this, tbox.isChecked);
+            update_widgets();
         }
 
         val spnr = findViewById<Spinner>(R.id.spinner2);
@@ -9070,7 +7741,7 @@ class focus_main : AppCompatActivity() {
                 else
                     "${friends[it-1].person_name}'s timetable";
             });
-            var aa = ArrayAdapter<String>(this, R.layout.spinner_main_layout, items);
+            var aa = ArrayAdapter<String>(this, R.layout.spinner_person_item, items);
             spn.adapter = aa;
             spn.post {
                 spn.onItemSelectedListener = object : OnItemSelectedListener {
@@ -9440,430 +8111,6 @@ class focus_main : AppCompatActivity() {
 
         ui_timetable();
     }
-    data class weather_data(var a1 : Drawable, var a2 : Double, var a3 : Double, var a4 : Double);
-    fun weather_hours_to_data(wh : Array<weather_hour?>) : weather_data
-    {
-        var code : Drawable? = null;
-        var mtemp : Double = Double.MAX_VALUE;
-        var mxtemp : Double = -Double.MAX_VALUE;
-        var ps : Double = 0.0;
-        var _prio = -1;
-        for(i in 0 until wh.size)
-        {
-            val prio = when(wh[i]!!.wcode)
-            {
-                95, 96, 99 -> 9;
-                85, 86 -> 8;
-                in 70 .. 77 -> 8;
-                56, 57, 66, 67 -> 7;
-                63, 65 -> 6;
-                82 -> 5;
-                61, 81 -> 4;
-                51, 53, 55, 80 -> 3;
-                in 40..48 -> 2;
-                1, 2, 3 -> 1;
-                0 -> 0;
-                else -> {
-                    0;
-                }
-            }
-            if(prio > _prio)
-            {
-                _prio = prio;
-                code = wh[i]!!.wdraw;
-            }
-            if(mxtemp < wh[i]!!.temp)
-                mxtemp = wh[i]!!.temp;
-            if(mtemp > wh[i]!!.temp)
-                mtemp = wh[i]!!.temp;
-            ps += wh[i]!!.rainp;
-        }
-        return weather_data(code!!, mtemp, mxtemp, ps);
-    }
-    fun weather_code_to_url(weather_code : Int, is_day : Boolean) : String
-    {
-        return when (weather_code) {
-
-            0 -> if (is_day) "CLEAR" else "CLEAR0"
-            1 -> if (is_day) "PCLOUDY1" else "PCLOUDY0"
-
-            2 -> if (is_day) "MCLOUDY1" else "MCLOUDY0"
-
-            3 -> if (is_day) "MCLOUDY" else "MCLOUDY"
-
-            45 -> if (is_day) "FOG1" else "FOG0"
-            48 -> if (is_day) "FOG" else "FOG"
-
-            51 -> if (is_day) "RAIN1" else "RAIN0"
-            53 -> if (is_day) "RAIN" else "RAIN"
-            55 -> if (is_day) "SHOWER1" else "SHOWER0"
-            56 -> if (is_day) "SLEET1" else "RAIN"
-            57 -> if (is_day) "SLEET1" else "SLEET0"
-
-            61 -> if (is_day) "RAIN1" else "RAIN0"
-            63 -> if (is_day) "RAIN" else "RAIN"
-            65 -> if (is_day) "SHOWER1" else "SHOWER0"
-            66 -> if (is_day) "SHOWER1" else "SHOWER0"
-            67 -> if (is_day) "SHOWER1" else "SHOWER0"
-
-            71 -> if (is_day) "LSNOW1" else "LSNOW0"
-            73 -> if (is_day) "LSNOW" else "LSNOW"
-            75 -> if (is_day) "SNOW1" else "SNOW0"
-            77 -> if (is_day) "SNOW" else "SNOW"
-
-            80 -> if (is_day) "SHOWER1" else "SHOWER0"
-            81 -> if (is_day) "SHOWER1" else "SHOWER0"
-            82 -> if (is_day) "SHOWER1" else "SHOWER0"
-
-            85 -> if (is_day) "LSNOW1" else "LSNOW0"
-            86 -> if (is_day) "SNOW1" else "SNOW0"
-
-            95 -> if (is_day) "TSTORM1" else "TSTORM0"
-            96 -> if (is_day) "TSHOWER1" else "TSHOWER0"
-            99 -> if (is_day) "TSHOWER" else "TSHOWER"
-
-            else -> "UNKNOWN"
-        }
-    }
-    fun load_weather_days(list : ArrayList<Pair<Int, JSONObject>>)
-    {
-        for (i in 0 until 14)
-            wdays[i] = null;
-
-        var is_day = true;
-        //var daily = obj.getJSONObject("daily");
-        for(j in 0 until list.size) {
-            val pair = list[j];
-            val obj = pair.second;
-
-            var hourly = obj.getJSONObject("hourly");
-            var current = obj.getJSONObject("current");
-            var time = hourly.getJSONArray("time");
-            var wcode = hourly.getJSONArray("weather_code");
-            var atemp = hourly.getJSONArray("apparent_temperature");
-            var isd = hourly.getJSONArray("is_day");
-            var vis = hourly.getJSONArray("visibility");
-            //var atemp_min = daily.getJSONArray("apparent_temperature_min");
-            var rain = hourly.getJSONArray("precipitation");
-
-            is_day = current.getInt("is_day") != 0;
-            current_temp = current.getDouble("apparent_temperature");
-
-            for (i in 0 until time.length()) {
-                var tm = time.getLong(i);
-                var day = Date(tm * 1000);
-                var greg = create_gregorian();
-                greg.timeInMillis = tm*1000;
-                var day_idx: Int = when (greg.get(Calendar.DAY_OF_WEEK)) {
-                    Calendar.SUNDAY -> 6;
-                    else -> {
-                        greg.get((Calendar.DAY_OF_WEEK)) - 2;
-                    }
-                }
-                day_idx += pair.first * 7;
-                val hour_idx: Int = greg.get(Calendar.HOUR_OF_DAY);
-                if (hour_idx !in 8..16)
-                    continue;
-
-                Log.println(
-                    Log.DEBUG,
-                    "tg",
-                    "day_idx: ${day_idx}, ${greg.get(Calendar.DAY_OF_WEEK)}, ${tm}, ${day.day}"
-                );
-
-                var weather_code = try {
-                    wcode.getInt(i);
-                } catch(e : Exception) {0}
-                //var weather_code = wcode.getInt(i);
-                var temp = try {
-                    atemp.getDouble(i);
-                } catch(e : Exception) {0.0}
-                var vi = try {
-                    vis.getDouble(i);
-                } catch(e : Exception) {0.0}
-                //var temp_min = atemp_min.getDouble(i);
-                //var temp_max = atemp_max.getDouble(i);
-                var rains = try {
-                    rain.getDouble(i);
-                } catch(e : Exception) {0.0}
-                var is_day = true;
-                var bitmap: Drawable? = null;
-
-                //if(greg.get(Calendar.DAY_OF_WEEK)==(GregorianCalendar()).get(Calendar.DAY_OF_WEEK))
-                is_day = try {
-                    isd.getInt(i) != 0;
-                } catch(e : Exception) {true}
-
-                if (dweather_hash[weather_code + (if (is_day) (256) else (0))] != null)
-                    bitmap = dweather_hash[weather_code + (if (is_day) (256) else (0))]!!;
-
-                if (bitmap == null) {
-                    val icon: String = weather_code_to_url(weather_code, is_day)
-                    val url =
-                        "raw.githubusercontent.com/Grabstertv/WeatherNowIcons/refs/heads/main/SVG/${icon}.svg";
-                    val aurl = URL(
-                        "https", url.split("/")[0], 443, url.split("/").stream().skip(1).collect(
-                            Collectors.joining("/")
-                        )
-                    );
-
-                    with(aurl.openConnection() as HttpsURLConnection)
-                    {
-                        setRequestProperty("User-Agent", "curl/7.81.0");
-                        Log.println(Log.DEBUG, "tag", "svg: ${url}, ${responseMessage}");
-
-                        val _t = responseCode;
-                        Log.println(Log.DEBUG, "lg", "code $_t for $url");
-
-                        val line = getInputStream().bufferedReader().readText();
-
-                        //Log.println(Log.DEBUG, "tags", "svg for $url = $line");
-
-                        var svg = SVG.getFromString(line);
-                        bitmap = PictureDrawable(svg.renderToPicture());
-                        //var bm_img: Bitmap = SVg.decodeStream(getInputStream());
-                        //bitmap = bm_img;
-                        //Log.println(Log.DEBUG, "tag", "dw: ${bitmap}");
-                        dweather_hash[weather_code + (if (is_day) (256) else (0))] = bitmap;
-                    }
-                    Log.println(Log.DEBUG, "tag", "weather_code: ${weather_code}, url: ${url}");
-                }
-
-                if(wdays[day_idx] == null)
-                    wdays[day_idx] = weather_day();
-                //wdays[day_idx].initialise();
-                wdays[day_idx]!!.add_wentry(
-                    weather_hour(
-                        temp,
-                        bitmap!!,
-                        rains,
-                        is_day,
-                        weather_code,
-                        vi,
-                        greg
-                    ), hour_idx
-                );
-                //wdays[day_idx] = weather_day(temp_min, temp_max, bitmap!!, rains, is_day,greg.get(Calendar.DAY_OF_WEEK)==(GregorianCalendar()).get(Calendar.DAY_OF_WEEK));
-            }
-        }
-        for(i in 0 until 14) {
-            if(wdays[i] == null)
-                continue
-
-            val d = when(i%7)
-            {
-                6 -> 1;
-                else -> i + 2;
-            }
-            val wd = i / 7;
-            val time = create_gregorian();
-            time.timeInMillis = week_starts[wd]!!.timeInMillis;
-            time.set(Calendar.DAY_OF_WEEK, d);
-            wdays[i]!!.initialise(time.get(Calendar.DAY_OF_MONTH) == (create_gregorian()).get(Calendar.DAY_OF_MONTH), is_day, this);
-        }
-    }
-    data class fuck_you_kotlin(var d : Double);
-    fun get_long_lat_ip(long : fuck_you_kotlin, lat : fuck_you_kotlin)
-    {
-        Log.println(Log.DEBUG, "tg", "USING LONG_LAT_IP");
-        var sb : StringBuilder = StringBuilder();
-        var url = URL("https", "ipinfo.io", 443, "");
-        with(url.openConnection() as HttpsURLConnection)
-        {
-            setRequestProperty("User-Agent", "curl/7.81.0");
-            val _t = responseCode;
-            Log.println(Log.DEBUG, "lg", "code $_t for ipinfo.io");
-            val reader = getInputStream().bufferedReader();
-            var line: String = reader.readText();
-            sb.append(line);
-        }
-        var str_res = sb.toString();
-        var json = JSONObject(str_res);
-
-        val loc = json.getString("loc");
-        val loc_s = loc.split(",");
-        val longitude = loc_s[1].toDouble();
-        val latitude = loc_s[0].toDouble();
-
-        long.d = longitude;
-        lat.d = latitude;
-    }
-    fun get_long_lat_fixed(long : fuck_you_kotlin, lat : fuck_you_kotlin) : Boolean
-    {
-        if(weather_locale)
-            return false;
-        long.d = -1.3660916585283378;
-        lat.d = 50.96210550753733;
-        return true;
-    }
-    fun get_long_lat_net(long : fuck_you_kotlin, lat : fuck_you_kotlin) : Boolean
-    {
-        if(checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
-        {
-            requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), 0);
-            if(checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
-                return false;
-        }
-        val lm : LocationManager = getSystemService(LOCATION_SERVICE) as LocationManager;
-        var location: Location? = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
-        if(location == null) {
-            val s = Semaphore(0);
-            fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
-            fusedLocationClient!!.lastLocation.addOnSuccessListener { loc ->
-                location = loc;
-                s.release();
-            };
-            s.tryAcquire(1000, TimeUnit.MILLISECONDS);
-            if(location == null)
-                return false;
-        }
-        long.d = location.longitude;
-        lat.d = location.latitude;
-        return true;
-    }
-    fun is_connected() : Boolean
-    {
-        val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager;
-        val nw      = cm.activeNetwork ?: return false
-        val actNw = cm.getNetworkCapabilities(nw) ?: return false
-        return when {
-            actNw.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> true
-            actNw.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> true
-            actNw.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> true
-            actNw.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH) -> true
-            else -> false
-        }
-    }
-    fun wait_for_network()
-    {
-        for(i in 0 until 5)
-        {
-            if(is_connected())
-                return;
-            Thread.sleep(1000);
-        }
-        throw Exception("No network available");
-    }
-    fun load_weather(cont : () -> Unit)
-    {
-        // haha fuck your location settings
-        var th = thread(isDaemon = true) {
-            var sb : StringBuilder = StringBuilder();
-            try {
-                Looper.prepare();
-                if(weather_cached.getAndSet(true) || !weather)
-                    throw Exception("Has been cached, skip");
-                var url : URL;
-                var str_res : String;
-                var json : JSONObject;
-                var latd : fuck_you_kotlin = fuck_you_kotlin(0.0);
-                var longd : fuck_you_kotlin = fuck_you_kotlin(0.0);
-                var latitude : Double;
-                var longitude : Double;
-                wait_for_network();
-                if(!get_long_lat_fixed(longd, latd))
-                    if(!get_long_lat_net(longd, latd))
-                        get_long_lat_ip(longd, latd);
-                latitude = latd.d;
-                longitude = longd.d;
-
-                longt = longitude;
-                latt = latitude;
-
-                Log.println(Log.DEBUG, "tg", "long ${longitude}, lat ${latitude}");
-
-                val ranges : ArrayList<Pair<Int, JSONObject>> = ArrayList();
-
-                for(i in 0 until 2)
-                {
-                    val gc : GregorianCalendar = create_gregorian();
-                    gc.timeInMillis = week_starts[i]!!.timeInMillis;
-
-                    gc.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-
-                    val gce = gc.clone() as GregorianCalendar;
-                    gce.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-
-
-                    val sdfm : SimpleDateFormat = SimpleDateFormat("yyyy-MM-dd")
-
-                    val n = create_gregorian();
-                    n.add(Calendar.MONTH, -2);
-                    n.timeInMillis = (n.timeInMillis/1000/60/60/24)*24*60*60*1000;
-                    if(gc.timeInMillis < n.timeInMillis)
-                    {
-                        if(n.timeInMillis < gce.timeInMillis)
-                            gc.timeInMillis = (n.timeInMillis/1000/60/60/24)*24*60*60*1000;
-                        else
-                            continue;
-                    }
-
-                    val sbeg = sdfm.format(gc.time);
-
-                    val nr = create_gregorian();
-                    nr.add(Calendar.DATE, 14);
-                    nr.timeInMillis = (nr.timeInMillis/1000/60/60/24)*24*60*60*1000;
-                    if(gce.timeInMillis > nr.timeInMillis)
-                    {
-                        if(nr.timeInMillis > gc.timeInMillis)
-                            gce.timeInMillis = nr.timeInMillis;
-                        else
-                            continue;
-                    }
-
-                    val send = sdfm.format(gce.time);
-
-                    var rcode = 0;
-                    var att = 3;
-
-                    sb.clear();
-
-                    while(att > 0) {
-                        url =
-                            URL("https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&hourly=weather_code,apparent_temperature,precipitation,is_day,visibility&current=is_day,apparent_temperature&timezone=GMT&timeformat=unixtime&start_date=${sbeg}&end_date=${send}");
-                        Log.println(Log.DEBUG, "tg", "url: ${url.toURI()}");
-                        with(url.openConnection() as HttpsURLConnection)
-                        {
-                            setRequestProperty("User-Agent", "curl/7.81.0");
-                            val _t = responseCode;
-                            rcode = _t;
-                            Log.println(Log.DEBUG, "lg", "code $_t for forecast");
-                            if (rcode == 200) {
-                                val reader = getInputStream().bufferedReader();
-                                var line: String = reader.readText();
-                                sb.append(line);
-                            }
-                        }
-                        Log.println(Log.DEBUG, "rc", "rc : $rcode");
-                        if (rcode != 200) {
-                            Thread.sleep(5000);
-                            att--;
-                            continue;
-                        }
-                        break;
-                    }
-
-                    if(att <= 0)
-                        continue;
-
-                    str_res = sb.toString();
-                    json = JSONObject(str_res);
-
-                    ranges.add(Pair(i, json));
-                }
-
-                load_weather_days(ranges);
-
-
-                //Log.println(Log.DEBUG, "tag", "weather data: ${str_res}");
-            }
-            catch(e : Exception)
-            {
-                Log.println(Log.DEBUG, "except", "${e.printStackTrace()}");
-            }
-            cont();
-        }
-    }
     fun get_events(json_obj : JSONObject) : JSONArray?
     {
         var jlist_1 = json_obj.getJSONArray("components");
@@ -9943,7 +8190,7 @@ class focus_main : AppCompatActivity() {
                 Log.println(Log.DEBUG, "dbge", e.toString());
             }
 
-            load_weather(::ui_timetable_exits);
+            ui_timetable_exits();
         }
     }
     fun init_nullt()
@@ -9982,61 +8229,6 @@ class focus_main : AppCompatActivity() {
     {
         init_login_nt();
         init_nullt();
-    }
-    fun finish_login()
-    {
-        init_login();
-
-        /*
-
-        var webview = findViewById<WebView>(R.id.web2);
-
-        webview.settings.javaScriptEnabled = true;
-        webview.settings.domStorageEnabled = true;
-
-        webview.addJavascriptInterface(focus_inject(this), "AndroidFocusInjection");
-
-        var url_target = "https://focus.barton.ac.uk";
-
-        webview.webViewClient = object : WebViewClient()
-        {
-            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                super.onPageStarted(view, url, favicon)
-                if(url == null)
-                    return;
-                if(!url.contains("timetable"))
-                    return;
-
-                Log.println(Log.DEBUG, "dbg2", "Got ON PAGE STARTED");
-                view?.evaluateJavascript("(function() {const original_fetch = window.fetch; window.fetch = async (...args) => {const [url, options] = args; const response = await original_fetch(...args); if(options && options.method && options.method == 'POST') { try {const c = response.clone(); const url = c.url; const body = await c.text(); AndroidFocusInjection.handle_post(url, body); } catch (e) {} } return response; }; } )();", null);
-            }
-            override fun onPageFinished(view: WebView?, url: String?)
-            {
-                super.onPageFinished(view, url);
-                if(url == null)
-                    return;
-                if(url == url_target)
-                    return;
-                if(url.contains("timetable"))
-                    return;
-
-                var url_got = url;
-                Log.println(Log.DEBUG, "dbg", url_got);
-                var idx = url.indexOfLast {
-                    it == '/'
-                }
-                if(idx < 0)
-                    return;
-
-                var url_timetable = url.subSequence(0, idx+1).toString() + "timetable";
-                Log.println(Log.DEBUG, "dbg", url_timetable);
-
-                view?.loadUrl(url_timetable);
-            }
-        }
-        CookieManager.getInstance().setCookie(url_target, cookies);
-        webview.loadUrl(url_target);*/
-
     }
     fun get_double_grade(grade_id : Int, grade : String) : String
     {
@@ -10166,23 +8358,17 @@ class focus_main : AppCompatActivity() {
                 {
                     if(url == "https://focus.barton.ac.uk/login")
                     {
-                        view?.evaluateJavascript("(function() { document.getElementsByClassName(\"group relative flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-gray-700 shadow-xs transition-all duration-200 hover:border-gray-300 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2\")[0].click() } )();", null);
+                        view?.evaluateJavascript(google_login_button_js(), null);
                         return;
                     }
                     else if(url.contains("accountchooser"))
                     {
-                        view?.evaluateJavascript("(function() { let d = document.querySelectorAll(\"div[data-button-type='multipleChoiceIdentifier']\"); for(let i = 0; i < d.length; i++) {let div = d[i]; if(div.getAttribute(\"data-identifier\") == \"$username\") {div.click(); break;} } })();", null);
+                        view?.evaluateJavascript(google_account_chooser_js(username!!), null);
                         return;
                     }
-                    else if(url.contains("confirmidentifier") || url.contains("challenge"))
+                    else if(url.contains("accounts.google.com"))
                     {
-                        val beg = if(url.contains("confirmidentifier")) "let buttons = document.querySelectorAll(\"button[type='button']\"); for(let i = 0; i < buttons.length; i++) { let button = buttons[i]; if(button.textContent.trim() == 'Next') button.click(); }" else "";
-                        view?.evaluateJavascript("(function() { let sv = window.localStorage.getItem(\"username_password\"); if(sv != null) return; window.localStorage.setItem(\"username_password\", \"v\"); $beg function mf() { if (document.querySelector(\"input[type='password']\") && document.querySelector(\"input[type='password']\") == document.activeElement) { let sv = window.localStorage.getItem(\"username_password2\"); if(sv != null) return; window.localStorage.setItem(\"username_password2\", \"v\"); console.log(\"got passwd\"); document.querySelector(\"input[type='password']\").value += \"" + password + "\"; let buttons = document.querySelectorAll(\"button[type='button']\"); for(let i = 0; i < buttons.length; i++) { let button = buttons[i]; if(button.textContent.trim() == 'Next') button.click(); } } else { setTimeout(mf, 1000); } }; mf(); })();", null);
-                        return;
-                    }
-                    else if(url.contains("identifier"))
-                    {
-                        view?.evaluateJavascript("(function() { let sv = window.localStorage.getItem(\"username_password\"); if(sv != null) return; window.localStorage.setItem(\"username_password\", \"v\"); document.querySelector(\"input[type='text']\").value += \"" + username + "\"; let buttons = document.querySelectorAll(\"button[type='button']\"); for(let i = 0; i < buttons.length; i++) { let button = buttons[i]; if(button.textContent.trim() == 'Next') button.click(); } function mf() { if (document.querySelector(\"input[type='password']\") && document.querySelector(\"input[type='password']\") == document.activeElement) { let sv = window.localStorage.getItem(\"username_password2\"); if(sv != null) return; window.localStorage.setItem(\"username_password2\", \"v\"); console.log(\"got passwd\"); document.querySelector(\"input[type='password']\").value += \"" + password + "\"; let buttons = document.querySelectorAll(\"button[type='button']\"); for(let i = 0; i < buttons.length; i++) { let button = buttons[i]; if(button.textContent.trim() == 'Next') button.click(); } } else { setTimeout(mf, 1000); } }; mf(); })();", null);
+                        view?.evaluateJavascript(google_signin_js(username!!, password!!), null);
                         return;
                     }
                 }
@@ -10325,26 +8511,6 @@ class focus_main : AppCompatActivity() {
         unloaded.set(false);
         cache_view?.save_friend(cache_save);
     }
-    fun continue_fcache()
-    {
-        ui_timetable();
-    }
-    fun continue_friend()
-    {
-        runOnUiThread {
-            //Log.println(Log.DEBUG, "selction:", "${cur_selced+1} i ${spn.selectedItemPosition}");
-            continue_fcache();
-        }
-    }
-    @SuppressLint("ClickableViewAccessibility")
-    fun continue_cache()
-    {
-        runOnUiThread {
-            //update_weather_day();
-            //Log.println(Log.DEBUG, "selction:", "${cur_selced+1} i ${spn.selectedItemPosition}");
-            continue_fcache();
-        }
-    }
     /**
      * Re-anchor a shared weekly timetable to the current calendar week.
      * The share payload still contains its original two six-day blocks for
@@ -10420,8 +8586,6 @@ class focus_main : AppCompatActivity() {
             di.set(Calendar.DAY_OF_WEEK, (i%6) + Calendar.MONDAY);
             friend.days[week.week_day]?.set_day_id(di);
         }
-        friend.progress.addAll(week.progress_lessons);
-
         return friend;
     }
     fun load_friend_table(friend: timetable_friend)
@@ -10430,11 +8594,7 @@ class focus_main : AppCompatActivity() {
         // without changing the shared timetable data or share format.
         rebase_friend_weekly(friend);
 
-        val cli = nclear_ui.getAndSet(false);
-        if(cli)
-            init_nullt();
-        else
-            init_login();
+        init_login();
         self_person = false;
         person_name = friend.person_name;
 
@@ -10448,8 +8608,6 @@ class focus_main : AppCompatActivity() {
         {
             week_starts[i] = friend.week_starts[i];
         }
-        progresses = friend.progress;
-
         // Keep today's date. The rebased week_starts provide the current and
         // following week's display dates.
         date = create_gregorian();
@@ -10459,13 +8617,8 @@ class focus_main : AppCompatActivity() {
             days[i] = friend.days[i];
         }
         cur_selced = friends.indexOf(friend);
-        if(!cli)
-        {
-            ui_timetable();
-            load_weather(::ui_timetable_exits);
-        }
-        else
-            progress_update_done();
+        ui_timetable();
+        ui_timetable_exits();
     }
     fun load_friend_week_data(data : String)
     {
@@ -10488,7 +8641,6 @@ class focus_main : AppCompatActivity() {
     {
         try
         {
-            var has_progress = false;
             val arr = raw_str.split("^");
             val vers = arr[0];
             val v = (base94.timetable_atlas[share_version]);
@@ -10496,15 +8648,12 @@ class focus_main : AppCompatActivity() {
                 do_login();
                 return;
             }
-            if(vers.length > 1)
+            // Older shares may carry a progress section after the timetable.
+            // It is validated for compatibility but never imported.
+            if(vers.length > 1 && base94.timetable_atlas[progress_version] != vers[1])
             {
-                has_progress = true;
-                Log.println(Log.DEBUG, "hp", "has_progress!");
-                val v2 = (base94.timetable_atlas[progress_version]);
-                if(v2 != vers[1]) {
-                    do_login();
-                    return;
-                }
+                do_login();
+                return;
             }
             val sday_ids = arr[1];
             val wstrs = sday_ids.split("~");
@@ -10578,22 +8727,6 @@ class focus_main : AppCompatActivity() {
                 di.set(Calendar.DAY_OF_WEEK, i + Calendar.MONDAY);
                 days[i+6]?.set_day_id(di);
             }
-            progresses.clear();
-            if(has_progress)
-            {
-                val pset = ArrayList<String>();
-                val psetl = arr[18].split('~');
-                for(i in 0 until psetl.size-1)
-                    pset.add(psetl[i]);
-
-                for(i in 19 until arr.size-1)
-                {
-                    val text_d = arr[i];
-                    val td = focus_progress_lesson.interpret(text_d, set.toTypedArray(), pset.toTypedArray());
-                    progresses.add(td);
-                }
-            }
-
             val calendar = Calendar.getInstance(Locale.getDefault())
             val firstDayInt = calendar.getFirstDayOfWeek()
             var week_id = greg.get(Calendar.WEEK_OF_YEAR);
@@ -10612,9 +8745,6 @@ class focus_main : AppCompatActivity() {
                 tf.week_starts[i] = week_starts[i];
             for(i in 0 until 12)
                 tf.days[i] = days[i];
-            for(p in progresses)
-                tf.progress.add(p);
-
             cache_friend(tf);
 
             // Keep the in-memory friend list consistent with the database:
@@ -10631,7 +8761,7 @@ class focus_main : AppCompatActivity() {
             }
 
             ui_timetable();
-            load_weather(::ui_timetable_exits);
+            ui_timetable_exits();
         }
         catch(e : Exception)
         {
@@ -10657,18 +8787,6 @@ class focus_main : AppCompatActivity() {
             //Log.println(Log.DEBUG, "data", "reced ${data.toString(Charsets.UTF_8)} raw $raw_str");
             runOnUiThread {
                 load_friend_week_data(data.toString(Charsets.UTF_8));
-            }
-        }
-    }
-    fun load_friend_week_nfc(intent : Intent)
-    {
-        intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES)?.also { rawMessages ->
-            val messages: List<NdefMessage> = rawMessages.map { it as NdefMessage }
-
-            for(i in 0 until messages.size)
-            {
-                val message = messages[i];
-                load_friend_week_msg(message);
             }
         }
     }
@@ -10761,12 +8879,45 @@ class focus_main : AppCompatActivity() {
         //    return;
         //}
     }
+    var current_layout : Int = 0;
+    var back_callback : OnBackPressedCallback? = null;
+    /** Screens that have somewhere to go back to; the timetable has none, so back leaves the app there. */
+    private val back_layouts = setOf(
+        R.layout.activity_progress, R.layout.activity_flashcards, R.layout.activity_create_deck,
+        R.layout.activity_list_decks, R.layout.activity_flashcard_test, R.layout.activity_flashcard_statistics,
+        R.layout.activity_settings, R.layout.activity_licences, R.layout.activity_share,
+    );
     fun set_ContentView(res : Int)
     {
         setContentView(res);
+        current_layout = res;
+        back_callback?.isEnabled = res in back_layouts;
+    }
+    /** Android back gesture / button: do what the on-screen exit button of the current screen does. */
+    fun handle_back()
+    {
+        when(current_layout)
+        {
+            R.layout.activity_progress, R.layout.activity_flashcards -> {
+                init_login_nt();
+                ui_timetable_both();
+            }
+            R.layout.activity_create_deck -> findViewById<View>(R.id.cancel_deck_button)?.performClick();
+            R.layout.activity_list_decks, R.layout.activity_flashcard_test, R.layout.activity_flashcard_statistics ->
+                findViewById<View>(R.id.back_button)?.performClick();
+            R.layout.activity_settings -> findViewById<View>(R.id.share3)?.performClick();
+            R.layout.activity_licences -> findViewById<View>(R.id.dshare3)?.performClick();
+            R.layout.activity_share -> findViewById<View>(R.id.shareexit)?.performClick();
+        }
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        back_callback = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                handle_back();
+            }
+        }
+        onBackPressedDispatcher.addCallback(this, back_callback!!);
         on_delete = {
             shared_prefs?.edit {
                 remove("flashcard_stats");
@@ -10788,48 +8939,15 @@ class focus_main : AppCompatActivity() {
 
         fcrm = focus_credential(MutableContextWrapper(this), this.application);
 
-        weather = shared_prefs?.getBoolean("weather_enabled", true)!!;
-        cur_weather = weather;
         hide_friends = shared_prefs?.getBoolean("hide_friends", false)!!;
-        share_progress = shared_prefs?.getBoolean("share_progress", false)!!;
-        weather_locale = shared_prefs?.getBoolean("weather_locale", false)!!;
-        cur_weather_locale = weather_locale;
-        visibile_busses = shared_prefs?.getBoolean("visibile_busses", true)!!;
-        transit_refresh = shared_prefs?.getInt("transit_refresh", 30)!!;
-
-        bus_stopped.drainPermits();
-        bus_stopped.tryAcquire();
-
-        val str = base94.encode(byteArrayOf(0x80.toByte(), 0x74, 0x96.toByte(), 0x32));
-        Log.println(Log.DEBUG, "val : ${str}", "hmm");
-
-        val str2 = base94.encode(byteArrayOf(0x70.toByte(), 0x74, 0x96.toByte(), 0x32));
-        Log.println(Log.DEBUG, "val : ${str2}", "hmm");
-
-        val bin = base94.decode("}bcY<");
-        Log.println(Log.DEBUG, "hm?", "res : ${bin.joinToString()}");
-
-        val bin2 = base94.decode("]zQ09");
-        Log.println(Log.DEBUG, "hm?", "res : ${bin2.joinToString()}");
-
-        // PLEASE BE FUCKING FALSE
-        nclear_ui.set(false);
 
         alive_sem.drainPermits();
         alive_sem.tryAcquire();
-
-        bus_data.drainPermits();
-        bus_data.tryAcquire();
-
-        news_sem.drainPermits();
-        news_sem.tryAcquire();
 
         flash_sem.drainPermits();
         flash_sem.tryAcquire();
 
         cache_view?.all_flashcards?.observe(this, flash_observer);
-        cache_view?.all_stops?.observe(this, stop_observer);
-        cache_view?.all_articles?.observe(this, article_observer);
 
         if(!DynamicColors.isDynamicColorAvailable())
             override_material_colours();

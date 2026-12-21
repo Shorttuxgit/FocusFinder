@@ -1,4 +1,11 @@
-<?xml version='1.0' encoding='utf-8'?>
-<TextView xmlns:ns0="http://schemas.android.com/apk/res/android" xmlns:ns1="http://schemas.android.com/apk/res-auto" ns0:layout_width="match_parent" ns0:layout_height="48dp" ns0:gravity="center_vertical" ns0:maxLines="1" ns0:text="Delete a friends timetable data" ns0:textColor="@color/text_primary" ns0:textSize="16sp" ns1:autoSizeMaxTextSize="32dp" ns1:autoSizeMinTextSize="1dp" ns1:autoSizeStepGranularity="1dp" ns1:autoSizeTextType="uniform" ns0:paddingLeft="16dp" ns0:paddingRight="40dp">
-
-</TextView>
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="60dp"
+    android:gravity="center_vertical"
+    android:maxLines="1"
+    android:ellipsize="end"
+    android:textColor="@color/control_text"
+    android:textSize="18sp"
+    android:paddingLeft="16dp"
+    android:paddingRight="40dp" />

@@ -31,10 +31,8 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
 import android.icu.util.Calendar
-import android.icu.util.GregorianCalendar
 import android.os.Bundle
 import android.util.Log
-import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.edit
@@ -185,8 +183,6 @@ fun resend_request(ctx : Context)
 }*/
 class timetable_widget : AppWidgetProvider() {
     companion object {
-        val sdfmt : SimpleDateFormat = SimpleDateFormat("HH:mm");
-
         val sdfmt4 : SimpleDateFormat = SimpleDateFormat("EEEE, d'th' MMMM yyyy");
         val sdfmt3 : SimpleDateFormat = SimpleDateFormat("EEEE, d'rd' MMMM yyyy");
         val sdfmt2 : SimpleDateFormat = SimpleDateFormat("EEEE, d'nd' MMMM yyyy");
@@ -442,7 +438,7 @@ internal fun updateAppWidget(
             tview.forEachIndexed { i2, obs ->
                 val i = lesson_is[i2];
                 val event = eday.events[i] ?: return@forEachIndexed;
-                views.setTextViewText(obs[0], "${timetable_widget.sdfmt.format(event.time_start.getTime())} - ${timetable_widget.sdfmt.format(event.time_end.getTime())}");
+                views.setTextViewText(obs[0], "${format_clock(context, event.time_start)} - ${format_clock(context, event.time_end)}");
                 views.setTextViewText(obs[2], "staff: ${event.staff}");
                 views.setTextViewText(obs[3], "room: ${event.room}");
                 views.setTextViewText(obs[1], event.title);
@@ -588,7 +584,7 @@ internal fun updateAppWidget(
 
             val str = timetable_widget.dsdfmt.format(ts_d.time);
 
-            views.setTextViewText(R.id.vtime, "${timetable_widget.sdfmt.format(event.time_start.getTime())} - ${timetable_widget.sdfmt.format(event.time_end.getTime())}");
+            views.setTextViewText(R.id.vtime, "${format_clock(context, event.time_start)} - ${format_clock(context, event.time_end)}");
             views.setTextViewText(R.id.vstaff, "staff: ${event.staff}");
             views.setTextViewText(R.id.vroom, "room: ${event.room}");
             views.setTextViewText(R.id.vtitle, event.title);

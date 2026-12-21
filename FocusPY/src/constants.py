@@ -23,6 +23,13 @@ CACHE_FILE = PACKAGE_DIR / "timetable_cache.json"
 FRIENDS_FILE = PACKAGE_DIR / "friends_cache.json"
 CONFIG_FILE = PACKAGE_DIR / "config.json"
 
+# Flashcard decks (one .xml file per deck, the same format Focus on Android
+# imports and exports) and study progress. The folder is called "userdata" so
+# the installer keeps it when FocusFinder is updated.
+USER_DATA_DIR = PACKAGE_DIR / "userdata"
+FLASHCARD_DIR = USER_DATA_DIR / "flashcards"
+FLASHCARD_STATS_FILE = USER_DATA_DIR / "flashcard_stats.json"
+
 # Older versions kept config.json in the folder above FocusPY.
 # It is still read if the new file does not exist yet.
 LEGACY_CONFIG_FILE = PROJECT_ROOT / "config.json"
@@ -56,6 +63,7 @@ DARK_THEME = {
     "FG_ACCENT": "#89b4fa",       # blue highlights
     "ACCENT_HOVER": "#74a0f0",    # blue button while the mouse is over it
     "FG_GREEN": "#a6e3a1",        # targets and good news
+    "FG_AMBER": "#f9e2af",        # "so-so" ratings
     "DANGER": "#f38ba8",          # errors, removals and falling grades
     "DANGER_HOVER": "#eba0ac",
     "ZEBRA_ROW": "#1d1d2c",       # every other table row
@@ -75,6 +83,7 @@ LIGHT_THEME = {
     "FG_ACCENT": "#1a56d6",
     "ACCENT_HOVER": "#1448b8",
     "FG_GREEN": "#1f7316",
+    "FG_AMBER": "#8a5a00",
     "DANGER": "#c40e35",
     "DANGER_HOVER": "#a80c2d",
     "ZEBRA_ROW": "#f3f5f9",

@@ -80,6 +80,7 @@ SETTINGS = (
     Setting("friends_system", "Friends system", True, hidden=True),
     Setting("progress_system", "Grades / progress panel", True, hidden=True),
     Setting("sett_enabled", "Settings panel", True, hidden=True),
+    Setting("flashcards_system", "Flashcards", True, hidden=True),
 )
 
 # --------------------------------------------------

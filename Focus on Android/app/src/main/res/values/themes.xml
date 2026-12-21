@@ -13,11 +13,13 @@
         
         <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
         <item name="actionBarStyle">@style/Widget.FocusFinder.ActionBar</item>
+        <item name="actionBarTheme">@style/ThemeOverlay.FocusFinder.ActionBar</item>
+        <item name="toolbarStyle">@style/Widget.FocusFinder.Toolbar</item>
         <item name="android:actionBarStyle">@style/Widget.FocusFinder.ActionBar</item>
         
-        <item name="p_material_primary_70">@color/material_dynamic_primary70</item>
-        <item name="p_material_neutral_60">@color/material_dynamic_neutral60</item>
-        <item name="p_material_neutral_v40">@color/material_dynamic_neutral_variant40</item>
+        <item name="p_material_primary_70">@color/mprimary_70</item>
+        <item name="p_material_neutral_60">@color/mneutral_60</item>
+        <item name="p_material_neutral_v40">@color/mneutral_v40</item>
         <item name="p_material_primary_10">@color/timetable_free_bg</item>
         <item name="p_material_tertiary_10">@color/timetable_exam_bg</item>
     <item name="android:windowBackground">@color/app_background</item><item name="android:colorBackground">@color/app_background</item><item name="android:textColorPrimary">@color/text_primary</item><item name="android:textColorSecondary">@color/text_secondary</item><item name="colorSurface">@color/card_surface</item><item name="colorOnSurface">@color/text_primary</item><item name="materialButtonStyle">@style/Widget.FocusFinder.Button</item><item name="buttonStyle">@style/Widget.FocusFinder.Button</item></style>
@@ -40,6 +42,17 @@
         <item name="p_material_primary_10">@color/timetable_free_bg</item>
         <item name="p_material_tertiary_10">@color/timetable_exam_bg</item>
     <item name="android:windowBackground">@color/app_background</item><item name="android:colorBackground">@color/app_background</item><item name="android:textColorPrimary">@color/text_primary</item><item name="android:textColorSecondary">@color/text_secondary</item><item name="colorSurface">@color/card_surface</item><item name="colorOnSurface">@color/text_primary</item><item name="materialButtonStyle">@style/Widget.FocusFinder.Button</item><item name="buttonStyle">@style/Widget.FocusFinder.Button</item></style>
+
+    <style name="ThemeOverlay.FocusFinder.ActionBar" parent="ThemeOverlay.MaterialComponents.ActionBar">
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="colorControlNormal">@color/text_primary</item>
+    </style>
+
+    <style name="Widget.FocusFinder.Toolbar" parent="Widget.MaterialComponents.Toolbar">
+        <item name="titleTextColor">@color/text_primary</item>
+        <item name="subtitleTextColor">@color/text_secondary</item>
+    </style>
 
     <style name="Theme.FocusFinder.AppWidgetContainerParent" parent="@android:style/Theme.DeviceDefault">
         

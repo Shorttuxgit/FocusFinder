@@ -36,4 +36,5 @@
     <color name="accent_soft">#FF29324B</color>
     <color name="timetable_free_bg">#FF29324B</color>
     <color name="timetable_exam_bg">#FF382E45</color>
+    <color name="control_text">#FFE9EDF5</color>
 </resources>

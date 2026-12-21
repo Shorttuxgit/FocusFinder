@@ -21,7 +21,7 @@
         <item name="android:paddingLeft">16dp</item>
         <item name="android:paddingRight">52dp</item>
         <item name="android:popupBackground">@drawable/spinner_popup</item>
-        <item name="android:minHeight">48dp</item>
+        <item name="android:minHeight">40dp</item>
     </style>
 
     <style name="Widget.FocusFinder.ActionBar" parent="Widget.AppCompat.ActionBar.Solid">
