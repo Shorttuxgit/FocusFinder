@@ -16,19 +16,32 @@ BASE_URL = "https://focus.barton.ac.uk"
 PACKAGE_DIR = Path(__file__).resolve().parents[1]
 PROJECT_ROOT = PACKAGE_DIR.parent
 
-# Saved data. Every file lives in PACKAGE_DIR no matter where the app is
-# launched from, so the installer's backup / wipe logic always finds them.
+# Login and settings always stay in PACKAGE_DIR, no matter where the app is
+# launched from: they belong to this installation (and this operating system).
 SESSION_FILE = PACKAGE_DIR / "session.json"
-CACHE_FILE = PACKAGE_DIR / "timetable_cache.json"
-FRIENDS_FILE = PACKAGE_DIR / "friends_cache.json"
 CONFIG_FILE = PACKAGE_DIR / "config.json"
 
 # Flashcard decks (one .xml file per deck, the same format Focus on Android
 # imports and exports) and study progress. The folder is called "userdata" so
 # the installer keeps it when FocusFinder is updated.
-USER_DATA_DIR = PACKAGE_DIR / "userdata"
-FLASHCARD_DIR = USER_DATA_DIR / "flashcards"
-FLASHCARD_STATS_FILE = USER_DATA_DIR / "flashcard_stats.json"
+#
+# Timetable, friends and flashcards can be kept somewhere else (Options > Data),
+# for example in the installation on the other half of a dual boot.
+def apply_data_dir(folder=None):
+    """Use `folder` for the saved data (None = the FocusPY folder).
+
+    Like apply_theme(), main.py calls this BEFORE importing the modules that
+    copy these paths."""
+    global DATA_DIR, CACHE_FILE, FRIENDS_FILE, USER_DATA_DIR, FLASHCARD_DIR, FLASHCARD_STATS_FILE
+    DATA_DIR = Path(folder) if folder else PACKAGE_DIR
+    CACHE_FILE = DATA_DIR / "timetable_cache.json"
+    FRIENDS_FILE = DATA_DIR / "friends_cache.json"
+    USER_DATA_DIR = DATA_DIR / "userdata"
+    FLASHCARD_DIR = USER_DATA_DIR / "flashcards"
+    FLASHCARD_STATS_FILE = USER_DATA_DIR / "flashcard_stats.json"
+
+
+apply_data_dir()
 
 # Older versions kept config.json in the folder above FocusPY.
 # It is still read if the new file does not exist yet.

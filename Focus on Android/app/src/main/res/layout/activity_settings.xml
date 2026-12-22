@@ -32,6 +32,9 @@
         <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="58dp" ns0:orientation="horizontal" ns0:gravity="center_vertical" ns0:background="@drawable/bg_card" ns0:paddingLeft="16dp" ns0:paddingRight="16dp" ns0:layout_marginTop="5dp" ns0:layout_marginBottom="5dp">
             <CheckBox ns0:id="@+id/checkBox24h" ns0:layout_width="wrap_content" ns0:layout_height="wrap_content" ns0:layout_weight="1" ns0:checked="true" ns0:text="24-hour time" ns0:textSize="16sp" ns0:textColor="@color/text_primary" ns0:paddingLeft="4dp" />
         </LinearLayout>
+        <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="58dp" ns0:orientation="horizontal" ns0:gravity="center_vertical" ns0:background="@drawable/bg_card" ns0:paddingLeft="16dp" ns0:paddingRight="16dp" ns0:layout_marginTop="5dp" ns0:layout_marginBottom="5dp">
+            <CheckBox ns0:id="@+id/checkBoxAutoSignIn" ns0:layout_width="wrap_content" ns0:layout_height="wrap_content" ns0:layout_weight="1" ns0:checked="false" ns0:text="Auto sign-in (uses your password manager)" ns0:textSize="16sp" ns0:textColor="@color/text_primary" ns0:paddingLeft="4dp" />
+        </LinearLayout>
         <View ns0:id="@+id/view61" ns0:layout_width="match_parent" ns0:layout_height="1dp" ns0:background="@color/surface_outline" ns0:visibility="gone" />
         <View ns0:id="@+id/view41" ns0:layout_width="match_parent" ns0:layout_height="1dp" ns0:background="@color/surface_outline" ns0:visibility="gone" />
         <View ns0:id="@+id/view21" ns0:layout_width="match_parent" ns0:layout_height="1dp" ns0:background="@color/surface_outline" ns0:visibility="gone" />

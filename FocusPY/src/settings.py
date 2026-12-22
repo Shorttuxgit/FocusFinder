@@ -81,6 +81,10 @@ SETTINGS = (
     Setting("progress_system", "Grades / progress panel", True, hidden=True),
     Setting("sett_enabled", "Settings panel", True, hidden=True),
     Setting("flashcards_system", "Flashcards", True, hidden=True),
+
+    # Folder for the timetable, friends and flashcards ("" = the FocusPY folder).
+    # Changed in Options > Data; takes effect after a restart.
+    Setting("data_folder", "Data folder", "", hidden=True),
 )
 
 # --------------------------------------------------
@@ -94,7 +98,7 @@ ACTIONS = (
 )
 
 # Order sections appear in Options; any other section is added after these
-SECTION_ORDER = ("Display", "Friends", "About")
+SECTION_ORDER = ("Display", "Friends", "Data", "About")
 
 # key -> default value, used when config.json is missing or incomplete
 DEFAULTS = {setting.key: setting.default for setting in SETTINGS}

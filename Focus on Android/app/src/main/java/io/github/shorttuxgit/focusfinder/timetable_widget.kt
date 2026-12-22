@@ -18,7 +18,7 @@
  * Modified by Shorttuxgit, 2026.
  */
 
-package com.glorboflorbo.focusfinder
+package io.github.shorttuxgit.focusfinder
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -28,26 +28,21 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.content.res.Resources
-import android.graphics.Color
 import android.icu.util.Calendar
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.edit
-import com.google.android.material.color.DynamicColors
 import com.google.gson.Gson
-import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.io.ObjectInputStream
 import java.io.ObjectOutputStream
 import java.text.SimpleDateFormat
 
 
-//val timetable_widget_data = "com.glorboflorbo.focusfinder.widget_data";
-val timetable_widget_ids = "com.glorboflorbo.focusfinder.widget_ids";
-val timetable_widget_update = "com.glorboflorbo.focusfinder.ACTION_AUTO_UPDATE_WIDGET";
+//val timetable_widget_data = "io.github.shorttuxgit.focusfinder.widget_data";
+val timetable_widget_ids = "io.github.shorttuxgit.focusfinder.widget_ids";
+val timetable_widget_update = "io.github.shorttuxgit.focusfinder.ACTION_AUTO_UPDATE_WIDGET";
 /**
  * Implementation of App Widget functionality.
  */
@@ -216,15 +211,7 @@ class timetable_widget : AppWidgetProvider() {
 
         var data : List<timetable_day?>? = null;
         val shared_prefs = context.getSharedPreferences("focusfinder_widget", Context.MODE_PRIVATE);
-        val str = shared_prefs.getString("widget_cache", null);
-        if(str != null) {
-            val bdata = Gson().fromJson(str, ByteArray::class.java);
-            val bis = ByteArrayInputStream(bdata);
-            val ois = ObjectInputStream(bis);
-            data = ois.readObject() as List<timetable_day?>;
-            ois.close();
-            bis.close();
-        }
+        data = read_timetable_cache(shared_prefs.getString("widget_cache", null));
         // There may be multiple widgets active, so update all of them
         for (appWidgetId in appWidgetIds) {
             updateAppWidget(context, appWidgetManager, appWidgetId, data)
@@ -269,15 +256,7 @@ class timetable_widget : AppWidgetProvider() {
             Log.println(Log.DEBUG, "ids is c", "got ${appWidgetIds}");
             var data : List<timetable_day?>? = null;
             val shared_prefs = context.getSharedPreferences("focusfinder_widget", Context.MODE_PRIVATE);
-            val str = shared_prefs.getString("widget_cache", null);
-            if(str != null) {
-                val bdata = Gson().fromJson(str, ByteArray::class.java);
-                val bis = ByteArrayInputStream(bdata);
-                val ois = ObjectInputStream(bis);
-                data = ois.readObject() as List<timetable_day?>;
-                ois.close();
-                bis.close();
-            }
+            data = read_timetable_cache(shared_prefs.getString("widget_cache", null));
             for (appWidgetId in appWidgetIds) {
                 Log.println(Log.DEBUG, "data is c", "got ${data}");
                 updateAppWidget(context, appWidgetManager, appWidgetId, data)
@@ -315,10 +294,6 @@ class timetable_widget : AppWidgetProvider() {
         // Enter relevant functionality for when the last widget is disabled
         resend_request_or_cancel(context);
     }
-}
-internal fun dark_theme(resources: Resources) : Boolean
-{
-    return resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 }
 internal fun updateAppWidget(
     context: Context,
@@ -446,53 +421,17 @@ internal fun updateAppWidget(
                 when(event.type)
                 {
                     "s" -> {
-                        var colour = 0;
-                        if(DynamicColors.isDynamicColorAvailable())
-                            colour = context.resources.getColor(
-                                when(dark_theme(context.resources))
-                                {
-                                    true -> com.google.android.material.R.color.material_dynamic_primary20;
-                                    false -> com.google.android.material.R.color.material_dynamic_primary70;
-                                }, context.theme);
-                        else
-                            colour = context.resources.getColor(R.color.mprimary_10, context.theme);
-                        views.setInt(obs[4], "setBackgroundColor", colour);
+                        views.setInt(obs[4], "setBackgroundResource", R.drawable.bg_widget_row_free);
                         views.setTextViewText(obs[2], "type: free");
                     }
                     "e" -> {
-                        var colour = 0;
-                        if(DynamicColors.isDynamicColorAvailable())
-                            colour = context.resources.getColor(
-                                when(dark_theme(context.resources))
-                                {
-                                    true -> com.google.android.material.R.color.material_dynamic_tertiary20;
-                                    false -> com.google.android.material.R.color.material_dynamic_tertiary70;
-                                }, context.theme);
-                        else
-                            colour = context.resources.getColor(R.color.mtertiary_10, context.theme);
-                        views.setInt(obs[4], "setBackgroundColor", colour);
+                        views.setInt(obs[4], "setBackgroundResource", R.drawable.bg_widget_row_exam);
                         views.setTextViewText(obs[2], "type: exam");
                     }
                     else -> {
-                        views.setInt(obs[4], "setBackgroundColor", Color.TRANSPARENT);
+                        views.setInt(obs[4], "setBackgroundResource", R.drawable.bg_widget_row);
                     }
                 }
-
-                /*if(!event.free)
-                    views.setInt(obs[4], "setBackgroundColor", Color.TRANSPARENT);
-                else {
-                    var colour = 0;
-                    if(DynamicColors.isDynamicColorAvailable())
-                        colour = context.resources.getColor(
-                            when(dark_theme(context.resources))
-                            {
-                                true -> com.google.android.material.R.color.material_dynamic_primary20;
-                                false -> com.google.android.material.R.color.material_dynamic_primary70;
-                            }, context.theme);
-                    else
-                        colour = context.resources.getColor(R.color.mprimary_10, context.theme);
-                    views.setInt(obs[4], "setBackgroundColor", colour);
-                }*/
             }
         }
     }
@@ -601,11 +540,11 @@ internal fun updateAppWidget(
                 }
             }
 
-            views.setInt(R.id.ll_ev0, "setBackgroundColor", Color.TRANSPARENT);
+            views.setInt(R.id.ll_ev0, "setBackgroundResource", R.drawable.bg_widget_row);
         }
     }
 
-    val intent = context.packageManager.getLaunchIntentForPackage("com.glorboflorbo.focusfinder");
+    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName);
     val pi = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
 
     views.setOnClickPendingIntent(R.id.widget_root, pi);

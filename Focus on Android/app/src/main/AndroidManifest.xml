@@ -24,8 +24,8 @@
         android:theme="@style/Theme.FocusFinder">
         <provider
             android:name=".focus_copy"
-            android:authorities="com.glorboflorbo.focusfinder"
-            android:exported="true"
+            android:authorities="io.github.shorttuxgit.focusfinder"
+            android:exported="false"
             android:grantUriPermissions="true" />
 
         <service
@@ -88,7 +88,7 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <intent-filter>
-                <action android:name="com.glorboflorbo.focusfinder.ACTION_AUTO_UPDATE_WIDGET" />
+                <action android:name="io.github.shorttuxgit.focusfinder.ACTION_AUTO_UPDATE_WIDGET" />
             </intent-filter>
 
             <meta-data

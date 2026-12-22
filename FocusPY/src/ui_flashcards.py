@@ -170,7 +170,7 @@ class FlashcardsView:
     def import_decks(self):
         paths = filedialog.askopenfilenames(
             parent=self.root, title="Import flashcard deck", initialdir=get_dialog_start_directory(),
-            filetypes=[("Flashcard decks", "*.xml"), ("All files", "*.*")],
+            filetypes=[("Flashcard decks", ("*.xml", "*.bff")), ("All files", "*.*")],
         )
         if not paths:
             return

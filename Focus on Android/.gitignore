@@ -13,3 +13,16 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Release signing
+keystore.properties
+keystore.properties.*
+*.jks
+*.keystore
+*.p12
+*.pfx
+release/
+
+# Signing and certificate backups
+*.jks.*
+*.p12.*

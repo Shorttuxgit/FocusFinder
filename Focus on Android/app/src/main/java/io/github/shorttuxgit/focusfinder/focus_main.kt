@@ -18,7 +18,7 @@
  * Modified by Shorttuxgit, 2026.
  */
 
-package com.glorboflorbo.focusfinder
+package io.github.shorttuxgit.focusfinder
 
 import android.animation.Animator
 import android.animation.AnimatorInflater
@@ -177,6 +177,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.vectordrawable.graphics.drawable.VectorDrawableCompat
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.tabs.TabLayout
+import androidx.core.os.ParcelCompat
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import com.google.gson.Gson
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
@@ -184,7 +187,6 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.MultiFormatWriter
-import com.google.zxing.integration.android.IntentIntegrator
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
@@ -1328,7 +1330,7 @@ fun gregorians_today() : Long
 }
 fun create_gregorian() : GregorianCalendar
 {
-    val gc = GregorianCalendar(Locale("en", "GB"));
+    val gc = GregorianCalendar(Locale.UK);
     //gc.firstDayOfWeek = Calendar.MONDAY;
     return gc;
 }
@@ -1336,8 +1338,8 @@ class timetable_event : Parcelable, Serializable
 {
     constructor(parcel: Parcel)
     {
-        time_start = parcel.readSerializable() as GregorianCalendar;
-        time_end = parcel.readSerializable() as GregorianCalendar;
+        time_start = ParcelCompat.readSerializable(parcel, GregorianCalendar::class.java.classLoader, GregorianCalendar::class.java)!!;
+        time_end = ParcelCompat.readSerializable(parcel, GregorianCalendar::class.java.classLoader, GregorianCalendar::class.java)!!;
         title = parcel.readString()!!;
         room = parcel.readString()!!;
         staff = parcel.readString()!!;
@@ -1430,9 +1432,9 @@ class timetable_day : Parcelable, Serializable
     constructor(parcel : Parcel)
     {
         day_of_week = parcel.readInt();
-        day_id = parcel.readSerializable() as GregorianCalendar;
+        day_id = ParcelCompat.readSerializable(parcel, GregorianCalendar::class.java.classLoader, GregorianCalendar::class.java)!!;
         for(i in 0 until 10)
-            events[i] = parcel.readParcelable(timetable_event::class.java.classLoader);
+            events[i] = ParcelCompat.readParcelable(parcel, timetable_event::class.java.classLoader, timetable_event::class.java);
     }
 
     override fun describeContents(): Int {
@@ -1596,8 +1598,8 @@ class timetable_day : Parcelable, Serializable
                     var time_start = create_gregorian();
                     var time_end = create_gregorian();
 
-                    time_start.time = ts_date;
-                    time_end.time = te_date;
+                    time_start.time = ts_date!!;
+                    time_end.time = te_date!!;
 
                     add_ev(timetable_event(time_start, time_end, title, "—", "—", "s"));
                     continue;
@@ -1628,8 +1630,8 @@ class timetable_day : Parcelable, Serializable
                     var time_start = create_gregorian();
                     var time_end = create_gregorian();
 
-                    time_start.time = ts_date;
-                    time_end.time = te_date;
+                    time_start.time = ts_date!!;
+                    time_end.time = te_date!!;
 
                     if(tlid[0] == '$')
                         title = tlid.substring(1);
@@ -1670,7 +1672,7 @@ class timetable_day : Parcelable, Serializable
                     var tss = base94.timetable_atlas.indexOf(ts[0]).toString() + ":" + base94.timetable_atlas.indexOf(ts[1]).toString();
                     var ts_date = (desc_sdfmt.parse(tss));
                     time_start = create_gregorian();
-                    time_start.time = ts_date;
+                    time_start.time = ts_date!!;
                 }
                 else time_start = prev?.events[kvi]?.time_start?.clone() as GregorianCalendar;
 
@@ -1681,7 +1683,7 @@ class timetable_day : Parcelable, Serializable
                     var tss = base94.timetable_atlas.indexOf(ts[0]).toString() + ":" + base94.timetable_atlas.indexOf(ts[1]).toString();
                     var ts_date = (desc_sdfmt.parse(tss));
                     time_end = create_gregorian();
-                    time_end.time = ts_date;
+                    time_end.time = ts_date!!;
                 }
                 else time_end = prev?.events[kvi]?.time_end?.clone() as GregorianCalendar;
 
@@ -2034,13 +2036,13 @@ class timetable_day : Parcelable, Serializable
                 var ts_date = (desc_sdfmt.parse(tss));
                 var te_date = (desc_sdfmt.parse(tee));
 
-                Log.println(Log.DEBUG, "2 tss, tee", "${desc_sdfmt.format(ts_date)}, ${desc_sdfmt.format(te_date)}");
+                Log.println(Log.DEBUG, "2 tss, tee", "${desc_sdfmt.format(ts_date!!)}, ${desc_sdfmt.format(te_date!!)}");
 
                 var time_start = create_gregorian();
                 var time_end = create_gregorian();
 
-                time_start.time = ts_date;
-                time_end.time = te_date;
+                time_start.time = ts_date!!;
+                time_end.time = te_date!!;
 
                 add_ev(timetable_event(time_start, time_end, title, room, staff, "n"));
             }
@@ -2087,8 +2089,8 @@ class timetable_day : Parcelable, Serializable
                 var time_start = create_gregorian();
                 var time_end = create_gregorian();
 
-                time_start.time = ts_date;
-                time_end.time = te_date;
+                time_start.time = ts_date!!;
+                time_end.time = te_date!!;
 
                 add_ev(timetable_event(time_start, time_end, title, room, staff, type));
             }
@@ -2372,7 +2374,7 @@ fun svg_resource_to_drawable(res : android.content.res.Resources, svg_text : Str
             if(vb != null) { w = vb.width(); h = vb.height(); }
             else { w = 300f; h = 300f; }
         }
-        val scale = minOf(1f, max_w.toFloat() / w);
+        val scale = minOf(1f, max_w.toFloat() / w, 4096f / h);
         val bw = (w * scale).toInt().coerceAtLeast(1);
         val bh = (h * scale).toInt().coerceAtLeast(1);
         val bmp = android.graphics.Bitmap.createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888);
@@ -2386,6 +2388,81 @@ fun svg_resource_to_drawable(res : android.content.res.Resources, svg_text : Str
     }
 }
 data class card_image_data(val svg : String, val thumb : android.graphics.Bitmap)
+
+/** True when url is https and its host is exactly `host` (a plain contains() check can be spoofed). */
+fun url_host_is(url : String?, host : String) : Boolean
+{
+    if(url == null) return false;
+    val parsed = url.toUri();
+    return parsed.scheme == "https" && parsed.host == host;
+}
+/** Reads at most max_chars characters; throws if the source is larger (guards against huge or hostile files). */
+fun java.io.InputStream.read_text_limited(max_chars : Int) : String
+{
+    val reader = bufferedReader(Charsets.UTF_8);
+    val out = StringBuilder();
+    val buf = CharArray(8192);
+    while(true)
+    {
+        val n = reader.read(buf);
+        if(n < 0) break;
+        out.append(buf, 0, n);
+        if(out.length > max_chars) throw IllegalStateException("File is too large");
+    }
+    return out.toString();
+}
+/** ObjectInputStream that only accepts platform and app classes, so a tampered widget cache can't instantiate arbitrary types. */
+class cache_object_input_stream(stream : java.io.InputStream) : java.io.ObjectInputStream(stream)
+{
+    private val allowed = listOf("io.github.shorttuxgit.focusfinder.", "java.", "kotlin.", "libcore.", "android.icu.", "sun.util.calendar.");
+    override fun resolveClass(desc : java.io.ObjectStreamClass) : Class<*>
+    {
+        var name = desc.name;
+        while(name.startsWith("[")) name = name.substring(1);
+        if(name.startsWith("L") && name.endsWith(";")) name = name.substring(1, name.length - 1);
+        if(name.length > 1 && allowed.none { name.startsWith(it) })
+            throw java.io.InvalidClassException(desc.name, "Class is not allowed in the timetable cache");
+        return super.resolveClass(desc);
+    }
+}
+/** Decodes the timetable cache written by update_widgets(); returns null if it is missing or invalid. */
+fun read_timetable_cache(stored : String?) : List<timetable_day?>?
+{
+    if(stored == null) return null;
+    return try {
+        val bytes = Gson().fromJson(stored, ByteArray::class.java);
+        cache_object_input_stream(java.io.ByteArrayInputStream(bytes)).use { ois ->
+            @Suppress("UNCHECKED_CAST")
+            ois.readObject() as List<timetable_day?>
+        }
+    } catch(e : Exception) {
+        Log.e("widget", "Ignoring unreadable timetable cache", e);
+        null
+    }
+}
+
+/** Deck file name used by both apps: letters, digits, "_" and "-" only, spaces become "_", at most 60 characters. */
+fun deck_file_slug(name : String) : String
+{
+    val cleaned = name.replace(Regex("[^\\p{L}\\p{N}_\\- ]+"), "").trim().replace(' ', '_').take(60);
+    return cleaned.ifEmpty { "deck" };
+}
+/** `name`, or `name (2)`, `name (3)`... when a deck with that name (ignoring case) already exists. */
+fun unique_deck_name(name : String, taken : Collection<String>) : String
+{
+    val lowered = taken.map { it.lowercase() }.toSet();
+    if(name.lowercase() !in lowered) return name;
+    var n = 2;
+    while("$name ($n)".lowercase() in lowered) n++;
+    return "$name ($n)";
+}
+/** Copy of the deck under a new name, with the card ids rebuilt for that name. */
+fun deck_with_name(deck : flashcard_deck, new_name : String) : flashcard_deck
+{
+    if(new_name == deck.deck_name) return deck;
+    val cards = deck.deck_cards.list.mapIndexed { i, card -> card.copy(id = flashcard_id(new_name, i)) };
+    return deck.copy(deck_name = new_name, deck_cards = flashcard_list(cards));
+}
 
 /** JavaScript string literal (quotes, backslashes, newlines and $ all safely escaped). */
 fun js_quote(value : String) : String = org.json.JSONObject.quote(value)
@@ -2663,7 +2740,7 @@ abstract class week_database : RoomDatabase()
                         if(delete_flashcard_prefs)
                             on_delete?.invoke();
                     }
-                }).fallbackToDestructiveMigration().build();
+                }).fallbackToDestructiveMigration(false).build();
                 INSTANCE = instance;
                 instance;
             }
@@ -3091,6 +3168,11 @@ class focus_inject
     @JavascriptInterface
     fun handle_post(url : String, body : String, body_2 : String, data : ArrayList<focus_progress_lesson>)
     {
+        if(!focus_m.webview_trusted_origin)
+        {
+            Log.println(Log.WARN, "dbg", "ignored data from an untrusted page");
+            return;
+        }
         Log.println(Log.DEBUG, "dbg", "got post from $url");
         focus_m.lbody = body;
         focus_m.lbody_2 = body_2;
@@ -3100,9 +3182,10 @@ class focus_inject
     @JavascriptInterface
     fun handle_user(user : String)
     {
+        if(!focus_m.webview_trusted_origin)
+            return;
         val ruser = user.replace('"', ' ');
         focus_m.person_name = ruser.trim().removePrefix("Welcome Back, ");
-        Log.println(Log.DEBUG, "dbg", "got username ${focus_m.person_name} raw ${user} proc ${ruser}");
     }
 }
 abstract class rv_gesture_swipe : RecyclerView.OnItemTouchListener
@@ -3259,8 +3342,8 @@ class focus_copy : ContentProvider()
     private val executor = Executors.newSingleThreadExecutor();
     var uri_matcher = UriMatcher(UriMatcher.NO_MATCH);
     override fun onCreate(): Boolean {
-        uri_matcher.addURI("com.glorboflorbo.focusfinder", "*.fff", 0);
-        uri_matcher.addURI("com.glorboflorbo.focusfinder", "thumb.png", 1);
+        uri_matcher.addURI("io.github.shorttuxgit.focusfinder", "*.fff", 0);
+        uri_matcher.addURI("io.github.shorttuxgit.focusfinder", "thumb.png", 1);
         return true;
     }
 
@@ -3272,18 +3355,17 @@ class focus_copy : ContentProvider()
         when(mimeTypeFilter)
         {
             "*/*", "text/plain" -> {
-                val c_current_share = current_share ?: return null;
+                val c_current_share = (current_share ?: return null).toByteArray(Charsets.UTF_8);
                 val pcd : Array<ParcelFileDescriptor> = ParcelFileDescriptor.createPipe();
                 val read_pcd = pcd[0];
                 val write_pcd = pcd[1];
                 executor.execute {
                     ParcelFileDescriptor.AutoCloseOutputStream(write_pcd).use { stream ->
-                        stream.write(c_current_share.toByteArray(Charsets.UTF_8));
+                        stream.write(c_current_share);
                         stream.flush();
                     }
                 }
-                Log.println(Log.DEBUG, "matcas", "friend.fff $uri");
-                return AssetFileDescriptor(read_pcd, 0, c_current_share.length.toLong());
+                return AssetFileDescriptor(read_pcd, 0, c_current_share.size.toLong());
             }
             "image/*", "image/png" -> {
                 val vec_res = VectorDrawableCompat.create(context!!.resources, R.drawable.launcher_ico, context!!.theme);
@@ -3360,7 +3442,7 @@ class focus_copy : ContentProvider()
             {
                 OpenableColumns.DISPLAY_NAME -> row.add(OpenableColumns.DISPLAY_NAME, name);
                 OpenableColumns.SIZE -> row.add(OpenableColumns.SIZE, data.size);
-                MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI -> row.add(MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI, "content://com.glorboflorbo.focusfinder/thumb.png".toUri());
+                MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI -> row.add(MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI, "content://io.github.shorttuxgit.focusfinder/thumb.png".toUri());
                 "flags" -> row.add("flags", 0);
                 else -> {
                     Log.println(Log.DEBUG, "recieved", "$col");
@@ -3981,14 +4063,16 @@ data class focus_progress_exam(
 class focus_credential(val ctx : MutableContextWrapper, val app : Application) : AndroidViewModel(app)
 {
     val crm : CredentialManager = CredentialManager.create(ctx);
-    fun register_password(username : String, password : String) = viewModelScope.launch {
+    /** Asks the default password manager to save the login. done(true) only if it was saved. */
+    fun register_password(username : String, password : String, done : ((Boolean) -> Unit)? = null) = viewModelScope.launch {
         val pass_request = CreatePasswordRequest(id = username, password = password);
         coroutineScope {
             try {
-                val res = crm.createCredential(ctx, pass_request)
-                Log.println(Log.DEBUG, "res", res.data.keySet().joinToString());
+                crm.createCredential(ctx, pass_request)
+                done?.invoke(true);
             } catch (e: CreateCredentialException) {
-                Log.println(Log.DEBUG, "eg", "${e.printStackTrace()}");
+                Log.e("cred", "Password manager did not save the login", e);
+                done?.invoke(false);
             }
         }
     }
@@ -4662,6 +4746,10 @@ class focus_main : AppCompatActivity() {
     var try_login = false;
     var timetable_expect : AtomicInt = AtomicInt(-1);
     var export_deck_lambda : (() -> flashcard_deck)? = null;
+    // bundled QR scanner, used when Google Play services is missing
+    val scan_qr = registerForActivityResult(ScanContract()) {
+        it.contents?.let { text -> load_friend_week_data(text) };
+    }
     val export_flashcards = registerForActivityResult(ActivityResultContracts.CreateDocument("application/xml"), {
         Log.println(Log.DEBUG, "result", "$it");
         if(it == null) return@registerForActivityResult;
@@ -4670,9 +4758,12 @@ class focus_main : AppCompatActivity() {
         val deck = export_deck_lambda?.invoke() ?: return@registerForActivityResult;
 
         val xml = flashcard_deck_xml.serialise_deck(deck);
-        val oos = contentResolver.openOutputStream(it);
-        oos?.write(xml.toByteArray());
-        oos?.close()
+        try {
+            contentResolver.openOutputStream(it, "wt")?.use { out -> out.write(xml.toByteArray(Charsets.UTF_8)) }
+        } catch(e : Exception) {
+            Log.e("deck", "Unable to export deck", e);
+            Toast.makeText(this, "Couldn't save the deck file.", Toast.LENGTH_LONG).show();
+        }
     })
     var add_deck_lambda : ((flashcard_deck) -> Unit)? = null;
     val import_flashcards = registerForActivityResult(ActivityResultContracts.OpenDocument()) {
@@ -4681,20 +4772,25 @@ class focus_main : AppCompatActivity() {
 
         Log.println(Log.DEBUG, "it", it.toString());
 
-        val ois = contentResolver.openInputStream(it);
-        val data = ois!!.bufferedReader().readText();
-        ois.close();
+        val data = try {
+            contentResolver.openInputStream(it)?.use { stream -> stream.read_text_limited(25_000_000) }
+                ?: throw IllegalStateException("Unable to open deck")
+        } catch(e : Exception) {
+            Log.e("deck", "Unable to read deck", e);
+            Toast.makeText(this, "Couldn't open that deck file.", Toast.LENGTH_LONG).show();
+            return@registerForActivityResult;
+        }
 
-        val res = flashcard_deck_xml.parse_flashcard_deck(data);
-        Log.println(Log.DEBUG, "res", "res : ${res.deck_name}");
+        val res = try {
+            val parsed = flashcard_deck_xml.parse_flashcard_deck(data);
+            if(parsed.deck_name.isBlank()) deck_with_name(parsed, "Imported deck") else parsed;
+        } catch(e : Exception) {
+            Log.e("deck", "Not a FocusFinder deck", e);
+            Toast.makeText(this, "That file isn't a FocusFinder flashcard deck.", Toast.LENGTH_LONG).show();
+            return@registerForActivityResult;
+        }
 
         add_deck_lambda?.invoke(res);
-
-        for(card in res.deck_cards.list)
-        {
-            Log.println(Log.DEBUG, "res", "question => \n${card.question}");
-            Log.println(Log.DEBUG, "res", "answer => \n${card.answer}");
-        }
     };
 
     //var pending_intent : PendingIntent? = null;
@@ -5323,7 +5419,7 @@ class focus_main : AppCompatActivity() {
     }
 
     fun do_share(output: String, final: StringBuilder) {
-        val tur: Uri = "content://com.glorboflorbo.focusfinder/$person_name.fff".toUri();
+        val tur: Uri = "content://io.github.shorttuxgit.focusfinder/${Uri.encode(person_name ?: "timetable")}.fff".toUri();
         val sh_intent = Intent(Intent.ACTION_SEND)
         sh_intent.type = "text/plain";
         sh_intent.putExtra(Intent.EXTRA_STREAM, tur);
@@ -5334,8 +5430,6 @@ class focus_main : AppCompatActivity() {
         ci.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         startActivity(ci);
         //var cp : ClipData = ClipData.newPlainText("Timetable Share", output);
-        Log.println(Log.DEBUG, "tg", "compressed day:   ${output}");
-        Log.println(Log.DEBUG, "tg", "uncompressed day: ${final.toString()}");
     }
 
 
@@ -5833,7 +5927,7 @@ class focus_main : AppCompatActivity() {
         val did = DividerItemDecoration(this, ly.orientation);
         val drw = GradientDrawable();
         drw.setSize(1, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1f, resources.displayMetrics).roundToInt());
-        drw.setColor(resources.getColor(R.color.separator));
+        drw.setColor(resources.getColor(R.color.separator, null));
         did.setDrawable(drw);
         result.addItemDecoration(did);
 
@@ -6586,7 +6680,7 @@ class focus_main : AppCompatActivity() {
         val did = DividerItemDecoration(this, ly.orientation);
         val drw = GradientDrawable();
         drw.setSize(1, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1f, resources.displayMetrics).roundToInt());
-        drw.setColor(resources.getColor(R.color.separator));
+        drw.setColor(resources.getColor(R.color.separator, null));
         did.setDrawable(drw);
         result.addItemDecoration(did);
 
@@ -7177,8 +7271,9 @@ class focus_main : AppCompatActivity() {
 
             val import_button = findViewById<Button>(R.id.sbutton6);
             import_button.setOnClickListener {
-                add_deck_lambda = {
-
+                add_deck_lambda = { imported ->
+                    // Same rule as FocusPY: a deck whose name is taken is added as "name (2)".
+                    val it = deck_with_name(imported, unique_deck_name(imported.deck_name, fctx.decks.map { d -> d.deck_name }));
                     it.in_sdeck = true;
                     it.deck_cards.list.forEachIndexed { i, card ->
                         card.sdeck_id = 0;
@@ -7270,11 +7365,7 @@ class focus_main : AppCompatActivity() {
                     export_deck_lambda = {
                         deck;
                     }
-                    val reserved = "|\\?*<\":>+[]/'.";
-                    val file_name = deck.deck_name.map {
-                        if(it.isWhitespace()) "_" else if(it in reserved) null else it;
-                    }.filterNotNull().joinToString("").lowercase() + ".bff";
-                    export_flashcards.launch(file_name);
+                    export_flashcards.launch(deck_file_slug(deck.deck_name) + ".xml");
                 });
             }
         }
@@ -7401,7 +7492,7 @@ class focus_main : AppCompatActivity() {
 
                 var licence_indxs = Array(licences.size, {0});
                 val strres = SpannableStringBuilder()
-                strres.append("FocusFinder\nCopyright (C) 2026 mipusinit\n\n")
+                strres.append("FocusFinder\nCopyright (C) 2026 mipusinit\nCopyright (C) 2026 Shorttuxgit\n\nModified by Shorttuxgit, 2026.\n\n")
                 strres.append("This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. The full license follows.\n\n")
                 val gpl_start = strres.length
                 strres.append(assets.open("gpl-3.0.txt").bufferedReader().use { it.readText() })
@@ -7450,12 +7541,12 @@ class focus_main : AppCompatActivity() {
         val ldb = findViewById<Button>(R.id.share23);
         ldb.setOnClickListener {
             val fallback = {
-                val ii = IntentIntegrator(this);
-                ii.setCameraId(0);
-                ii.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE);
-                ii.setPrompt("Scan a QR Code");
-                ii.setOrientationLocked(false);
-                ii.initiateScan();
+                val options = ScanOptions();
+                options.setCameraId(0);
+                options.setDesiredBarcodeFormats(ScanOptions.QR_CODE);
+                options.setPrompt("Scan a QR Code");
+                options.setOrientationLocked(false);
+                scan_qr.launch(options);
             }
             try
             {
@@ -7517,6 +7608,22 @@ class focus_main : AppCompatActivity() {
         tbox.setOnClickListener {
             set_24h_time(this, tbox.isChecked);
             update_widgets();
+        }
+
+        val abox = findViewById<CheckBox>(R.id.checkBoxAutoSignIn);
+        abox.isChecked = auto_signin_enabled;
+        abox.setOnClickListener {
+            if(abox.isChecked)
+            {
+                // Turned on only after the agreement is accepted and the login is saved.
+                abox.isChecked = false;
+                show_autosignin_policy();
+            }
+            else
+            {
+                set_auto_signin(false);
+                Toast.makeText(this, "Auto sign-in is off. Delete the saved login in your password manager if you want it removed.", Toast.LENGTH_LONG).show();
+            }
         }
 
         val spnr = findViewById<Spinner>(R.id.spinner2);
@@ -8037,10 +8144,10 @@ class focus_main : AppCompatActivity() {
             type = type_shortify(type, title);
 
             val dta_start = create_gregorian();
-            dta_start.time = timetable_day.desc_sdfmt.parse(timetable_day.desc_sdfmt.format(dt_start.getTime()));
+            dta_start.time = timetable_day.desc_sdfmt.parse(timetable_day.desc_sdfmt.format(dt_start.getTime()))!!;
 
             val dta_end = create_gregorian();
-            dta_end.time = timetable_day.desc_sdfmt.parse(timetable_day.desc_sdfmt.format(dt_end.getTime()));
+            dta_end.time = timetable_day.desc_sdfmt.parse(timetable_day.desc_sdfmt.format(dt_end.getTime()))!!;
 
             Log.println(Log.DEBUG, "dbg", "got event $title, $room, $staff")
             days[day + d_s]?.add_ev(timetable_event(dta_start, dta_end, title, room, staff, type));
@@ -8325,6 +8432,8 @@ class focus_main : AppCompatActivity() {
 
         web_view!!.settings.javaScriptEnabled = true;
         web_view!!.settings.domStorageEnabled = true;
+        web_view!!.settings.allowFileAccess = false;
+        web_view!!.settings.allowContentAccess = false;
         val ws = WebStorage.getInstance();
         ws.deleteAllData();
 
@@ -8339,11 +8448,17 @@ class focus_main : AppCompatActivity() {
 
         web_view!!.webViewClient = object : WebViewClient()
         {
+            override fun shouldOverrideUrlLoading(view : WebView?, request : android.webkit.WebResourceRequest?) : Boolean {
+                // Only ever follow https links; block intent:, file:, content:, javascript: and plain http.
+                val target = request?.url ?: return true;
+                return target.scheme != "https";
+            }
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 super.onPageStarted(view, url, favicon)
+                webview_trusted_origin = url_host_is(url, "focus.barton.ac.uk");
                 if(url == null)
                     return;
-                if(!url.contains("timetable"))
+                if(!webview_trusted_origin || !url.contains("timetable"))
                     return;
 
                 Log.println(Log.DEBUG, "dbg2", "Got ON PAGE STARTED");
@@ -8361,17 +8476,21 @@ class focus_main : AppCompatActivity() {
                         view?.evaluateJavascript(google_login_button_js(), null);
                         return;
                     }
-                    else if(url.contains("accountchooser"))
+                    else if(url_host_is(url, "accounts.google.com") && url.contains("accountchooser"))
                     {
                         view?.evaluateJavascript(google_account_chooser_js(username!!), null);
                         return;
                     }
-                    else if(url.contains("accounts.google.com"))
+                    else if(url_host_is(url, "accounts.google.com"))
                     {
+                        // Credentials are only ever typed into Google's own sign-in host.
                         view?.evaluateJavascript(google_signin_js(username!!, password!!), null);
                         return;
                     }
                 }
+                // Everything below reads data from the Focus site, so never run it for any other host.
+                if(!url_host_is(url, "focus.barton.ac.uk"))
+                    return;
                 if(!url.contains("home") || !url.contains("focus")) {
                     Log.println(Log.DEBUG, "url: ", "$url");
                     if(!url.contains("progress"))
@@ -8380,7 +8499,6 @@ class focus_main : AppCompatActivity() {
                         override fun onReceiveValue(p0: String?) {
                             if(p0 == null)
                                 return;
-                            Log.println(Log.DEBUG, "p0 is", p0);
                             val us1 = JSONObject(p0);
                             val ustring = us1.getString("week_1");
                             val ustring2 = us1.getString("week_2");
@@ -8419,7 +8537,6 @@ class focus_main : AppCompatActivity() {
 
                             intermd_data.add(Pair(lesson, mg));
                         }
-                        Log.println(Log.DEBUG, "onrecieve", "rec ${p0}");
                         fi.handle_user(rs1);
                     }
                 });
@@ -8446,59 +8563,124 @@ class focus_main : AppCompatActivity() {
     }
     fun load_webview()
     {
+        // Default: nothing is read from or saved to the password manager; the user types on Google's page.
+        if(!auto_signin_enabled)
+        {
+            load_webview_up(null, null);
+            return;
+        }
         fcrm.get_accounts {
             if(it != null)
                 load_webview_up(it.data.getString("androidx.credentials.BUNDLE_KEY_ID"), it.data.getString("androidx.credentials.BUNDLE_KEY_PASSWORD"));
             else
+                show_credential_setup(false);
+        }
+    }
+    fun set_auto_signin(enabled : Boolean)
+    {
+        auto_signin_enabled = enabled;
+        with(shared_prefs?.edit()!!)
+        {
+            putBoolean("auto_signin_enabled", enabled);
+            apply();
+        }
+    }
+    fun back_to_settings()
+    {
+        set_ContentView(R.layout.activity_settings);
+        settings_update();
+    }
+    /** The agreement the user must accept before auto sign-in can be turned on. */
+    fun show_autosignin_policy()
+    {
+        set_ContentView(R.layout.activity_autosignin_policy);
+        val agree = findViewById<Button>(R.id.autosignin_agree_button);
+        val decline = findViewById<Button>(R.id.autosignin_decline_button);
+        val ack = findViewById<CheckBox>(R.id.autosignin_ack);
+        agree.isEnabled = false;
+        ack.setOnCheckedChangeListener { _, checked -> agree.isEnabled = checked; }
+        decline.setOnClickListener { back_to_settings(); }
+        agree.setOnClickListener {
+            with(shared_prefs?.edit()!!)
             {
-                set_ContentView(R.layout.activity_register_password);
-                val user = findViewById<EditText>(R.id.editTextTextEmailAddress);
-                val pass = findViewById<EditText>(R.id.editTextTextPassword);
-                val skip = findViewById<Button>(R.id.skip_button);
-                skip.setOnClickListener {
-                    load_webview_up(null, null);
-                }
-                val cont = findViewById<Button>(R.id.cont_button);
-                cont.setOnClickListener {
-                    var passw = pass.text.toString();
-                    var usern = user.text.toString();
-
-                    if(usern.isEmpty()) {
-                        AlertDialog.Builder(this).setTitle("Invalid input")
-                            .setMessage("Email length must be greater than 0")
-                            .setPositiveButton(android.R.string.ok, null).show();
-                        return@setOnClickListener
-                    }
-                    val bo = usern.endsWith("@barton.ac.uk", true);
-                    if(!bo)
-                    {
-                        AlertDialog.Builder(this).setTitle("Invalid input")
-                            .setMessage("Email address must end with @barton.ac.uk domain")
-                            .setPositiveButton(android.R.string.ok, null).show();
-                        return@setOnClickListener
-                    }
-
-                    if(passw.isEmpty()) {
-                        AlertDialog.Builder(this).setTitle("Invalid input")
-                            .setMessage("Password length must be greater than 0")
-                            .setPositiveButton(android.R.string.ok, null).show();
-                        return@setOnClickListener
-                    }
-                    val ptext = if(passw.length <= 2) passw else "${passw[0]}${"*".repeat(passw.length-2)}${passw[passw.length-1]}";
-                    AlertDialog.Builder(this).setTitle("Confirmation")
-                        .setMessage("Are you sure the email address ${usern} and password ${ptext} length ${passw.length} are correct?")
-                        .setPositiveButton(android.R.string.ok, object : DialogInterface.OnClickListener {
-                            override fun onClick(
-                                p0: DialogInterface?,
-                                p1: Int
-                            ) {
-                                fcrm.register_password(usern, passw);
-                                load_webview_up(usern, passw);
-                            }
-
-                        }).setNegativeButton(android.R.string.cancel, null).show();
-                }
+                putInt("auto_signin_policy_version", 1);
+                putLong("auto_signin_policy_accepted_at", System.currentTimeMillis());
+                apply();
             }
+            show_credential_setup(true);
+        }
+    }
+    /**
+     * The login screen where the user types their email and password once so the password manager can save them.
+     * from_settings = true when reached from Settings after accepting the agreement; auto sign-in is only
+     * switched on once the password manager confirms it saved the login.
+     */
+    fun show_credential_setup(from_settings : Boolean)
+    {
+        set_ContentView(R.layout.activity_register_password);
+        if(from_settings)
+            back_callback?.isEnabled = true;
+        val user = findViewById<EditText>(R.id.editTextTextEmailAddress);
+        val pass = findViewById<EditText>(R.id.editTextTextPassword);
+        val skip = findViewById<Button>(R.id.skip_button);
+        val cont = findViewById<Button>(R.id.cont_button);
+        if(from_settings)
+        {
+            skip.text = "Cancel";
+            cont.text = "Save and turn on";
+        }
+        skip.setOnClickListener {
+            if(from_settings)
+                back_to_settings();
+            else
+                load_webview_up(null, null);
+        }
+        cont.setOnClickListener {
+            val passw = pass.text.toString();
+            val usern = user.text.toString().trim();
+
+            if(usern.isEmpty()) {
+                AlertDialog.Builder(this).setTitle("Invalid input")
+                    .setMessage("Email length must be greater than 0")
+                    .setPositiveButton(android.R.string.ok, null).show();
+                return@setOnClickListener
+            }
+            if(!usern.endsWith("@barton.ac.uk", true))
+            {
+                AlertDialog.Builder(this).setTitle("Invalid input")
+                    .setMessage("Email address must end with @barton.ac.uk domain")
+                    .setPositiveButton(android.R.string.ok, null).show();
+                return@setOnClickListener
+            }
+            if(passw.isEmpty()) {
+                AlertDialog.Builder(this).setTitle("Invalid input")
+                    .setMessage("Password length must be greater than 0")
+                    .setPositiveButton(android.R.string.ok, null).show();
+                return@setOnClickListener
+            }
+            val ptext = if(passw.length <= 2) passw else "${passw[0]}${"*".repeat(passw.length-2)}${passw[passw.length-1]}";
+            AlertDialog.Builder(this).setTitle("Confirmation")
+                .setMessage("Are you sure the email address ${usern} and password ${ptext} length ${passw.length} are correct?")
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    if(from_settings)
+                    {
+                        fcrm.register_password(usern, passw) { saved ->
+                            if(saved)
+                            {
+                                set_auto_signin(true);
+                                Toast.makeText(this, "Auto sign-in is on.", Toast.LENGTH_LONG).show();
+                            }
+                            else
+                                Toast.makeText(this, "Your password manager didn't save the login, so auto sign-in is still off.", Toast.LENGTH_LONG).show();
+                            back_to_settings();
+                        }
+                    }
+                    else
+                    {
+                        fcrm.register_password(usern, passw);
+                        load_webview_up(usern, passw);
+                    }
+                }.setNegativeButton(android.R.string.cancel, null).show();
         }
     }
     fun cache_friend(friend: timetable_friend)
@@ -8796,7 +8978,7 @@ class focus_main : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val data = withContext(Dispatchers.IO) {
-                    contentResolver.openInputStream(url)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    contentResolver.openInputStream(url)?.use { stream -> stream.read_text_limited(1_000_000) }
                         ?: throw IllegalStateException("Unable to open shared timetable")
                 }
                 load_friend_week_data(data);
@@ -8856,14 +9038,6 @@ class focus_main : AppCompatActivity() {
         setTheme(R.style.Theme_FocusFinder_NoMaterial);
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        val ir = IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
-        if(ir?.contents != null && data?.action?.contains("zxing") == true)
-        {
-            load_friend_week_data(ir.contents);
-        }
-    }
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent);
@@ -8880,12 +9054,17 @@ class focus_main : AppCompatActivity() {
         //}
     }
     var current_layout : Int = 0;
+    /** Auto sign-in is OFF until the user turns it on in Settings and accepts the agreement. */
+    var auto_signin_enabled : Boolean = false;
+    /** True only while the sign-in WebView is showing a page on https://focus.barton.ac.uk. */
+    @Volatile var webview_trusted_origin : Boolean = false;
     var back_callback : OnBackPressedCallback? = null;
     /** Screens that have somewhere to go back to; the timetable has none, so back leaves the app there. */
     private val back_layouts = setOf(
         R.layout.activity_progress, R.layout.activity_flashcards, R.layout.activity_create_deck,
         R.layout.activity_list_decks, R.layout.activity_flashcard_test, R.layout.activity_flashcard_statistics,
         R.layout.activity_settings, R.layout.activity_licences, R.layout.activity_share,
+        R.layout.activity_autosignin_policy,
     );
     fun set_ContentView(res : Int)
     {
@@ -8908,6 +9087,8 @@ class focus_main : AppCompatActivity() {
             R.layout.activity_settings -> findViewById<View>(R.id.share3)?.performClick();
             R.layout.activity_licences -> findViewById<View>(R.id.dshare3)?.performClick();
             R.layout.activity_share -> findViewById<View>(R.id.shareexit)?.performClick();
+            R.layout.activity_autosignin_policy -> findViewById<View>(R.id.autosignin_decline_button)?.performClick();
+            R.layout.activity_register_password -> findViewById<View>(R.id.skip_button)?.performClick();
         }
     }
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -8940,6 +9121,7 @@ class focus_main : AppCompatActivity() {
         fcrm = focus_credential(MutableContextWrapper(this), this.application);
 
         hide_friends = shared_prefs?.getBoolean("hide_friends", false)!!;
+        auto_signin_enabled = shared_prefs?.getBoolean("auto_signin_enabled", false)!!;
 
         alive_sem.drainPermits();
         alive_sem.tryAcquire();

@@ -14,6 +14,8 @@ from FocusPY.src.constants import (
     BG_DARK, BG_SURFACE, BG_CARD, BG_HOVER, BUTTON_HOVER, FG_TEXT, FG_SUBTEXT, FG_ACCENT,
     ACCENT_HOVER, FG_GREEN, DANGER, ZEBRA_ROW, OVERLAY_BG, STUDY_ROW,
 )
+from FocusPY.src import constants
+from FocusPY.src.data_location import get_data_problem, is_writable, resolve_folder, copy_missing
 from FocusPY.src.config_manager import load_config, write_to_config, get_config_error
 from FocusPY.src.friend_manager import encode_timetable_string, import_friend_file, load_friends, delete_friend, get_dialog_start_directory
 from FocusPY.src.settings import SETTINGS, ACTIONS, SECTION_ORDER
@@ -412,6 +414,8 @@ class TimetableWidget:
         problem = get_config_error()
         if problem:
             self.root.after(500, lambda: self.show_toast(f"Config problem: {problem}", is_error=True))
+        elif get_data_problem():
+            self.root.after(500, lambda: self.show_toast(get_data_problem(), is_error=True))
 
     # ------------------------------------------------------------------
     # Timetable table
@@ -1187,6 +1191,64 @@ class TimetableWidget:
             )
 
         make_button(remove_row, "Remove", remove_friend, "danger", height=34, width=90).pack(side=tk.LEFT)
+        return True
+
+    # Data folder (see data_location.py)
+
+    def choose_data_folder(self):
+        chosen = filedialog.askdirectory(
+            parent=self.root, title="Choose the data folder", mustexist=True,
+            initialdir=str(constants.DATA_DIR)
+        )
+        if not chosen:
+            return
+
+        folder = resolve_folder(chosen)
+        if not is_writable(folder):
+            self.show_toast("That folder is read-only", is_error=True)
+            return
+
+        try:
+            copy_missing(folder)
+        except OSError:
+            self.show_toast("Could not copy your data there", is_error=True)
+            return
+
+        self.save_data_folder("" if folder == constants.PACKAGE_DIR else str(folder))
+
+    def save_data_folder(self, folder):
+        self.set_setting("data_folder", folder)
+        self.open_options_menu()
+        # The new folder is only used from the next start-up
+        self.show_confirm(
+            "Restart required",
+            "The data folder changes after a restart.\n\n"
+            "Restart now? FocusFinder will close, and you'll need to open it again.",
+            self.root.destroy,
+            yes_text="Restart now"
+        )
+
+    def options_extra_data(self, parent):
+        # One row: the folder in use, then the buttons (kept short so Options fits)
+        folder = self.cfg.get("data_folder")
+        row = ctk.CTkFrame(parent, fg_color="transparent")
+        row.pack(fill=tk.X, padx=20, pady=(0, 4))
+
+        if folder:
+            make_button(
+                row, "Reset", lambda: self.save_data_folder(""), height=34, width=80
+            ).pack(side=tk.RIGHT, padx=(8, 0))
+        make_button(
+            row, "Change folder", self.choose_data_folder, height=34, width=130
+        ).pack(side=tk.RIGHT, padx=(8, 0))
+
+        # Long paths keep their end, which is the part that tells them apart
+        text = str(folder or "Saved in the FocusFinder folder")
+        if len(text) > 42:
+            text = "..." + text[-39:]
+        ctk.CTkLabel(
+            row, text=text, font=("Arial", 11), text_color=FG_SUBTEXT
+        ).pack(side=tk.LEFT, padx=4)
         return True
 
     def close_options_menu(self):

@@ -45,6 +45,11 @@ except ImportError:
 from FocusPY.src import constants
 from FocusPY.src.config_manager import load_config
 
+# The same goes for the data folder: choose it before anything reads saved data
+from FocusPY.src.data_location import use_saved_folder
+
+use_saved_folder(load_config()["data_folder"])
+
 LIGHT_THEME = bool(load_config()["light_theme"])
 constants.apply_theme(LIGHT_THEME)
 
